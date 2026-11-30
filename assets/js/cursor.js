@@ -20,7 +20,7 @@
     try {
       if (!ac) {
         ac = new (window.AudioContext || window.webkitAudioContext)();
-        out = ac.createGain(); out.gain.value = 0.55;
+        out = ac.createGain(); out.gain.value = 2.4;   // master volume (owner: "louder")
         const soft = ac.createBiquadFilter(); soft.type = "lowpass"; soft.frequency.value = 7000;   // no harsh tops
         out.connect(soft).connect(ac.destination);
         // a small room: a short echo that dies fast, so chimes sound like a console menu, not a phone

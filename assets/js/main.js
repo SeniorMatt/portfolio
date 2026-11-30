@@ -97,3 +97,27 @@ if (!still && "IntersectionObserver" in window) {
   el.innerHTML = '<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>';
   document.body.append(el);
 })();
+
+// Mouse wheel over a shelf turns through its cases. A page scroll that is already going passes over it,
+// the shelf only catches the wheel once it sits in the middle of the screen, and at either end the page
+// scrolls on as usual.
+{
+  let acc = 0, lastStep = 0, lastCaught = 0, lastPassed = -1e9;
+  document.addEventListener("wheel", (e) => {
+    const now = performance.now();
+    const shelf = e.target.closest && e.target.closest('.shelf[data-model="shelf"]');
+    const pass = () => { lastPassed = now; acc = 0; };
+    if (!shelf || e.ctrlKey || document.documentElement.classList.contains("ipod-open")) return pass();
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (!d) return;
+    const r = shelf.getBoundingClientRect(), mid = r.top + r.height / 2, vh = innerHeight;
+    if (mid < vh * 0.2 || mid > vh * 0.8 || now - lastPassed < 260) return pass();   // still scrolling the page
+    const btn = shelf.querySelector(d > 0 ? ".shelf-btn.next" : ".shelf-btn.prev");
+    if (!btn || btn.getAttribute("aria-disabled") === "true") return pass();
+    e.preventDefault();
+    if (now - lastCaught > 250 || Math.sign(acc) !== Math.sign(d)) acc = 0;
+    lastCaught = now;
+    acc += e.deltaMode === 1 ? d * 40 : e.deltaMode === 2 ? d * 400 : d;   // lines / pages -> px
+    if (Math.abs(acc) >= 50 && now - lastStep > 150) { acc = 0; lastStep = now; btn.click(); }
+  }, { passive: false });
+}
