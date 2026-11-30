@@ -356,10 +356,10 @@ async function start(host) {
   // a push: the photo swings, its threads jerk, the pieces at their other ends feel a little of it
   function nudge(id, dir, f) {
     if (STILL || !M[id]) return;
-    M[id].w += dir * f * (BIG.includes(id) ? 0.75 : 0.9);
+    M[id].w += dir * f * (BIG.includes(id) ? 1.6 : 1.8);
     L.threads.forEach(([a, b], i) => {
       if (a !== id && b !== id) return;
-      TW[i].v += (i % 2 ? -1 : 1) * 0.55 * f;
+      TW[i].v += (i % 2 ? -1 : 1) * 1.0 * f;
       const o = a === id ? b : a;
       if (M[o]) M[o].w -= dir * f * 0.22;
     });
