@@ -1,7 +1,10 @@
 /* Live pixel filter (SVG, defined at the top of <body> as #px).
    Pictures and paper go through it; text never does. Textures that sit behind text were moved
    to a ::after layer so only the layer is filtered. Images stay full quality on disk. */
-.hero .piece, .end .piece, .work img, .about img:not([src*="/icons/"]), .owl img, .tape { filter: url(#px); }
+/* photos are pixelated by assets/js/pixel.js (canvas); only small decorative layers use the SVG filter */
+.tape { filter: url(#px); }
+img.pxd { image-rendering: pixelated; image-rendering: crisp-edges; }
+@supports (image-rendering: pixelated) { img.pxd { image-rendering: pixelated; } }
 
 /* labels on strips of kraft paper */
 .headline .l3, .hero-note, .work .shelf-group h3 { position: relative; isolation: isolate; border-image: none; }
