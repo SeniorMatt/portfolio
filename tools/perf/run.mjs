@@ -246,8 +246,10 @@ R.checks.page = await page.evaluate(() => {
   const P = window.__perf;
   const rect = (c) => { const b = c.getBoundingClientRect(); return Math.round(b.width) + 'x' + Math.round(b.height); };
   let gpu = null;
-  try { const g = document.createElement('canvas').getContext('webgl'); const d = g.getExtension('WEBGL_debug_renderer_info');
-    gpu = { renderer: d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER), maxTex: g.getParameter(g.MAX_TEXTURE_SIZE) }; } catch (e) {}
+  // the harness's own GPU probe: not counted as a site context (__glType set first), and released at once
+  try { const pc = document.createElement('canvas'); pc.__glType = 'probe'; const g = pc.getContext('webgl'); const d = g.getExtension('WEBGL_debug_renderer_info');
+    gpu = { renderer: d ? g.getParameter(d.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER), maxTex: g.getParameter(g.MAX_TEXTURE_SIZE) };
+    g.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) {}
   const sup = (p, v) => { try { return CSS.supports(p, v); } catch (e) { return 'err'; } };
   const texMB = P.tex.reduce((s, t) => s + (t[1] * t[2] * 4 * 1.33) / 1048576, 0);
   return {

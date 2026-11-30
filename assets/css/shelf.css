@@ -75,6 +75,6 @@
   box-shadow: 0 -9px #fff, -9px 0 #fff, -6px -6px #fff; animation: c2-ping 1.1s steps(1) infinite; }
 @keyframes c2-press { 0%, 36%, 100% { translate: 0 0; } 9%, 27% { translate: 3px 3px; } }
 @keyframes c2-ping { 0%, 36%, 100% { opacity: 0; } 9%, 27% { opacity: 1; } }
-@media (max-width: 700px) { .g-games:has(.shelf-3d.ps1-live) .click2 { top: -3.4rem; width: 7.5rem; } .click2 b { font-size: 1.2rem; } .click2 b + b { font-size: 1.45rem; } }
+@media (max-width: 700px) { .g-games:has(.shelf-3d.ps1-live) .click2 { top: -6.6rem; width: 7.5rem; }   /* above the pill, clear of its text */ .click2 b { font-size: 1.2rem; } .click2 b + b { font-size: 1.45rem; } }
 @media (prefers-reduced-motion: reduce) { .g-games:has(.shelf-3d.ps1-live) .click2, .click2 .burst, .click2 .cur, .click2 .hit i { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .g-games.touched .click2 { display: none !important; } }

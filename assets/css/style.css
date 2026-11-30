@@ -438,12 +438,6 @@ body { overflow-x: clip; }
 .foil:hover::after { opacity: .38; }
 @media (prefers-reduced-motion: reduce) { .foil { transform: none; } }
 
-/* ---------- slight pixel look over the whole site: a faint screen grid (main.js adds .pixgrid) ---------- */
-.pixgrid { position: fixed; inset: 0; z-index: 45; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
-  background:
-    repeating-linear-gradient(0deg, rgba(22, 33, 63, .07) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(22, 33, 63, .07) 0 1px, transparent 1px 3px); }
-@media print { .pixgrid { display: none; } }
 
 /* the dream note, top right of the hero: a real torn notebook scrap (assets/img/craft, tools/make_craft.py) */
 .dream { position: absolute; z-index: 6; top: clamp(4.5rem, 8vw, 6.5rem); right: clamp(1rem, 5vw, 5rem); width: min(21rem, 80vw); margin: 0;

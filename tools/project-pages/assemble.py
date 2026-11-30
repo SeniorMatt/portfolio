@@ -18,6 +18,8 @@ T = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/img/favicon.png" type="image/png">
 <title>{title} · Matthew O.</title>
 <meta name="description" content="{desc}">
 <link rel="stylesheet" href="../assets/css/project.css">

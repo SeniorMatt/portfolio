@@ -82,6 +82,8 @@ def page(k, p):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="{A}img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="{A}img/favicon.png" type="image/png">
 <title>{e(p["title"])} · Matthew O.</title>
 <meta name="description" content="{e(p["title"])}: {e(p["pitch"])}">
 <link rel="stylesheet" href="{A}css/style.css">
