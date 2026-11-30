@@ -31,3 +31,16 @@ img.pxd { image-rendering: pixelated; image-rendering: crisp-edges; }
 .ab-notes li:nth-child(3n)::after, .repos li:nth-child(3n) a::after { background-position: 80% 20%; }
 
 @media print { * { filter: none !important; } }
+
+/* Work shelf labels: the Xbox 360 "achievement" pop-up (dark pill, round icon), not kraft tape */
+#work .shelf-group h3.xb { display: inline-flex; align-items: center; gap: .7rem; margin: 2.2rem 0 .4rem; padding: .3rem 1.4rem .3rem .3rem;
+  transform: none; filter: none; border: 3px solid #0b0b0b; border-image: none; border-radius: 999px;
+  background: linear-gradient(#3b3b3b 0 50%, #262626 50%); box-shadow: 0 6px 0 rgba(0,0,0,.45);
+  color: #fff; font: 600 clamp(.95rem, 1.5vw, 1.15rem)/1.15 "Segoe UI", Selawik, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0; text-transform: none; }
+#work .shelf-group h3.xb::after { content: none; }
+#work h3.xb .xb-ico { flex: none; display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 50%;
+  background: linear-gradient(#5dc21e 0 50%, #107c10 50%); box-shadow: inset 0 0 0 3px #0a4d0a; }
+#work h3.xb .xb-ico svg { width: 1.35rem; height: 1.35rem; }
+#work h3.xb .xb-t { display: grid; }
+#work h3.xb small { font: 400 .72em/1.2 inherit; font-family: inherit; color: #b9b9b9; }

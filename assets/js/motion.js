@@ -238,13 +238,17 @@
     // by ps1.js (3D): data-deal="wait" holds them off screen, "go" deals them. Without WebGL the
     // attribute does nothing and the plain cards are just there.
     document.querySelectorAll("#work .shelf-group").forEach((g, gi) => {
-      const side = gi % 2 ? -1 : 1;
       const h3 = g.querySelector("h3"), shelf = g.querySelector(".shelf");
-      reveal(h3, (el) => stopMo(el, [
-        { opacity: 0, scale: 1.7, rotate: `${side * -12}deg`, translate: `${side * -20}px -30px` },
-        { opacity: 1, scale: 0.96, rotate: `${side * 1.5}deg`, translate: "0 2px", offset: 0.7 },
-        { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
-      ], { duration: 420, easing: "cubic-bezier(.5, 0, .8, .5)" }), 0.5);
+      // Xbox achievement pop-up: the round icon pops in, then the pill slides open from behind it
+      reveal(h3, (el) => {
+        const ico = el.querySelector(".xb-ico"), r = (ico ? ico.offsetWidth + 10 : 50);
+        el.animate([
+          { clipPath: `inset(0 calc(100% - ${r}px) 0 0 round 999px)`, opacity: 1 },
+          { clipPath: `inset(0 calc(100% - ${r}px) 0 0 round 999px)`, opacity: 1, offset: .35 },
+          { clipPath: "inset(0 0 0 0 round 999px)", opacity: 1 },
+        ], { duration: 720, easing: "cubic-bezier(.3,.8,.3,1)", fill: "backwards" });
+        if (ico) ico.animate([{ scale: 0 }, { scale: 1.15, offset: .6 }, { scale: 1 }], { duration: 300, easing: "ease-out", fill: "backwards" });
+      }, 0.5);
       if (shelf) {
         shelf.dataset.deal = "wait";
         new IntersectionObserver((es, obs) => {
