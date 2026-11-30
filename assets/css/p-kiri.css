@@ -16,7 +16,7 @@
   position: absolute; left: 0; top: 0; width: 1280px; height: 800px; max-width: none; transform-origin: 0 0;
   object-fit: cover; opacity: 0; filter: brightness(.82) saturate(.9);
 }
-.p-kiri .pj-quad-on > .ki-onscreen { opacity: .94; }
+.p-kiri .pj-quad-on > .ki-onscreen { opacity: 1; }
 .p-kiri .ki-title {
   position: absolute; left: clamp(1rem, 4vw, 3.5rem); bottom: clamp(1rem, 5vw, 4rem); max-width: 30rem;
 }
@@ -28,6 +28,35 @@
 
 .p-kiri .ki-credit { position: absolute; right: .8rem; bottom: .5rem; font: 400 .95rem/1 "PJ VT323", monospace; color: rgba(242, 201, 138, .6); }
 .p-kiri .ki-credit a { color: inherit; }
+
+/* ---------- ThinkLight: the little lamp on top of the lid (Fn + PgUp on a T61). Off = only the screen lights the room ---------- */
+.p-kiri .ki-dark { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0;
+  background:
+    radial-gradient(ellipse 2.3% 2.1% at 56.9% 11.8%, #000 60%, transparent 100%),                 /* the lamp itself goes dark */
+    radial-gradient(ellipse 48% 26% at 40% 70%, #0c0f1a 0, #121729 50%, transparent 100%),            /* the keyboard it was lighting */
+    radial-gradient(ellipse 55% 22% at 45% 92%, #1a1e30 0, transparent 100%),                         /* the sofa in front */
+    radial-gradient(ellipse 70% 60% at 57% 36%, #7f88ad 0, #5d6487 50%, #33364a 100%);                /* the room: only screen glow left */
+  transition: opacity .12s steps(3, jump-none); }
+.p-kiri .ki-photo.lamp-off .ki-dark { opacity: 1; }
+.p-kiri .ki-led { position: absolute; left: 54.4%; top: 9.6%; width: 5%; height: 4.6%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 3px; }
+.p-kiri .ki-led:focus-visible { outline: 2px dashed var(--amber); outline-offset: 2px; }
+
+/* the switch: two ThinkPad keycaps, the Fn legend in ThinkPad blue */
+.p-kiri .ki-fn { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1.1rem; padding: 0; border: 0; background: none;
+  color: var(--amber-dim); font: inherit; font-size: 1.25rem; cursor: pointer; }
+.p-kiri .ki-fn kbd { display: inline-grid; place-items: center; min-width: 2.6rem; height: 2.3rem; padding: 0 .45rem;
+  background: #1a1a1a; color: #e8e8e8; border: 2px solid #000; border-radius: 4px; box-shadow: inset 0 -4px 0 #050505, 0 2px 0 #3a3226;
+  font: 400 1.15rem/1 "PJ VT323", monospace; transition: transform .06s, box-shadow .06s; }
+.p-kiri .ki-fn kbd:first-child { color: #4f8fe6; }
+.p-kiri .ki-fn:active kbd, .p-kiri .ki-fn.press kbd { transform: translateY(3px); box-shadow: inset 0 -1px 0 #050505, 0 0 0 #3a3226; }
+.p-kiri .ki-fn-l { margin-left: .4rem; }
+.p-kiri .ki-fn-l b { font-weight: 400; color: var(--amber); }
+.p-kiri .ki-fn:hover .ki-fn-l, .p-kiri .ki-fn:focus-visible .ki-fn-l { color: var(--amber); }
+.p-kiri .ki-fn:focus-visible { outline: 2px dashed var(--amber); outline-offset: 4px; }
+/* the room goes darker with the lamp: the words standing in it dim a little too */
+.p-kiri .ki-hero .ki-title { transition: opacity .12s steps(3, jump-none); }
+.p-kiri .ki-hero.lamp-off .ki-kind, .p-kiri .ki-hero.lamp-off .ki-pitch { opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .p-kiri .ki-dark, .p-kiri .ki-hero .ki-title { transition: none; } }
 
 /* ---------- BIOS setup screen ---------- */
 .p-kiri .ki-bios { padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 4vw, 3rem); }

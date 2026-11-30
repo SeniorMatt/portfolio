@@ -59,11 +59,31 @@
     done.push(() => { io.disconnect(); vids.forEach((v) => v.pause()); });
   }
 
+  // Kiri: the ThinkLight. Fn+PgUp keycaps (or the lamp itself in the photo) switch it; the room in the photo goes dark.
+  function lamp(root, done) {
+    const hero = root.querySelector(".ki-hero"), photo = root.querySelector(".ki-photo");
+    if (!hero || !photo) return;
+    const btns = root.querySelectorAll(".ki-fn, .ki-led");
+    const set = (on) => {
+      photo.classList.toggle("lamp-off", !on); hero.classList.toggle("lamp-off", !on);
+      btns.forEach((b) => b.setAttribute("aria-pressed", String(on)));
+      const w = root.querySelector(".ki-fn-l b"); if (w) w.textContent = on ? "on" : "off";
+    };
+    const flip = () => {
+      const fn = root.querySelector(".ki-fn");
+      if (fn) { fn.classList.add("press"); setTimeout(() => fn.classList.remove("press"), 120); }
+      set(photo.classList.contains("lamp-off"));
+    };
+    btns.forEach((b) => b.addEventListener("click", flip));
+    done.push(() => btns.forEach((b) => b.removeEventListener("click", flip)));
+  }
+
   function mount(root) {
     if (!root || live.has(root)) return;
     const done = [];
     quads(root, done);
     clips(root, done);
+    lamp(root, done);
     root.classList.add("pj-js");
     live.set(root, done);
   }

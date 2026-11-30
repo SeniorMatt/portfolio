@@ -12,6 +12,71 @@
 // Then: paper leaves at different speeds, "Work" is stamped, the game cases are dealt onto their
 // shelves, the footer hill rises and "Thanks for scrolling." is stamped.
 // No motion at all with prefers-reduced-motion, and everything is visible without JS.
+// ASCII loader: a ring of text characters as big as the screen; a "+++---===" comet runs round it
+// (the "=" end leads). window.AsciiRing(host, { label }) -> { set(progress 0..1), stop() }.
+// Used by the boot screen while the page loads; other scripts can use it for their own waits.
+window.AsciiRing = (host, opt = {}) => {
+  const pre = document.createElement("pre");
+  pre.className = "ascii-ring"; pre.setAttribute("aria-hidden", "true");
+  host.append(pre);
+  const probe = document.createElement("span"); probe.textContent = "MMMMMMMMMM"; pre.append(probe);
+  const cw = probe.getBoundingClientRect().width / 10 || 9, ch = parseFloat(getComputedStyle(pre).lineHeight) || 18;
+  probe.remove();
+  const LAP = 1150, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let prog = 0, raf = 0, last = -1, dead = false;
+  const t0 = performance.now();
+  const draw = (now) => {
+    if (dead) return;
+    const W = host.clientWidth || innerWidth, H = host.clientHeight || innerHeight;
+    const cols = Math.floor(W / cw), rows = Math.floor(H / ch);
+    const cx = (cols - 1) / 2, cy = (rows - 1) / 2;
+    const R = Math.min(W, H) * .4;                        // in pixels, so the ring is round, not squashed by the cell shape
+    const steps = Math.max(48, Math.round(2 * Math.PI * R / cw));   // one cell per step round the ring
+    const head = still ? 0 : (((now - t0) / LAP) % 1) * steps | 0;
+    const key = head * 1000 + Math.round(prog * 100);
+    if (key === last) { raf = requestAnimationFrame(draw); return; }
+    last = key;
+    const grid = Array.from({ length: rows }, () => new Array(cols).fill(" "));
+    const cls = Array.from({ length: rows }, () => new Array(cols).fill(0));
+    const len = Math.round(steps * .3);                   // the comet is 30 % of the ring: === then --- then +++ then : .
+    for (const k of [1, 0, -1]) {                          // a band three characters thick
+      const r = R + k * ch * .95;
+      for (let j = 0; j < steps * 2; j++) {                // sampled twice per cell so the band has no holes
+        const i = j / 2, a = i / steps * 2 * Math.PI - Math.PI / 2;
+        const x = Math.round(cx + Math.cos(a) * r / cw), y = Math.round(cy + Math.sin(a) * r / ch);
+        if (y < 0 || y >= rows || x < 0 || x >= cols) continue;
+        const back = (head - i + steps) % steps, f = back / len;   // 0 at the head .. 1 at the tail end
+        if (f < 1) {
+          const c = f < .3 ? 3 : f < .6 ? 2 : 1;
+          if (c >= cls[y][x]) { grid[y][x] = f < .3 ? "=" : f < .6 ? "-" : f < .88 ? "+" : f < .95 ? ":" : "."; cls[y][x] = c; }
+        } else if (!cls[y][x] && k === 0) grid[y][x] = "\u00b7";
+      }
+    }
+    // the label and the percentage in the middle
+    const txt = [(opt.label || "loading").toUpperCase(), "[" + String(Math.round(prog * 100)).padStart(3, " ") + "% ]"];
+    txt.forEach((t, k) => {
+      const y = Math.round(cy) + k - (txt.length > 1 ? 0 : 0), x0 = Math.round(cx - t.length / 2);
+      for (let j = 0; j < t.length; j++) if (grid[y] && x0 + j >= 0 && x0 + j < cols) { grid[y][x0 + j] = t[j]; cls[y][x0 + j] = k ? 3 : 4; }
+    });
+    const esc = (c) => (c === "<" ? "&lt;" : c === "&" ? "&amp;" : c);
+    pre.innerHTML = grid.map((row, y) => {
+      let out = "", run = -1;
+      for (let x = 0; x < cols; x++) {
+        const c = cls[y][x];
+        if (c !== run) { if (run > 0) out += "</i>"; if (c > 0) out += '<i class="r' + c + '">'; run = c; }
+        out += esc(row[x]);
+      }
+      return out + (run > 0 ? "</i>" : "");
+    }).join("\n");
+    raf = requestAnimationFrame(draw);
+  };
+  raf = requestAnimationFrame(draw);
+  return {
+    set(p) { prog = Math.max(prog, Math.min(1, p)); },
+    stop() { dead = true; cancelAnimationFrame(raf); pre.remove(); },
+  };
+};
+
 (() => {
   const root = document.documentElement;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -291,7 +356,7 @@
         "[  OK  ] Reached target portfolio.",
       ];
       const STEP = 62, BURN = 560;
-      const at = LINES.length * STEP + 160;                       // when the burn starts
+      const at = 160;                                             // from "loaded" to the burn
       const el = document.createElement("div"); el.className = "mo-boot"; el.setAttribute("aria-hidden", "true");
       const pre = document.createElement("pre"); el.append(pre);
       const cv = document.createElement("canvas"); el.append(cv);
@@ -308,8 +373,32 @@
         } else { const row = document.createElement("span"); row.innerHTML = ok(t); pre.append(row, "\n"); }
       }, i * STEP)));
 
-      timers.push(setTimeout(() => {
+      // after the lines: the ASCII ring runs round the screen until the page (pictures, fonts) has loaded.
+      // At least one lap, at most 8 s.
+      let ring = null;
+      const ready = new Promise((res) => {
+        timers.push(setTimeout(() => {
+          if (dead) return res();
+          ring = window.AsciiRing(el, { label: "loading" });
+          const t0 = performance.now();
+          const imgs = [...document.images];
+          const poll = () => {
+            if (dead) return res();
+            const loaded = document.readyState === "complete";
+            const p = loaded ? 1 : imgs.length ? imgs.filter((i) => i.complete).length / imgs.length * .95 : .5;
+            ring.set(p);
+            const t = performance.now() - t0;
+            if ((loaded && t > 1100) || t > 8000) { ring.set(1); timers.push(setTimeout(res, 120)); }
+            else timers.push(setTimeout(poll, 100));
+          };
+          poll();
+        }, LINES.length * STEP + 120));
+      });
+      const killBase = kill;
+
+      ready.then(() => timers.push(setTimeout(() => {
         if (dead) return;
+        if (ring) ring.stop();
         pre.classList.add("glitch");                            // the text jumps once and is gone
         const W = Math.ceil(innerWidth / 3), H = Math.ceil(innerHeight / 3);
         cv.width = W; cv.height = H; el.classList.add("burn");
@@ -339,13 +428,16 @@
           if (p < 1) raf = requestAnimationFrame(frame); else kill();
         };
         raf = requestAnimationFrame(frame);
-      }, at));
-      return { at, kill };
+      }, at)));
+      return { at, kill: () => { if (ring) ring.stop(); killBase(); }, ready };
     }
 
     function runIntro() {
       introOn = true;
       const boot = bootScreen();
+      boot.ready.then(() => introAfterBoot(boot));
+    }
+    function introAfterBoot(boot) {
       const T0 = boot.at;                                     // the collage starts when the black starts to burn
       const jobs = [];
       const P = (el, kf, o) => { const j = stopMo(el, kf, { ...o, delay: (o.delay || 0) + T0 }); if (j) jobs.push(j); return j; };

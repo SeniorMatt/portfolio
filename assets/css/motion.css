@@ -45,3 +45,12 @@
 /* black from the very first paint until the boot screen takes over (gives up after 3 s, like the hold) */
 .mo-pre body::before { content: ""; position: fixed; inset: 0; z-index: 9999; background: #000; animation: mo-black 3s steps(1) forwards; }
 @keyframes mo-black { to { visibility: hidden; } }
+
+/* ASCII loader ring (motion.js AsciiRing): plain text characters, the comet bright, the track dim */
+pre.ascii-ring { position: absolute; inset: 0; margin: 0; padding: 0; overflow: hidden; pointer-events: none; white-space: pre;
+  font: 700 clamp(.8rem, 1.5vw, 1.05rem)/1.15 var(--mono); color: #2a2a2a; }
+.ascii-ring i { font-style: normal; }
+.ascii-ring .r1 { color: #8a8a8a; }
+.ascii-ring .r2 { color: #3ec94a; }
+.ascii-ring .r3 { color: #c9ef4b; }
+.ascii-ring .r4 { color: #c0c0c0; letter-spacing: .02em; }
