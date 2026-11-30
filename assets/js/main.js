@@ -43,7 +43,8 @@ let stopped = false; // the visitor paused it: never start it again by ourselves
 play.addEventListener("click", () => { stopped = audio.paused; }); // runs after the toggle above
 function autostart(e) {
   // a press on the player itself is handled by its own buttons
-  if (e && e.target.closest && e.target.closest(".ipod, .ipod3d")) return;
+  if (e && e.target.closest && e.target.closest(".ipod, .ipod3d, .ipod-dim")) return;
+  if (document.documentElement.classList.contains("ipod-open")) return; // the big iPod has its own controls
   if (stopped || !audio.paused) return;
   if (!audio.src) load(0);
   audio.play().then(() => {
@@ -69,6 +70,8 @@ autostart();
 
 // Anything that asks for a track by number.
 window.addEventListener("ps1:play", (e) => load(e.detail.index, true));
+// The 3D iPod (ipod.js) reads the same audio and track list; its buttons press the ones above.
+window.PLAYER = { audio, tracks, get index() { return i; } };
 
 // Looping clips (prototypes, Kiri) play only while on screen, and never with reduced motion.
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
