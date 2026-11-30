@@ -87,6 +87,16 @@
 .p-bit-it .bi-box dl div::before { content: ">"; font-weight: 700; }
 .p-bit-it .bi-box dd { flex: 1; text-align: right; border-bottom: 3px dotted var(--c); padding-bottom: 2px; }
 
+/* ---------- how it's made: a save log, one entry per month ---------- */
+.p-bit-it .bi-make { padding: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 4vw, 3rem) 0; max-width: 1240px; margin: 0 auto; }
+.p-bit-it .bi-make-lede { max-width: 44rem; margin-bottom: 2rem; font-size: clamp(.95rem, 1.5vw, 1.1rem); }
+.p-bit-it .bi-log { display: grid; gap: 1.1rem; max-width: 56rem; }
+.p-bit-it .bi-log li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1.2rem; align-items: start; padding-bottom: 1.1rem; border-bottom: 3px dotted var(--mid); }
+.p-bit-it .bi-log b { justify-self: start; padding: .25em .5em .15em; background: var(--w); color: var(--c); clip-path: var(--px); text-transform: uppercase; white-space: nowrap; }
+.p-bit-it .bi-log p { font-size: clamp(.85rem, 1.3vw, 1rem); line-height: 1.6; }
+.p-bit-it .bi-make-code { margin-top: clamp(2rem, 4vw, 3rem); max-width: 56rem; }
+.p-bit-it .bi-make-code p { font-size: clamp(.85rem, 1.3vw, 1rem); line-height: 1.6; }
+
 /* ---------- screenshots ---------- */
 .p-bit-it .bi-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 1.8rem); padding-bottom: clamp(3rem, 7vw, 5rem); }
 .p-bit-it .bi-shots .bi-frame:nth-child(2) { transform: translateY(24px); }
@@ -100,6 +110,7 @@
   .p-bit-it .bi-together > span:first-child { clip-path: inset(100% 0 0 0); }
   .p-bit-it .bi-together-inv { clip-path: none; }
   .p-bit-it .bi-grid { grid-template-columns: 1fr; }
+  .p-bit-it .bi-log li { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
   .p-bit-it .bi-shots { grid-template-columns: 1fr; }
   .p-bit-it .bi-shots .bi-frame:nth-child(2) { transform: none; }
   .p-bit-it .bi-hud > span:nth-child(2) { font-size: .7rem; }
