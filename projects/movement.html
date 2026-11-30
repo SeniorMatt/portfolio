@@ -45,14 +45,8 @@
   <section class="mv-build" aria-labelledby="mv-build-h">
     <h2 id="mv-build-h" class="mv-h2"><span>How I</span> <span>built it</span></h2>
     <div class="mv-lede">
-      <p>After the platformer I wanted speed. This is first-person movement in the spirit of ULTRAKILL, made in November 2026 in Godot 4 with C#.</p>
-      <p>I didn’t start from zero. I copied my platformer project (the C# project inside is still called <code>mario-rip-off</code>), kept the state machine, and rebuilt it better.</p>
-    </div>
-
-    <div class="mv-sm">
-      <h3 class="mv-h3">The state machine</h3>
-      <p>The player is always doing exactly one thing: standing, running, jumping, falling, dashing, sliding or slamming. Each of those is a <b>state</b>: its own small C# class. A <code>StateMachine</code> node runs only the current one.</p>
-      <p>Every state has the same hooks. <code>Enter()</code> runs once when it starts, <code>PhysicsUpdate()</code> every physics frame, <code>Exit()</code> when it ends. Inside <code>PhysicsUpdate()</code> the state checks its ways out, one per line, top to bottom. The first one that says yes wins.</p>
+      <p>After the platformer I wanted speed. I copied that project, kept its state machine and rebuilt it better, in Godot 4 with C#, in November 2026.</p>
+      <p class="mv-lede-s">Below, every card is one idea. Open the ones you like. The numbers are the real ones from my code.</p>
     </div>
 
     <figure class="mv-diagram">
@@ -99,8 +93,35 @@
       <figcaption>All seven states. Each arrow is one line of code.</figcaption>
     </figure>
 
-    <figure class="mv-code">
-      <figcaption><span>From my code</span> MoveState.cs</figcaption>
+    <!-- ===== 01 the state machine ===== -->
+    <div class="mv-group" role="group" aria-labelledby="mv-g1">
+      <div class="mv-group-head">
+        <p class="mv-group-n" aria-hidden="true">01</p>
+        <h3 id="mv-g1" class="mv-h3">The state machine</h3>
+        <p>How the code is put together, and why it’s easy to add a new move.</p>
+      </div>
+      <div class="mv-cards">
+        <details class="mv-card">
+          <summary><span class="mv-sum">One move, one small class</span><span class="mv-tag">7 states</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>The player always does exactly one thing: stand, run, jump, fall, dash, slide or slam. Each of those is a <b>state</b>.</dd>
+              <dt>How I did it</dt><dd>Every state is its own small C# class with the same hooks: <code>Enter()</code>, <code>PhysicsUpdate()</code>, <code>Exit()</code>. When the game starts, the <code>StateMachine</code> node collects its child nodes, and from then on it runs only the current one.</dd>
+              <dt>Why it’s handy</dt><dd>A new move is one new class and one new node. If the slide is broken, the bug is in <code>SlideState.cs</code> and nowhere else.</dd>
+            </dl>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Ways out, one per line</span><span class="mv-tag">never nest</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>Each state checks its exits every frame, top to bottom. The first one that says yes wins.</dd>
+              <dt>How I did it</dt><dd>One check per line, and each line leaves right away with <code>return</code>.</dd>
+              <dt>Why it’s handy</dt><dd>The order is the priority: dash beats slide, slide beats jump. No nested ifs, and the state can only change once per frame.</dd>
+            </dl>
+            <figure class="mv-snip">
+              <figcaption><span>From my code</span> MoveState.cs</figcaption>
 <pre><code><span class="k">public override void</span> PhysicsUpdate(<span class="k">float</span> delta)
 {
     <span class="k">if</span> (_player.WantsToDash()) { ChangeState&lt;<span class="t">DashState</span>&gt;(); <span class="k">return</span>; }
@@ -110,11 +131,202 @@
     <span class="k">if</span> (_player.Direction == Vector3.Zero) { ChangeState&lt;<span class="t">IdleState</span>&gt;(); <span class="k">return</span>; }
     _player.Velocity = Accelerate(delta);
 }</code></pre>
-      <p class="mv-code-note">The order is the priority: dash beats slide, slide beats jump. Each line leaves right away with <code>return</code>, so there are no nested ifs and the state can only change once per frame.</p>
-    </figure>
+            </figure>
+          </div>
+        </details>
 
-    <figure class="mv-code mv-code-b">
-      <figcaption><span>From my code</span> Player.cs</figcaption>
+        <details class="mv-card">
+          <summary><span class="mv-sum">States ask the player, not the keys</span><span class="mv-tag">WantsTo…</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>Questions like “does the player want to dash?” live on the player, in one place.</dd>
+              <dt>How I did it</dt><dd>Small methods like <code>WantsToDash()</code> and <code>WantsToJump()</code>. Every state calls the same ones.</dd>
+              <dt>Why it’s handy</dt><dd>Coyote time and the jump buffer sit inside <code>WantsToJump()</code>, so every state gets them for free. Fix it once, fixed everywhere.</dd>
+            </dl>
+            <figure class="mv-snip">
+              <figcaption><span>From my code</span> Player.cs</figcaption>
+<pre><code><span class="k">public bool</span> WantsToDash()
+{
+    <span class="k">if</span> (!Input.IsActionJustPressed(<span class="s">"dash"</span>)) <span class="k">return false</span>;
+    <span class="k">if</span> (StateMachine.GetState&lt;<span class="t">DashState</span>&gt;().Count &lt;= 0) <span class="k">return false</span>;
+    <span class="k">return true</span>;
+}</code></pre>
+            </figure>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">What changed since the platformer</span><span class="mv-tag">Oct → Nov</span></summary>
+          <div class="mv-body mv-vs">
+            <p>Same idea, one month apart. The C# project inside is even still called <code>mario-rip-off</code>. These are the changes I made on purpose.</p>
+            <table>
+              <caption class="pj-vh">How the state machine changed from the platformer to this project</caption>
+              <thead><tr><th scope="col"></th><th scope="col">Platformer (Oct)</th><th scope="col">Movement (Nov)</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Switching state</th><td><code>ChangeState("Idle")</code>, by name. A typo fails silently.</td><td><code>ChangeState&lt;IdleState&gt;()</code>, by type. A typo won’t compile.</td></tr>
+                <tr><th scope="row">Base state class</th><td>276 lines. Every move’s math lived in it.</td><td>32 lines. Each state keeps its own math.</td></tr>
+                <tr><th scope="row">Finding nodes</th><td>Every state looked up 9 nodes by itself.</td><td>The player hands itself to every state once, in <code>Init()</code>.</td></tr>
+                <tr><th scope="row">Input</th><td>Read inside every state.</td><td>Move keys read once per frame by the player.</td></tr>
+                <tr><th scope="row">Exits</th><td>if / else chains. Sometimes the state changed twice in one frame.</td><td>One check per line, then <code>return</code>.</td></tr>
+                <tr><th scope="row">Camera</th><td>Shake only.</td><td>Shake, tilt, field of view and height, in one camera class.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- ===== 02 feel ===== -->
+    <div class="mv-group" role="group" aria-labelledby="mv-g2">
+      <div class="mv-group-head">
+        <p class="mv-group-n" aria-hidden="true">02</p>
+        <h3 id="mv-g2" class="mv-h3">Feel</h3>
+        <p>Speed you can feel, not only see. Most of it is the camera.</p>
+      </div>
+      <div class="mv-cards">
+        <details class="mv-card">
+          <summary><span class="mv-sum">Screen shake from “trauma”</span><span class="mv-tag">trauma²</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>The camera shakes when something big happens.</dd>
+              <dt>How I did it</dt><dd>A move sets a “trauma” value: 0.5 for a dash or a slam, 0.25 for a slide. The shake is trauma squared and fades by 1 per second. Smooth noise makes it wobble instead of jitter.</dd>
+              <dt>Why it feels better</dt><dd>Because of the square, small things barely move the camera and big things really kick.</dd>
+            </dl>
+            <figure class="mv-snip">
+              <figcaption><span>From my code</span> PlayerCamera.cs, one old comment cut</figcaption>
+<pre><code><span class="k">public void</span> AddTrauma(<span class="k">float</span> traumaAmount)
+{
+    <span class="k">if</span> (traumaAmount &lt;= _trauma) <span class="k">return</span>;
+    _trauma = traumaAmount;
+}
+
+<span class="k">private float</span> GetShakeIntensity() { <span class="k">return</span> _trauma * _trauma; }</code></pre>
+            </figure>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Wider view on a slide</span><span class="mv-tag">90° → 100°</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>When you slide, the field of view opens up and the camera drops low.</dd>
+              <dt>How I did it</dt><dd>The view tweens from 90° to 100° and the camera moves down 1.5 m in 0.125 s, both with a cubic curve. On exit they tween back.</dd>
+              <dt>Why it feels better</dt><dd>A wider view makes the ground rush past faster, so the slide feels quicker than it really is.</dd>
+            </dl>
+            <figure class="mv-snip">
+              <figcaption><span>From my code</span> SlideState.cs, Enter()</figcaption>
+<pre><code>_camera.TweenPosition(_player.SlideCameraOffset, <span class="n">0.125f</span>);
+_camera.TweenFov(_player.SlideFov);</code></pre>
+            </figure>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Slide rumble</span><span class="mv-tag">0.25</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>A small, steady shake for as long as you slide.</dd>
+              <dt>How I did it</dt><dd>Every frame of the slide sets trauma back up to 0.25. Squared, that’s a light rumble that never builds up.</dd>
+              <dt>Why it feels better</dt><dd>It feels like scraping along the floor.</dd>
+            </dl>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Camera lean</span><span class="mv-tag">max 2.5°</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>The camera tilts a little in the direction you move.</dd>
+              <dt>How I did it</dt><dd>I take the speed along the camera’s forward and side directions. Forward speed tips it up to 1°, side speed rolls it up to 2.5°.</dd>
+              <dt>Why it feels better</dt><dd>Strafing feels like leaning into a turn, not like sliding on ice.</dd>
+            </dl>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Smooth camera at any frame rate</span><span class="mv-tag">interpolated</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>The player moves in fixed physics steps, but the camera moves every frame you see.</dd>
+              <dt>How I did it</dt><dd>Physics interpolation is on, and every frame the camera follows the head marker’s <em>interpolated</em> position, not its last physics position.</dd>
+              <dt>Why it feels better</dt><dd>On a fast screen the view doesn’t stutter, even when you move fast.</dd>
+            </dl>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Grass that moves for you</span><span class="mv-tag">shader</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>The grass bends around you as you run through it.</dd>
+              <dt>How I did it</dt><dd>Every frame the player’s position goes to the grass shader, and the shader bends the blades near it.</dd>
+              <dt>Why it feels better</dt><dd>The world reacts to you, so you feel you are really in it.</dd>
+            </dl>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Chunky pixels</span><span class="mv-tag">640×360</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>The game is drawn small and scaled up.</dd>
+              <dt>How I did it</dt><dd>It renders at 640×360 and scales up only in whole steps.</dd>
+              <dt>Why it feels better</dt><dd>Every pixel stays sharp and the same size, so even fast motion reads cleanly.</dd>
+            </dl>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- ===== 03 fair ===== -->
+    <div class="mv-group" role="group" aria-labelledby="mv-g3">
+      <div class="mv-group-head">
+        <p class="mv-group-n" aria-hidden="true">03</p>
+        <h3 id="mv-g3" class="mv-h3">Small tricks that make it fair</h3>
+        <p>You don’t notice them when they work. You notice when they’re missing.</p>
+      </div>
+      <div class="mv-cards">
+        <details class="mv-card">
+          <summary><span class="mv-sum">Coyote time</span><span class="mv-tag">0.125 s</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>You can still jump for a moment after you run off a ledge, like a cartoon coyote.</dd>
+              <dt>How I did it</dt><dd>While you stand on the floor a timer stays full. In the air it counts down, and jump works until it hits 0.</dd>
+              <dt>Why it feels better</dt><dd>At full speed you often press jump a tiny bit late. The game forgives that.</dd>
+            </dl>
+            <div class="mv-tl" role="img" aria-label="Timeline: on the floor, then the ledge, then 0.125 seconds where jump still works, then falling.">
+              <span class="mv-tl-a">floor</span><span class="mv-tl-b">0.125 s</span><span class="mv-tl-c">falling</span><i class="mv-tl-head"></i>
+            </div>
+            <p class="mv-tl-cap">The ledge is where white turns red. Inside the red part, jump still works.</p>
+            <figure class="mv-snip">
+              <figcaption><span>From my code</span> JumpState.cs</figcaption>
+<pre><code><span class="k">private void</span> UpdateCoyoteBuffer(<span class="k">float</span> delta)
+{
+    <span class="k">if</span> (_player.IsOnFloor())
+    {
+        CoyoteBuffer = _player.CoyoteBuffer;
+        <span class="k">return</span>;
+    }
+    CoyoteBuffer = Mathf.Max(CoyoteBuffer -= delta, <span class="n">0</span>);
+}</code></pre>
+            </figure>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Jump buffer</span><span class="mv-tag">0.125 s</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>Press jump a little before you land, and you still jump the moment you touch the floor.</dd>
+              <dt>How I did it</dt><dd>A jump press fills a second timer. It counts down, and <code>WantsToJump()</code> says yes while it’s above 0 and you’re “kinda on the floor”.</dd>
+              <dt>Why it feels better</dt><dd>Early presses don’t get eaten, so chains of jumps keep their rhythm.</dd>
+            </dl>
+            <div class="mv-tl mv-tl-buf" role="img" aria-label="Timeline: falling, then 0.125 seconds before landing where a jump press is remembered, then the floor.">
+              <span class="mv-tl-c">falling</span><span class="mv-tl-b">0.125 s</span><span class="mv-tl-a">floor</span><i class="mv-tl-head"></i>
+            </div>
+            <p class="mv-tl-cap">Press jump inside the red part, and it fires the moment you land.</p>
+            <figure class="mv-snip">
+              <figcaption><span>From my code</span> Player.cs</figcaption>
 <pre><code><span class="k">public bool</span> IsKindaOnFloor()
 {
     <span class="k">if</span> (StateMachine.GetState&lt;<span class="t">JumpState</span>&gt;().CoyoteBuffer &lt;= 0) <span class="k">return false</span>;
@@ -126,50 +338,168 @@
     <span class="k">if</span> (StateMachine.GetState&lt;<span class="t">JumpState</span>&gt;().InputBuffer &lt;= 0 || !IsKindaOnFloor()) <span class="k">return false</span>;
     <span class="k">return true</span>;
 }</code></pre>
-      <p class="mv-code-note">Two small timers make jumping feel fair. <b>Coyote time</b>: for 0.125 s after you run off a ledge you still count as “kinda on the floor”. <b>Jump buffer</b>: press jump up to 0.125 s before you land and it still happens.</p>
-    </figure>
+            </figure>
+          </div>
+        </details>
 
-    <div class="mv-tech">
-      <h3 class="mv-h3">What’s in it</h3>
-      <ol>
-        <li><b>Short hop.</b> Let go of jump early and the upward speed is cut in half. A full jump lasts at most 0.15 s.</li>
-        <li><b>Dash.</b> Two charges, 0.125 s each, in the direction you were holding. They refill when you land. During a dash you can run up slopes as steep as 65°.</li>
-        <li><b>Dash jump.</b> Jump in the middle of a dash and your sideways speed doubles.</li>
-        <li><b>Slide.</b> Hold slam on the ground. The camera drops and the view widens from 90° to 100°, so it feels faster. Jumping out of it gives a bigger jump.</li>
-        <li><b>Ground slam.</b> In the air, sideways speed stops and you drop hard. Jump right after landing and you take off with twice the normal jump speed.</li>
-        <li><b>Keep your speed.</b> After a dash or a slide the speed limit goes from 6 to 12 and you slow down gently, until you land normally.</li>
-        <li><b>Stairs without ramps.</b> When you bump into something low, the code test-moves a “ghost” of the body up, forward and down. If the ghost lands on something you can stand on, you pop up onto it.</li>
-        <li><b>Camera.</b> It tilts a little with your speed, shakes on hits (the shake grows with the square of a “trauma” value and fades out), and tweens its field of view and height.</li>
-        <li><b>Grass.</b> Every frame the player’s position goes to the grass shader, which bends the blades away around you.</li>
-        <li><b>Chunky pixels.</b> The game renders at 640×360 and scales up in whole steps.</li>
-      </ol>
+        <details class="mv-card">
+          <summary><span class="mv-sum">Short hop</span><span class="mv-tag">× 0.5</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>Tap jump for a small hop, hold it for a full jump.</dd>
+              <dt>How I did it</dt><dd>Holding jump keeps your upward speed for up to 0.15 s. Let go early and the upward speed is cut in half.</dd>
+              <dt>Why it feels better</dt><dd>You decide the height with your finger, so small gaps don’t need a big jump.</dd>
+            </dl>
+            <figure class="mv-snip">
+              <figcaption><span>From my code</span> JumpState.cs</figcaption>
+<pre><code><span class="k">if</span> (_player.Velocity.Y &lt;= <span class="n">0</span> || Input.IsActionJustReleased(<span class="s">"jump"</span>) || _timer &lt;= <span class="n">0</span>)
+{
+    Vector3 v = _player.Velocity;
+    v.Y *= _player.JumpEndCutof;
+    _player.Velocity = v;
+    ChangeState&lt;<span class="t">FallState</span>&gt;();
+    <span class="k">return</span>;
+}</code></pre>
+            </figure>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Heavy gravity</span><span class="mv-tag">× 3.25</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>You fall much faster than in real life.</dd>
+              <dt>How I did it</dt><dd>The normal gravity is multiplied by 3.25. The jump starts fast (12 m/s) to match.</dd>
+              <dt>Why it feels better</dt><dd>Jumps are quick and snappy, not floaty, so you’re back on the ground and moving again fast.</dd>
+            </dl>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Stairs without ramps</span><span class="mv-tag">0.3 m</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>You run up small steps without jumping and without stopping.</dd>
+              <dt>How I did it</dt><dd>When you bump into something, I test-move a “ghost” of the body: up 0.3 m, forward 0.65 m, then down. If the ghost lands on something you can stand on, you pop up to its height.</dd>
+              <dt>Why it feels better</dt><dd>Nothing kills speed like a tiny edge you get stuck on.</dd>
+            </dl>
+            <figure class="mv-snip">
+              <figcaption><span>From my code</span> Player.cs, shortened</figcaption>
+<pre><code><span class="c">// 1. UP: lift the ghost. Hits a ceiling? Give up.</span>
+<span class="k">if</span> (TestMove(ghost, up)) <span class="k">return</span>;
+ghost.Origin += up;
+<span class="c">// 2. FORWARD: still blocked? Real wall. Give up.</span>
+<span class="k">if</span> (TestMove(ghost, forward)) <span class="k">return</span>;
+ghost.Origin += forward;
+<span class="c">// 3. DOWN: drop the ghost. Must land on something.</span>
+<span class="k">if</span> (!TestMove(ghost, -up, hit)) <span class="k">return</span>;</code></pre>
+            </figure>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Dash up steep slopes</span><span class="mv-tag">45° → 65°</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>A dash doesn’t stop at a steep hill.</dd>
+              <dt>How I did it</dt><dd>Normally you can stand on slopes up to 45°. During a dash I raise that to 65°, and on an uphill slope I add an extra push.</dd>
+              <dt>Why it feels better</dt><dd>If you aim a dash at a hill, you go up the hill.</dd>
+            </dl>
+          </div>
+        </details>
+      </div>
     </div>
 
-    <div class="mv-vs">
-      <h3 class="mv-h3">Platformer → Movement: what changed</h3>
-      <p>Same idea, one month apart. These are the changes I made on purpose.</p>
-      <table>
-        <caption class="pj-vh">How the state machine changed from the platformer to this project</caption>
-        <thead><tr><th scope="col"></th><th scope="col">Platformer (Oct)</th><th scope="col">Movement (Nov)</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Switching state</th><td><code>ChangeState("Idle")</code>, by name. A typo fails silently.</td><td><code>ChangeState&lt;IdleState&gt;()</code>, by type. A typo won’t compile.</td></tr>
-          <tr><th scope="row">Base state class</th><td>276 lines. Every move’s math lived in it.</td><td>32 lines. Each state keeps its own math.</td></tr>
-          <tr><th scope="row">Finding nodes</th><td>Every state looked up 9 nodes by itself.</td><td>The player hands itself to every state once, in <code>Init()</code>.</td></tr>
-          <tr><th scope="row">Input</th><td>Read inside every state.</td><td>Move keys read once per frame by the player.</td></tr>
-          <tr><th scope="row">Exits</th><td>if / else chains. Sometimes the state changed twice in one frame.</td><td>One check per line, then <code>return</code>.</td></tr>
-          <tr><th scope="row">Camera</th><td>Shake only.</td><td>Shake, tilt, field of view and height, in one camera class.</td></tr>
-        </tbody>
-      </table>
+    <!-- ===== 04 moves ===== -->
+    <div class="mv-group" role="group" aria-labelledby="mv-g4">
+      <div class="mv-group-head">
+        <p class="mv-group-n" aria-hidden="true">04</p>
+        <h3 id="mv-g4" class="mv-h3">Moves that chain</h3>
+        <p>Each move flows into the next one. Jump out of a red state and you get a boost.</p>
+      </div>
+      <div class="mv-cards">
+        <details class="mv-card">
+          <summary><span class="mv-sum">Dash</span><span class="mv-tag">2 × 0.125 s</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>A short burst of speed, on the ground or in the air.</dd>
+              <dt>How I did it</dt><dd>15 m/s for 0.125 s, in the direction you held (or where you look, if you hold nothing). Two charges. They refill when you land, and a dash that ends on the ground gives its charge back.</dd>
+              <dt>Why it feels better</dt><dd>Two in the air is a real choice. On the ground you can dash as much as you like.</dd>
+            </dl>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Dash jump</span><span class="mv-tag">× 2 sideways</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>Jump in the middle of a dash to fly far.</dd>
+              <dt>How I did it</dt><dd>When you jump out of a dash, your sideways speed is doubled.</dd>
+              <dt>Why it feels better</dt><dd>It rewards good timing with a big, clear payoff.</dd>
+            </dl>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Slide and slide jump</span><span class="mv-tag">jump 18</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>Hold slam on the ground to slide. Jump out of it for a long, high jump.</dd>
+              <dt>How I did it</dt><dd>The slide goes 15 m/s and sticks to the floor, so it follows slopes down. Jumping out of it multiplies your sideways speed by 1.25, and the jump starts at 18 m/s instead of 12.</dd>
+              <dt>Why it feels better</dt><dd>Slide, jump, slide, jump: you keep your speed the whole way.</dd>
+            </dl>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Ground slam and slam jump</span><span class="mv-tag">0.35 s</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>Press slam in the air to drop straight down. Jump right after you land for a huge jump.</dd>
+              <dt>How I did it</dt><dd>The slam stops your sideways speed and drops you at 48 m/s. After landing you have 0.35 s where a jump starts at 24 m/s, twice the normal one. The slam also refills your dashes.</dd>
+              <dt>Why it feels better</dt><dd>It turns falling into a way to go higher. With the jump buffer, you can press jump before you even land.</dd>
+            </dl>
+          </div>
+        </details>
+
+        <details class="mv-card">
+          <summary><span class="mv-sum">Keep your speed</span><span class="mv-tag">6 → 12</span></summary>
+          <div class="mv-body">
+            <dl class="mv-trick">
+              <dt>What it is</dt><dd>After a dash or a slide you don’t lose your speed in the air.</dd>
+              <dt>How I did it</dt><dd>After a trick the speed limit goes from 6 to 12 m/s, and speeding up or slowing down uses 15 instead of 75 and 50. It goes back to normal when you land.</dd>
+              <dt>Why it feels better</dt><dd>Your momentum carries, so tricks feel strong instead of stopping dead.</dd>
+            </dl>
+          </div>
+        </details>
+      </div>
     </div>
 
-    <div class="mv-next">
-      <h3 class="mv-h3">What I’d change next time</h3>
-      <ul>
-        <li>States still reach into each other. The “after a trick” flag lives in <code>FallState</code>, but Dash, Slide, Move and Idle all read or set it. It should live in one place, on the player.</li>
-        <li>I named two methods <code>BadReset()</code> and <code>GoodReset()</code>. I know what they do. Nobody else would. <code>ResetTricks()</code> and <code>RefillDashes()</code> say it.</li>
-        <li>Leftovers: <code>SlideVelocity</code> and <code>SprintSpeed</code> are settings no code uses, the slide borrows <code>DashSpeed</code>, and there’s commented-out head bob. Delete it or use it.</li>
-        <li>A few numbers are still written inline, like the shake amounts. They belong with the other settings, where I can tune them in the editor.</li>
-      </ul>
+    <!-- ===== 05 next time ===== -->
+    <div class="mv-group" role="group" aria-labelledby="mv-g5">
+      <div class="mv-group-head">
+        <p class="mv-group-n" aria-hidden="true">05</p>
+        <h3 id="mv-g5" class="mv-h3">What I’d change</h3>
+        <p>Notes for next time. It works, but I can already see what to clean up.</p>
+      </div>
+      <div class="mv-cards">
+        <details class="mv-card mv-card-note">
+          <summary><span class="mv-sum">One home for shared flags</span><span class="mv-tag">tidy</span></summary>
+          <div class="mv-body"><p>The “after a trick” flag lives in <code>FallState</code>, but Dash, Slide, Move and Idle all read or set it. It should live in one place, on the player.</p></div>
+        </details>
+        <details class="mv-card mv-card-note">
+          <summary><span class="mv-sum">Better names</span><span class="mv-tag">naming</span></summary>
+          <div class="mv-body"><p>I named two methods <code>BadReset()</code> and <code>GoodReset()</code>. I know what they do, but nobody else would. <code>ResetTricks()</code> and <code>RefillDashes()</code> say it.</p></div>
+        </details>
+        <details class="mv-card mv-card-note">
+          <summary><span class="mv-sum">Clear out leftovers</span><span class="mv-tag">cleanup</span></summary>
+          <div class="mv-body"><p><code>SlideVelocity</code> and <code>SprintSpeed</code> are settings no code uses, the slide borrows <code>DashSpeed</code>, and there’s some commented-out head bob. Use it or delete it.</p></div>
+        </details>
+        <details class="mv-card mv-card-note">
+          <summary><span class="mv-sum">All numbers in the editor</span><span class="mv-tag">tuning</span></summary>
+          <div class="mv-body"><p>A few numbers are still written right in the code, like the shake amounts. They belong with the other settings, where I can tune them in the editor while I play.</p></div>
+        </details>
+      </div>
     </div>
 
     <aside class="mv-learn" aria-label="Where I learn">

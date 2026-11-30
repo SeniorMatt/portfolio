@@ -88,7 +88,6 @@
   font: 800 clamp(1.3rem, 2.4vw, 2rem)/1 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; text-transform: uppercase; transform: skewX(-12deg);
 }
 .p-movement .mv-lede { grid-column: 1 / 8; font: 700 clamp(1.25rem, 2vw, 1.7rem)/1.25 "Bricolage", sans-serif; }
-.p-movement .mv-sm { grid-column: 1 / 8; }
 
 /* the diagram */
 .p-movement .mv-diagram { margin: 0; }
@@ -102,36 +101,105 @@
 .p-movement .mv-dg-note text { fill: var(--red); font: 400 17px/1 "Mono", monospace; text-anchor: middle; }
 .p-movement .mv-diagram figcaption { max-width: 1060px; margin: 1rem auto 0; font: 400 .9rem/1.3 "Mono", monospace; color: rgba(255, 255, 255, .7); }
 
-/* code, printed on paper slabs */
-.p-movement .mv-code { grid-column: 1 / 9; margin: 0; }
-.p-movement .mv-code-b { grid-column: 5 / -1; }
-.p-movement .mv-code figcaption {
-  display: inline-block; position: relative; z-index: 1; margin: 0 0 -.6rem 1rem; padding: .35em .7em; background: var(--red); color: var(--white);
-  font: 400 .85rem/1 "Mono", monospace; transform: rotate(-2deg);
+/* ---------- folded cards: native <details>, one idea per card. Closed = a menu; open = three short parts ---------- */
+.p-movement .mv-lede-s { font: 400 clamp(.95rem, 1.2vw, 1.08rem)/1.45 "Mono", monospace; color: rgba(255, 255, 255, .75); }
+.p-movement .mv-group {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.2rem clamp(1rem, 3vw, 2.5rem); align-items: start;
+  padding-top: clamp(1.6rem, 3vw, 2.4rem); border-top: 2px solid rgba(255, 255, 255, .2);
 }
-.p-movement .mv-code figcaption span { font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin-right: .6em; }
-.p-movement .mv-code pre {
-  margin: 0; padding: clamp(1.1rem, 2.4vw, 1.6rem); overflow-x: auto; background: var(--white); color: var(--black);
-  box-shadow: 12px 12px 0 var(--red); transform: rotate(-.8deg);
-  font: 400 clamp(.74rem, 1.05vw, .9rem)/1.55 "Mono", monospace; tab-size: 4;
+.p-movement .mv-group-head { grid-column: 1 / 5; }
+.p-movement .mv-group-head > p:last-child { max-width: 22rem; font: 400 .92rem/1.45 "Mono", monospace; color: rgba(255, 255, 255, .72); }
+.p-movement .mv-group-n {
+  margin-bottom: .2rem; color: var(--red); font: 800 clamp(3.4rem, 6vw, 5.4rem)/.8 "Bricolage", sans-serif; font-variation-settings: "wdth" 75;
+  transform: skewX(-12deg); transform-origin: 0 100%;
 }
-.p-movement .mv-code-b pre { transform: rotate(.8deg); box-shadow: -12px 12px 0 var(--red); }
-.p-movement .mv-code pre code { color: inherit; font: inherit; }
-.p-movement .mv-code .k { color: var(--red); font-weight: 700; }
-.p-movement .mv-code .t { background: var(--black); color: var(--white); padding: 0 .15em; }
-.p-movement .mv-code-note { margin-top: 1.6rem; max-width: 40em; }
+.p-movement .mv-cards { grid-column: 5 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+.p-movement .mv-card, .p-movement .mv-group-head { min-width: 0; }
 
-/* techniques: a numbered list with huge red numbers */
-.p-movement .mv-tech ol { counter-reset: mv; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem clamp(1.5rem, 4vw, 3.5rem); }
-.p-movement .mv-tech li { counter-increment: mv; position: relative; padding: .2rem 0 0 4.2rem; min-height: 3.6rem; }
-.p-movement .mv-tech li::before {
-  content: counter(mv, decimal-leading-zero); position: absolute; left: 0; top: -.1rem; color: var(--red);
-  font: 800 3.4rem/.85 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; transform: skewX(-12deg);
+.p-movement .mv-card { border: 3px solid var(--white); background: var(--black); }
+.p-movement .mv-card > summary {
+  display: flex; align-items: center; gap: .8rem 1rem; min-height: 3.5rem; padding: .65rem .8rem .65rem 1rem; cursor: pointer; list-style: none;
+  font: 800 clamp(1.15rem, 1.9vw, 1.5rem)/1.05 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; text-transform: uppercase; letter-spacing: .01em;
+  -webkit-tap-highlight-color: transparent;
 }
-.p-movement .mv-tech li b { background: none; color: var(--white); text-transform: uppercase; padding: 0; }
+.p-movement .mv-card > summary::-webkit-details-marker { display: none; }
+.p-movement .mv-sum { flex: 1 1 auto; min-width: 0; }
+.p-movement .mv-tag {
+  flex: none; padding: .38em .6em; background: var(--red); color: var(--white); white-space: nowrap;
+  font: 400 .78rem/1 "Mono", monospace; letter-spacing: .04em; text-transform: none; transform: skewX(-12deg);
+}
+/* the marker: a skewed white block with a plus; it turns red with a minus when open */
+.p-movement .mv-card > summary::after {
+  content: "+"; flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.1rem; background: var(--white); color: var(--black);
+  font: 800 1.7rem/1 "Bricolage", sans-serif; transform: skewX(-12deg);
+}
+.p-movement .mv-card > summary:hover { color: var(--red); }
+.p-movement .mv-card > summary:hover::after { background: var(--red); color: var(--white); }
+.p-movement .mv-card > summary:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.p-movement .mv-card[open] { border-color: var(--white); }
+.p-movement .mv-card[open] > summary { background: var(--white); color: var(--black); }
+.p-movement .mv-card[open] > summary::after { content: "\2212"; background: var(--red); color: var(--white); }
+
+.p-movement .mv-body { padding: clamp(1.1rem, 2.4vw, 1.6rem) clamp(1rem, 2.4vw, 1.6rem) clamp(1.3rem, 2.6vw, 1.8rem); }
+.p-movement .mv-card[open] > .mv-body { animation: mv-open .28s cubic-bezier(.2, .8, .2, 1); }
+@keyframes mv-open { from { opacity: 0; transform: translateY(-.6rem); } }
+.p-movement .mv-trick { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1rem 1.4rem; max-width: 46rem; }
+.p-movement .mv-trick dt { padding-top: .25em; font: 400 .78rem/1.3 "Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+.p-movement .mv-trick dd { margin: 0; }
+.p-movement .mv-trick dd + dt, .p-movement .mv-trick dd + dt + dd { padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, .16); }
+.p-movement .mv-card-note .mv-body p { max-width: 44rem; }
+
+/* code, printed on a white slab */
+.p-movement .mv-snip { margin: 1.8rem 0 0; max-width: 52rem; }
+.p-movement .mv-snip figcaption {
+  display: inline-block; position: relative; z-index: 1; margin: 0 0 -.5rem .8rem; padding: .35em .7em; background: var(--red); color: var(--white);
+  font: 400 .8rem/1 "Mono", monospace; transform: rotate(-2deg);
+}
+.p-movement .mv-snip figcaption span { font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin-right: .6em; }
+.p-movement .mv-snip pre {
+  margin: 0 10px 10px 0; padding: 1.2rem 1.1rem 1rem; overflow-x: auto; background: var(--white); color: var(--black);
+  box-shadow: 10px 10px 0 var(--red); font: 400 clamp(.74rem, 1vw, .86rem)/1.55 "Mono", monospace; tab-size: 4;
+}
+.p-movement .mv-snip pre code { color: inherit; font: inherit; }
+.p-movement .mv-snip .k { color: var(--red); font-weight: 700; }
+.p-movement .mv-snip .t { background: var(--black); color: var(--white); padding: 0 .15em; }
+.p-movement .mv-snip .s, .p-movement .mv-snip .n { color: #6b0a0d; }
+.p-movement .mv-snip .c { color: #6d6d6d; }
+
+/* timeline for coyote time / jump buffer; a white playhead runs across while the card is open */
+.p-movement .mv-tl {
+  position: relative; display: flex; height: 2.6rem; margin-top: 1.8rem; max-width: 34rem; border: 3px solid var(--white);
+  font: 400 .78rem/1 "Mono", monospace; text-transform: uppercase; letter-spacing: .06em; overflow: hidden;
+}
+.p-movement .mv-tl span { display: grid; place-items: center; padding: 0 .3rem; white-space: nowrap; }
+.p-movement .mv-tl-a { flex: 2 1 0; background: var(--white); color: var(--black); }
+.p-movement .mv-tl-b { text-transform: none; flex: 1.3 1 0; background: repeating-linear-gradient(-55deg, var(--red) 0 10px, #b80f15 10px 20px); color: var(--white); font-weight: 700; }
+.p-movement .mv-tl-c { flex: 1.7 1 0; color: rgba(255, 255, 255, .7); }
+.p-movement .mv-tl-head { position: absolute; top: 0; bottom: 0; left: 0; width: 4px; background: var(--white); box-shadow: 0 0 0 2px var(--black); animation: mv-run-head 3.2s linear infinite; }
+@keyframes mv-run-head { from { left: 0; } to { left: calc(100% - 4px); } }
+.p-movement .mv-tl-cap { margin-top: .55rem; font: 400 .8rem/1.4 "Mono", monospace; color: rgba(255, 255, 255, .72); }
+
+@media (max-width: 900px) {
+  .p-movement .mv-group-head, .p-movement .mv-cards { grid-column: 1 / -1; }
+  .p-movement .mv-group-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .2rem 1rem; }
+  .p-movement .mv-group-head .mv-h3 { margin-bottom: .3rem; }
+  .p-movement .mv-group-head > p:last-child { flex-basis: 100%; }
+}
+@media (max-width: 600px) {
+  .p-movement .mv-card > summary { padding-left: .8rem; gap: .6rem; }
+  .p-movement .mv-tag { font-size: .7rem; }
+  .p-movement .mv-trick { grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+  .p-movement .mv-trick dd + dt { margin-top: .7rem; }
+  .p-movement .mv-trick dd + dt + dd { padding-top: 0; border-top: 0; }
+  .p-movement .mv-snip pre { box-shadow: 7px 7px 0 var(--red); margin-right: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-movement .mv-card[open] > .mv-body, .p-movement .mv-tl-head { animation: none; }
+  .p-movement .mv-tl-head { display: none; }
+}
 
 /* before / after table */
-.p-movement .mv-vs table { width: 100%; margin-top: 1.2rem; border-collapse: collapse; }
+.p-movement .mv-vs table { width: 100%; margin-top: 1rem; border-collapse: collapse; }
 .p-movement .mv-vs th, .p-movement .mv-vs td { padding: .7rem .8rem; text-align: left; vertical-align: top; border-bottom: 2px solid rgba(255, 255, 255, .22); }
 .p-movement .mv-vs thead th { font: 800 1.15rem/1 "Bricolage", sans-serif; text-transform: uppercase; border-bottom: 6px solid var(--red); }
 .p-movement .mv-vs thead th:last-child { color: var(--red); }
@@ -139,15 +207,9 @@
 .p-movement .mv-vs td { width: 42%; }
 .p-movement .mv-vs td:last-child { background: rgba(227, 20, 27, .14); }
 
-/* what I'd change */
-.p-movement .mv-next { grid-column: 1 / 8; }
-.p-movement .mv-next li { position: relative; padding-left: 1.8rem; }
-.p-movement .mv-next li + li { margin-top: .9rem; }
-.p-movement .mv-next li::before { content: "×"; position: absolute; left: 0; top: -.15em; color: var(--red); font: 800 1.6rem/1 "Bricolage", sans-serif; }
-
 /* where I learn: a white sticker slapped on the side */
 .p-movement .mv-learn {
-  grid-column: 9 / -1; align-self: start; margin-top: 3rem; padding: 1.2rem 1.3rem 1.3rem; background: var(--white); color: var(--black);
+  grid-column: 5 / 11; align-self: start; margin-top: 1rem; padding: 1.2rem 1.3rem 1.3rem; background: var(--white); color: var(--black);
   transform: rotate(2.5deg); box-shadow: 10px 10px 0 var(--red); font-size: 1rem;
 }
 .p-movement .mv-learn a { color: var(--black); text-decoration-color: var(--red); font-weight: 800; }
@@ -156,9 +218,8 @@
 .p-movement .mv-learn-tag { display: inline-block; margin-bottom: .6rem; padding: .2em .5em; background: var(--black); color: var(--white); font: 400 .78rem/1 "Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
 
 @media (max-width: 900px) {
-  .p-movement .mv-lede, .p-movement .mv-sm, .p-movement .mv-code, .p-movement .mv-code-b, .p-movement .mv-next, .p-movement .mv-learn { grid-column: 1 / -1; }
+  .p-movement .mv-lede, .p-movement .mv-learn { grid-column: 1 / -1; }
   .p-movement .mv-learn { margin-top: 0; max-width: 28rem; }
-  .p-movement .mv-tech ol { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .p-movement .mv-vs thead { display: none; }
@@ -168,8 +229,6 @@
   .p-movement .mv-vs td::before { display: block; font: 800 .8rem/1.4 "Bricolage", sans-serif; text-transform: uppercase; }
   .p-movement .mv-vs td:nth-child(2)::before { content: "Platformer (Oct)"; }
   .p-movement .mv-vs td:nth-child(3)::before { content: "Movement (Nov)"; color: var(--red); }
-  .p-movement .mv-code pre { box-shadow: 7px 7px 0 var(--red); }
-  .p-movement .mv-code-b pre { box-shadow: -7px 7px 0 var(--red); }
   .p-movement .mv-diagram { overflow-x: auto; margin-inline: -1rem; padding: 0 1rem 1rem; }
   .p-movement .mv-diagram svg { width: 640px; max-width: none; }
 }
