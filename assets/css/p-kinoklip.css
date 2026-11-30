@@ -85,7 +85,7 @@
 .p-kinoklip .kk-board { grid-column: 1 / -1; background: var(--dk); box-shadow: var(--bevel-in); padding: 6px 8px 10px; }
 .p-kinoklip .kk-board-h { color: #fff; font-weight: 700; margin-bottom: 6px; }
 .p-kinoklip .kk-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-.p-kinoklip .kk-strip label { display: block; cursor: pointer; background: var(--g); box-shadow: var(--bevel-out); padding: 4px 4px 3px; }
+.p-kinoklip .kk-strip label { display: block; cursor: url("../img/cursor/hand.png") 11 0, pointer; background: var(--g); box-shadow: var(--bevel-out); padding: 4px 4px 3px; }
 .p-kinoklip .kk-strip img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
 .p-kinoklip .kk-strip span { display: block; padding: 3px 1px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .p-kinoklip .kk-strip label:hover { background: #d4d0c8; }
