@@ -79,6 +79,7 @@ export function createScreen() {
       const { a } = player();
       const list = [{ label: 'Music', go: 'music' }, { label: 'Shuffle Songs', run: shuffle }];
       if (a && a.src) list.push({ label: 'Now Playing', go: 'np' });
+      if (window.SFX) list.push({ label: 'Sounds: ' + (window.SFX.on ? 'On' : 'Off'), run: () => window.SFX.toggle() });
       return list;
     } },
     music: { title: 'Music', items: () => player().tracks.map((tr, i) => ({ label: tr.title, run: () => { playIndex(i); push('np'); } })) },
@@ -252,6 +253,7 @@ export function createScreen() {
         if (a) a.volume = Math.min(1, Math.max(0, Math.round((a.volume + d * 0.05) * 20) / 20));
         volShownAt = now;
       } else {
+        if (window.SFX) window.SFX.play('wheel');
         const n = MENUS[st.id].items().length;
         const s = Math.min(n - 1, Math.max(0, st.sel + d));
         if (s !== st.sel) { st.sel = s; selAt = now; }

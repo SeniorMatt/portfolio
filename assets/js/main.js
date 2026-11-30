@@ -4,13 +4,15 @@
 // paths are relative to this script, so the player works on project pages too
 const here = document.currentScript ? document.currentScript.src : location.href;
 const tracks = [
-  { title: "Inside of a Castle", src: new URL("../audio/inside-of-a-castle.mp3", here).href },
-  { title: "Everything's Aight", src: new URL("../audio/everythings-aight.mp3", here).href },
-  { title: "Happy Happy", src: new URL("../audio/happy-happy.mp3", here).href },
-  { title: "Underground", src: new URL("../audio/underground.mp3", here).href },
-  { title: "Cosmic", src: new URL("../audio/cosmic.mp3", here).href },
-  { title: "Funky, I Hope", src: new URL("../audio/funky-i-hope.mp3", here).href },
+  { title: "Inside of a Castle", src: new URL("../audio/inside-of-a-castle.mp3", here).href, artist: "Matthew" },
+  { title: "Everything's Aight", src: new URL("../audio/everythings-aight.mp3", here).href, artist: "Matthew" },
+  { title: "Happy Happy", src: new URL("../audio/happy-happy.mp3", here).href, artist: "Matthew" },
+  { title: "Underground", src: new URL("../audio/underground.mp3", here).href, artist: "Matthew" },
+  { title: "Cosmic", src: new URL("../audio/cosmic.mp3", here).href, artist: "Matthew" },
+  { title: "Funky, I Hope", src: new URL("../audio/funky-i-hope.mp3", here).href, artist: "Matthew" },
 ];
+// the moving pixel cursor + quiet click sounds live in cursor.js; every page with the iPod gets it from here
+{ const cs = document.createElement("script"); cs.src = new URL("cursor.js", here).href; document.head.append(cs); }
 const pod = document.querySelector(".ipod");
 const audio = pod.querySelector("audio");
 const title = pod.querySelector(".title");
