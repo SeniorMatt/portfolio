@@ -166,6 +166,9 @@ a:hover { color: var(--blue); }
 .end-text .big { margin: 0 0 .5rem; font: italic clamp(2.8rem, 8vw, 6.5rem)/1 var(--serif); }
 .end-text p { margin: .3rem 0; font: 600 .95rem var(--mono); }
 .end-text .small { font-size: .72rem; opacity: .85; }
+.end-text .end-mail { font-size: clamp(1.05rem, 2vw, 1.35rem); }
+.end-text .end-links { max-width: 46rem; margin-left: auto; margin-right: auto; line-height: 1.7; }
+.end-text a { color: inherit; }
 
 /* ---------- the music player ---------- */
 .ipod {

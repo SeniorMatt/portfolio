@@ -6,7 +6,7 @@
   touch-action: pan-y; -webkit-tap-highlight-color: transparent;
   user-select: none; -webkit-user-select: none; display: block;
 }
-.ps1[data-model="laptop"] > .ps1-canvas, .ps1[data-model="guitar"] > .ps1-canvas, .ps1[data-model="gamepad"] > .ps1-canvas { cursor: grab; }
+.ps1[data-model="laptop"] > .ps1-canvas, .ps1[data-model="guitar"] > .ps1-canvas, .ps1[data-model="gamepad"] > .ps1-canvas, .ps1[data-model="playdate"] > .ps1-canvas { cursor: grab; }
 .ps1.ps1-live > :not(.ps1-canvas) { visibility: hidden; }
 .ps1[data-model="ipod"].ps1-live { pointer-events: none; }
 /* the page's own HTML iPod should get visually hidden by the page CSS under html.ps1-ipod-on */

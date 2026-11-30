@@ -1387,9 +1387,9 @@ function initRenderer() {
   } catch (e) { return false; }
 }
 
-const SCALE = RETRO ? { laptop: 0.7, ipod: 0.8, guitar: 0.45, gamepad: 0.45, owl: 0.55, glb: 0.5, shelf: 0.6 }
-  : PIXEL ? { laptop: 0.8, ipod: 0.5, guitar: 0.4, gamepad: 0.4, owl: 0.45, glb: 0.4, shelf: 0.8 }
-  : { laptop: 1, ipod: 1, guitar: 1, gamepad: 1, owl: 1, glb: 1, shelf: 1 };
+const SCALE = RETRO ? { laptop: 0.7, ipod: 0.8, guitar: 0.45, gamepad: 0.45, owl: 0.55, glb: 0.5, shelf: 0.6, playdate: 0.45 }
+  : PIXEL ? { laptop: 0.8, ipod: 0.5, guitar: 0.4, gamepad: 0.4, owl: 0.45, glb: 0.4, shelf: 0.8, playdate: 0.4 }
+  : { laptop: 1, ipod: 1, guitar: 1, gamepad: 1, owl: 1, glb: 1, shelf: 1, playdate: 1 };
 const DPR = PIXEL ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 
 function makeCtx(m) {
@@ -1400,7 +1400,7 @@ function makeCtx(m) {
 
 async function createMount(el) {
   const type = el.dataset.model;
-  if (!['laptop', 'ipod', 'guitar', 'gamepad', 'owl', 'glb', 'shelf'].includes(type)) return;
+  if (!['laptop', 'ipod', 'guitar', 'gamepad', 'owl', 'glb', 'shelf', 'playdate'].includes(type)) return;
   const m = {
     el, type, visible: true, w: 0, h: 0, lw: 0, lh: 0, last: NaN, model: null,
     scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(type === 'laptop' ? 26 : 28, 1, 1, 40),
@@ -1542,7 +1542,7 @@ function bindPointer(m) {
       down.lx = e.clientX; down.ly = e.clientY;
       return;
     }
-    if (e.pointerType !== 'touch' && m.model.hover) c.style.cursor = m.model.hover(ndcOf(m, e)) ? 'pointer' : (m.type === 'laptop' || m.type === 'guitar' || m.type === 'gamepad' ? 'grab' : '');
+    if (e.pointerType !== 'touch' && m.model.hover) c.style.cursor = m.model.hover(ndcOf(m, e)) ? 'pointer' : (m.type === 'laptop' || m.type === 'guitar' || m.type === 'gamepad' || m.type === 'playdate' ? 'grab' : '');
   });
   const end = (e) => {
     if (!down || e.pointerId !== down.id) return;
