@@ -5,25 +5,28 @@
    edge-on, what flies is a copy of the shelf's own case (its model, materials and cover), started exactly
    where the shelf draws it (same pose, size, light, view and pixel; a 3-frame cross-fade there). It flies
    to the middle over the live site turning to its front, the cover swings open on
-   its spine, the disc lifts out of the hub, spins and comes at you until it fills the screen. Then it
-   all goes stop-motion (12 fps): the spinning disc drops to 3 px PS1 pixels and the project page loads
-   over it like an old interlaced picture, in chunky passes (24, 12, 6, 3 px) that fill in from the top
-   in bands, then the page itself. "B Back", Esc or the browser's back plays it all in reverse into the shelf.
+   its spine, the disc lifts out of the hub, spins and comes at you until it fills the screen. Then the
+   level-load fade of 16-bit platformers, stepped at 15 fps (a change every other frame at 60 Hz): the
+   spinning disc breaks up into a mosaic whose blocks grow in even steps while the brightness drops to
+   black, a short black hold, then the project page comes in the other way round: big dark blocks that
+   shrink back to sharp as the brightness comes up, and at the last step the page itself.
+   "B Back", Esc or the browser's back plays it all in reverse into the shelf; "Next" fades page to page.
    Drawing: one WebGL canvas, shown directly and scaled up with hard edges: at the shelf's own pixel
-   during the flight (ps1.js PIXEL mode: 0.8 rendered px per CSS px), at 3 px during the reveal.
-   The passes are a low-res drawing of the real page as it is laid out (its colours, pictures and text
-   lines), made in a 2D canvas when the reveal starts; the page itself never animates.
+   during the flight (ps1.js PIXEL mode: 0.8 rendered px per CSS px), at the block size during the fade
+   (the 3D is rendered that small). The page's blocks are averaged from a 1:1 drawing of the real page as
+   it is laid out (its colours, pictures and text lines), made in a 2D canvas while the screen is black;
+   the page itself never animates. The brightness is a black layer over it all, its opacity stepped.
    Clicks on the plain card links (keyboard, no WebGL) open it too, from the middle of the screen. */
 (() => {
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ME = document.currentScript ? new URL(".", document.currentScript.src) : new URL("assets/js/", document.baseURI);
   const U = (p) => new URL(p, ME).href;
-  const PX = 3;                                  // the reveal's pixel: 3 CSS px (the shelf's reflections, the Work background)
   const FINE = 0.8;                              // the shelf's pixel when ps1.js can't say (SCALE.shelf: 0.8 rendered px per CSS px)
   const FOV = 30, CAMZ = 10;
-  const FPS = 12;                                // the reveal steps at the site's stop-motion rate
-  const PASSES = [24, 12, 6, PX], BANDS = [3, 2, 2, 2];   // block size of each pass, and in how many bands it fills in
-  const NSTEP = 1 + BANDS.reduce((a, b) => a + b, 0) + 1; // the disc in PS1 pixels, the passes, the page itself
+  const FPS = 15;                                 // the fade's steps: the mosaic and the brightness change every other frame at 60 Hz
+  const LV = 8;                                  // mosaic levels each way: the block grows by 1/8 of the biggest and the light drops 1/8 a step
+  const HOLD = 1;                                // steps of black between the two (after the out's last one, already black)
+  const NSTEP = LV + HOLD + LV;                  // out: levels 1..LV, the hold, in: LV-1..0 (0 is the page itself)
   const FADE = 3;                                // frames the overlay's case and the shelf's cross-fade over
   const HINGE_X = -0.4176;                       // the spine hinge in model units (tools/build_caseview_glb.mjs)
   const OPEN_W = 1.66;                           // the open case is 1.66 x as wide as it is tall
@@ -34,6 +37,8 @@
   const INLAY = { back: [0.079, 0.4705], backFit: [0.088, 0.4705], spine: [0.4705, 0.512], front: [0.512, 0.903], v: [0.222, 0.845], wBack: 0.1322, h: 0.1406 };
   // the open timeline, in seconds: [start, length]
   const T = { fly: [0, 0.72], open: [0.56, 0.62], lift: [1.08, 0.3], spin: [1.1, 0.4], come: [1.22, 0.62], reveal: [1.9, NSTEP / FPS] };
+  T.out = [T.reveal[0], LV / FPS];               // the 3D's half of it
+  T.mid = T.reveal[0] + LV / FPS;                // the black hold: the page changes here
   T.end = T.reveal[0] + T.reveal[1];
   const SPIN = 2 * Math.PI * 1.1;                // the disc's turn once it is up to speed, rad/s (about 33 degrees a step at 12 fps)
   const CLOSE_SPEED = 1.3;                       // the flight back is a little quicker (the stepped part keeps 12 fps)
@@ -193,7 +198,7 @@
     const discR = (dbox.max.x - dbox.min.x) / 2;
     const cdBase = mats.CD_label.map && mats.CD_label.map.image;   // the original disc print: its hub is kept
 
-    // the reveal's passes: one full-screen picture of the page at a time, hard pixels
+    // the page's mosaic: one full-screen picture of it at a time, one texel per block
     const none = new THREE.CanvasTexture(Object.assign(document.createElement("canvas"), { width: 2, height: 2 }));
     const quadM = new THREE.MeshBasicMaterial({ map: none, depthTest: false, depthWrite: false, toneMapped: false });
     const qScene = new THREE.Scene(), qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -410,13 +415,14 @@
   }
 
   /* ------------------------------------------------------------------ overlay */
-  // the canvas: at the shelf's pixel while things fly (step = false), at 3 px while the reveal steps
-  function setMode(step) {
+  // the canvas: at the shelf's pixel while things fly (B = 0), one rendered px per B x B CSS px block in the fade
+  // (the blocks start at the top left, the last row and column run off the window's edge)
+  function setMode(B) {
     const W = innerWidth, H = innerHeight, c = G.glc;
-    const w = step ? Math.ceil(W / PX) : Math.max(16, Math.round(W * cur.fine));
-    const h = step ? Math.ceil(H / PX) : Math.max(16, Math.round(H * cur.fine));
+    const w = B ? Math.ceil(W / B) : Math.max(16, Math.round(W * cur.fine));
+    const h = B ? Math.ceil(H / B) : Math.max(16, Math.round(H * cur.fine));
     if (G.w !== w || G.h !== h) { G.renderer.setSize(w, h, false); G.w = w; G.h = h; }
-    const cw = (step ? w * PX : W) + "px", ch = (step ? h * PX : H) + "px";
+    const cw = (B ? w * B : W) + "px", ch = (B ? h * B : H) + "px";
     if (c.style.width !== cw) c.style.width = cw;
     if (c.style.height !== ch) c.style.height = ch;
     if (G.aw !== W || G.ah !== H) { G.cam.aspect = W / H; G.cam.updateProjectionMatrix(); G.Pov.copy(G.cam.projectionMatrix); G.aw = W; G.ah = H; }
@@ -427,7 +433,7 @@
     const k = (2 * CAMZ * Math.tan(FOV * Math.PI / 360)) / H;   // world units per CSS px at the case
     const sC = Math.min(H * 0.62, W * 0.8 / 0.79) * k;          // closed: as big as fits
     const sO = Math.min(H * 0.62, W * 0.9 / OPEN_W) * k;         // open: both halves fit
-    const A = { k, sC, sO };
+    const A = { k, sC, sO, bmax: Math.max(16, Math.min(32, Math.round(Math.min(W, H) * 0.036))) };   // the biggest block, CSS px
     if (rect && rect.height > 4) {
       A.s0 = rect.height * k; A.x0 = (rect.left + rect.width / 2 - W / 2) * k; A.y0 = -(rect.top + rect.height / 2 - H / 2) * k;
     } else { A.s0 = sC * 0.3; A.x0 = 0; A.y0 = -H * 0.28 * k; }
@@ -444,7 +450,7 @@
     cur.S = cur.S || { P: new THREE.Matrix4(), M: new THREE.Matrix4(), p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), c: new THREE.Quaternion() };
     lightsFrom(cur.shelf);
     ghost(cur.shelf);
-    G.aw = 0; setMode(false);
+    G.aw = 0; setMode(0);
     cur.A = params(cur.opts.rect ? cur.opts.rect() : null);
     const c = G.glc;
     c.className = "cv-gl"; c.setAttribute("aria-hidden", "true");
@@ -476,9 +482,9 @@
     root.updateMatrixWorld(true);
     // the disc: rest place on the cover -> lifted out of the hub -> right in front of the camera
     m4.multiplyMatrices(upper.matrixWorld, G.discRest).decompose(v, q, s);
-    const e3 = o3(ph(t, T.lift)), e4 = io3(ph(t, T.come)), pr = ph(t, T.reveal);
+    const e3 = o3(ph(t, T.lift)), e4 = io3(ph(t, T.come)), pr = ph(t, T.out);
     v.z += e3 * 0.17 * s.x; v.y += e3 * 0.03 * s.x;
-    // come closer evenly in apparent size (interpolate 1/distance), and keep coming while the page loads
+    // come closer evenly in apparent size (interpolate 1/distance), and keep coming while it breaks up
     const d0 = CAMZ - v.z, d1 = A.dFill;
     const d = 1 / lerp(1 / d0, 1 / d1, e4) * (1 - 0.3 * o3(pr));
     disc.position.set(v.x / d0 * (1 - e4) * d, v.y / d0 * (1 - e4) * d, CAMZ - d);
@@ -487,17 +493,40 @@
     disc.scale.copy(s);
   }
 
-  /* ------------------------------------------------------------------ the page, low-res, for the passes */
+  /* ------------------------------------------------------------------ the page, as a mosaic */
   const sameOrigin = (u) => { try { return new URL(u, location.href).origin === location.origin; } catch (e) { return false; } };
   const clear = (c) => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
   function fit(g, src, iw, ih, r, mode) {
     if (iw && ih && (mode === "cover" || mode === "contain")) {
       const k = (mode === "cover" ? Math.max : Math.min)(r.width / iw, r.height / ih), w = iw * k, h = ih * k;
+      g.save(); g.beginPath(); g.rect(r.left, r.top, r.width, r.height); g.clip();   // a cover picture stays in its box
       g.drawImage(src, r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h);
+      g.restore();
     } else g.drawImage(src, r.left, r.top, r.width, r.height);
   }
-  // a quick drawing of what is on screen of the page: backgrounds, pictures, videos, canvases, and its
-  // text as lines in the text's colour (all a 24 / 12 / 6 / 3 px block needs)
+  // the words of a text node in its element's font and colour, each one fitted into the box the page laid it out in
+  function words(g, n, s, range, H) {
+    g.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    if ("letterSpacing" in g) g.letterSpacing = s.letterSpacing === "normal" ? "0px" : s.letterSpacing;
+    g.fillStyle = s.color; g.textBaseline = "alphabetic";
+    const m = g.measureText("Hg"), asc = m.fontBoundingBoxAscent || parseFloat(s.fontSize) * 0.8, desc = m.fontBoundingBoxDescent || parseFloat(s.fontSize) * 0.2;
+    const tt = s.textTransform;
+    for (const w of n.data.matchAll(/[^\s-]+-*|-+/g)) {   // the pieces a line can break between: spaces, and after a hyphen
+      range.setStart(n, w.index); range.setEnd(n, w.index + w[0].length);
+      const rs = range.getClientRects(), r = rs[0];
+      if (!r || r.bottom < 0 || r.top > H || r.width < 1) continue;
+      if (rs.length > 1) { for (const q of rs) g.fillRect(q.left, q.top + q.height * 0.2, q.width, q.height * 0.6); continue; }   // broken anywhere: bars
+      const str = tt === "uppercase" ? w[0].toUpperCase() : tt === "lowercase" ? w[0].toLowerCase() : w[0];
+      const mw = g.measureText(str).width;
+      if (!mw) continue;
+      g.save();
+      g.translate(r.left, r.top + (r.height - asc - desc) / 2 + asc); g.scale(r.width / mw, 1);
+      g.fillText(str, 0, 0);
+      g.restore();
+    }
+  }
+  // a quick drawing of what is on screen of the page: backgrounds, pictures, videos, canvases and its text
+  // (all a block of the mosaic needs, close enough that its smallest blocks match the page)
   function paint(g, root, W, H, pics) {
     const range = document.createRange();
     const visit = (el) => {
@@ -506,88 +535,144 @@
         if (s.display === "none" || +s.opacity < 0.05) continue;
         const r = ch.getBoundingClientRect();
         if (r.bottom < 0 || r.top > H || r.right < 0 || r.left > W) { if (s.position !== "fixed" && s.position !== "sticky") continue; }
+        if ((r.width <= 1 || r.height <= 1) && s.overflow !== "visible") continue;   // for screen readers only
         g.save();
         if (+s.opacity < 1) g.globalAlpha = +s.opacity;
         if (!clear(s.backgroundColor) && r.width && r.height) { g.fillStyle = s.backgroundColor; g.fillRect(r.left, r.top, r.width, r.height); }
+        for (const [side, x, y, w, h] of [["Top", 0, 0, 1, 0], ["Bottom", 0, 1, 1, 0], ["Left", 0, 0, 0, 1], ["Right", 1, 0, 0, 1]]) {
+          const bw = parseFloat(s["border" + side + "Width"]), bc = s["border" + side + "Color"];
+          if (!bw || s["border" + side + "Style"] === "none" || clear(bc)) continue;
+          g.fillStyle = bc;
+          g.fillRect(r.left + x * (r.width - bw), r.top + y * (r.height - bw), w ? r.width : bw, h ? r.height : bw);
+        }
         const tag = ch.tagName.toUpperCase();
         if (pics) try {
           if (tag === "IMG" && ch.complete && ch.naturalWidth && sameOrigin(ch.currentSrc || ch.src)) fit(g, ch, ch.naturalWidth, ch.naturalHeight, r, s.objectFit);
           else if (tag === "VIDEO" && ch.readyState >= 2 && sameOrigin(ch.currentSrc)) fit(g, ch, ch.videoWidth, ch.videoHeight, r, s.objectFit);
           else if (tag === "CANVAS" && ch.width && ch.height) g.drawImage(ch, r.left, r.top, r.width, r.height);
         } catch (e) {}
-        for (const n of ch.childNodes) {
-          if (n.nodeType !== 3 || !/\S/.test(n.data)) continue;
-          range.selectNodeContents(n);
-          g.globalAlpha *= 0.55; g.fillStyle = s.color;
-          for (const q of range.getClientRects()) g.fillRect(q.left, q.top + q.height * 0.2, q.width, q.height * 0.6);
-          g.globalAlpha /= 0.55;
-        }
+        for (const n of ch.childNodes) if (n.nodeType === 3 && /\S/.test(n.data)) words(g, n, s, range, H);
         g.restore();
         if (tag !== "SVG" && tag !== "VIDEO" && tag !== "CANVAS") visit(ch);
       }
     };
     visit(root);
   }
-  // the page as it is on screen right now, and one picture of it per pass (each averaged down to its block size)
+  // the page as it is on screen right now, 1:1 in CSS px; its mosaic levels are averaged from it
   function makeSnap() {
-    const { THREE, renderer } = G, W = innerWidth, H = innerHeight, pw = Math.ceil(W / PX), ph = Math.ceil(H / PX);
-    const pe = pageEl(), c = document.createElement("canvas"), t0 = performance.now(); c.width = pw; c.height = ph;
-    const draw = (pics) => {
-      const g = c.getContext("2d");
-      g.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0);
-      const bg = getComputedStyle(pe).backgroundColor;
+    const W = innerWidth, H = innerHeight, pe = pageEl(), t0 = performance.now();
+    const shot = (pics) => {                        // a new canvas each time: one that a picture from elsewhere tainted stays so
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const g = c.getContext("2d", { willReadFrequently: true }), bg = getComputedStyle(pe).backgroundColor;
       g.fillStyle = clear(bg) ? "#111" : bg; g.fillRect(0, 0, W, H);
       paint(g, pe, W, H, pics);
-      g.setTransform(1, 0, 0, 1, 0, 0);
+      return g.getImageData(0, 0, W, H);
     };
-    draw(true);
-    try { c.getContext("2d").getImageData(0, 0, 1, 1); } catch (e) { draw(false); }   // a picture from elsewhere got in: without pictures
-    if (cur.snap) cur.snap.forEach((t) => t.dispose());
-    cur.snap = PASSES.map((B) => {
-      let src = c;
-      if (B !== PX) {
-        src = document.createElement("canvas"); src.width = Math.ceil(W / B); src.height = Math.ceil(H / B);
-        const g = src.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
-        g.drawImage(c, 0, 0, pw * PX / B, ph * PX / B);
-      }
-      const t = new THREE.CanvasTexture(src);
-      t.colorSpace = THREE.SRGBColorSpace; t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false;
-      t.repeat.set(pw * PX / (src.width * B), ph * PX / (src.height * B)); t.offset.set(0, 1 - t.repeat.y);   // block (0, 0) at the top left
-      renderer.initTexture(t);
-      return t;
-    });
+    let img;
+    try { img = shot(true); } catch (e) { img = shot(false); }   // a picture from elsewhere got in: without pictures
+    dropSnap();
+    cur.snap = { img, W, H, tex: new Map(), grid: new Map() };
     cur.k = null;
     stats.snapMs = Math.max(stats.snapMs || 0, Math.round(performance.now() - t0));
   }
-  // step k of the reveal: the pass coming in fills the screen down to its band, over the pass before it (or the disc)
-  function passes(k) {
-    const { renderer } = G;
-    let i = 0, j = k - 1;
-    while (i < BANDS.length - 1 && j >= BANDS[i]) { j -= BANDS[i]; i++; }
-    const quad = (t) => { G.quadM.map = t; renderer.render(G.qScene, G.qCam); };
-    if (i > 0) quad(cur.snap[i - 1]);
-    const cell = PASSES[i] / PX, rows = Math.ceil(G.h / cell);
-    const top = Math.min(G.h, Math.round(rows * (j + 1) / BANDS[i]) * cell);   // GL px from the top
-    renderer.setScissorTest(true); renderer.setScissor(0, G.h - top, G.w, top);
-    quad(cur.snap[i]);
-    renderer.setScissorTest(false);
+  // the pictures on screen of a page just put in, so its blocks have them (a short wait, in the black)
+  function picsIn(ms) {
+    const H = innerHeight, list = [];
+    for (const im of pageEl().querySelectorAll("img")) {
+      if (im.complete && im.naturalWidth) continue;
+      const r = im.getBoundingClientRect();
+      if (!r.width || r.bottom < 0 || r.top > H) continue;
+      im.loading = "eager";
+      list.push(im.decode().catch(() => {}));
+    }
+    return list.length ? Promise.race([Promise.all(list), new Promise((r) => setTimeout(r, ms))]) : null;
+  }
+  function dropSnap() { if (cur.snap) cur.snap.tex.forEach((t) => t.dispose()); cur.snap = null; }
+  // the page's colour sums and pixel counts in B x B blocks: from the pixels for the smallest block, the
+  // bigger ones (its multiples) from its blocks, so the whole set costs about one pass over the page
+  function grid(B) {
+    const sn = cur.snap;
+    if (sn.grid.has(B)) return sn.grid.get(B);
+    const { W, H } = sn, b0 = blockOf(1), w = Math.ceil(W / B), h = Math.ceil(H / B);
+    const sum = new Uint32Array(w * h * 3), n = new Uint32Array(w * h);
+    const from = B !== b0 && B % b0 === 0 ? grid(b0) : null;
+    const [SW, SH, k, ss, sc] = from ? [from.w, from.h, B / b0, from.sum, from.n] : [W, H, B, null, null];
+    const d = sn.img.data, col = new Int32Array(SW);
+    for (let x = 0; x < SW; x++) col[x] = (x / k) | 0;
+    for (let y = 0; y < SH; y++) {
+      const row = ((y / k) | 0) * w;
+      for (let x = 0, i = y * SW; x < SW; x++, i++) {
+        const c = row + col[x], j = c * 3;
+        if (ss) { sum[j] += ss[i * 3]; sum[j + 1] += ss[i * 3 + 1]; sum[j + 2] += ss[i * 3 + 2]; n[c] += sc[i]; }
+        else { sum[j] += d[i * 4]; sum[j + 1] += d[i * 4 + 1]; sum[j + 2] += d[i * 4 + 2]; n[c]++; }
+      }
+    }
+    const gr = { w, h, sum, n };
+    sn.grid.set(B, gr);
+    return gr;
+  }
+  // the page in B x B blocks, each block the average of its CSS px, as a texture with one texel a block
+  function snapTex(B) {
+    const sn = cur.snap;
+    if (sn.tex.has(B)) return sn.tex.get(B);
+    const { THREE, renderer } = G, { w, h, sum, n } = grid(B);
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"), out = g.createImageData(w, h), o = out.data;
+    for (let b = 0; b < w * h; b++) {
+      const k = n[b] || 1;
+      o[b * 4] = sum[b * 3] / k + 0.5; o[b * 4 + 1] = sum[b * 3 + 1] / k + 0.5; o[b * 4 + 2] = sum[b * 3 + 2] / k + 0.5; o[b * 4 + 3] = 255;
+    }
+    g.putImageData(out, 0, 0);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false;
+    renderer.initTexture(t);
+    sn.tex.set(B, t);
+    return t;
+  }
+  // every level the page steps through, made before it moves (while the screen is black, or right on close)
+  function allLevels() {
+    const t0 = performance.now();
+    for (let lv = 1; lv < LV; lv++) snapTex(blockOf(lv));
+    stats.levelMs = Math.max(stats.levelMs || 0, Math.round(performance.now() - t0));
   }
 
-  // one frame. Before the reveal: the 3D at the shelf's pixel. From it on, a step every 1/12 s: 3D at 3 px
-  // (k = 0), the passes over it (1 ..), the page itself (the last one, the canvas off)
+  // step s of the fade: its mosaic level (0 sharp .. LV black) and whether it shows the page or the 3D
+  const stepOf = (s) => (s < LV ? { lv: s + 1, page: false } : s < LV + HOLD ? { lv: LV, page: false } : { lv: NSTEP - 1 - s, page: true });
+  // the block of a level, in CSS px: even steps up to the biggest, like the console's mosaic register
+  const blockOf = (lv) => Math.max(2, Math.round(cur.A.bmax * lv / LV));
+  const dim = (v) => { const s = v > 0 ? String(+v.toFixed(3)) : "0"; if (cur.dim.style.opacity !== s) cur.dim.style.opacity = s; };
+  // the 3D in blocks: the canvas runs past the window to the next whole block, so the view is widened by
+  // as much (the picture stays where it is; the last blocks are only partly on screen)
+  function fitView(B) {
+    const sx = innerWidth / (G.w * B), sy = innerHeight / (G.h * B), cam = G.cam;
+    G.m4.set(sx, 0, 0, sx - 1, 0, sy, 0, 1 - sy, 0, 0, 1, 0, 0, 0, 0, 1);
+    cam.projectionMatrix.premultiply(G.m4);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  }
+
+  // one frame. Before the fade: the 3D at the shelf's pixel. From it on, a step every 1/15 s: the 3D in
+  // growing blocks going dark, black, the page in shrinking blocks coming up, the page itself (the canvas off)
   function draw(t, o = {}) {
     const { renderer } = G, R0 = T.reveal[0];
-    const k = t >= R0 - 1e-9 ? Math.min(NSTEP - 1, Math.floor((t - R0) * FPS + 1e-6)) : -1;
+    const s = t >= R0 - 1e-9 ? Math.min(NSTEP - 1, Math.floor((t - R0) * FPS + 1e-6)) : -1;
     cur.t = t;
-    if (k >= 0 && k === cur.k && !o.force) return;   // still the same step
-    cur.k = k;
-    if (k === NSTEP - 1 && cur.page) { showPage(true); showGl(false); return; }
+    if (s >= 0 && s === cur.k && !o.force) return;   // still the same step
+    cur.k = s;
+    const st = s >= 0 ? stepOf(s) : { lv: 0, page: false };
+    dim(st.lv / LV);
+    if (st.page && !st.lv && cur.page) { showPage(true); showGl(false); return; }
     showGl(true);
     if (cur.shown) showPage(false);
-    setMode(k >= 0);
-    renderer.setScissorTest(false); renderer.setClearColor(0, 0); renderer.clear();
-    if (o.show3d !== false) { pose(k >= 0 ? R0 + k / FPS : t); renderer.render(G.scene, G.cam); }
-    if (k >= 1 && cur.snap) passes(k);
+    const B = st.lv ? blockOf(st.lv) : 0;
+    setMode(B);
+    renderer.setClearColor(0, 0); renderer.clear();
+    if (st.lv === LV) return;                       // black: nothing to draw
+    if (st.page) { if (cur.snap && B) { G.quadM.map = snapTex(B); renderer.render(G.qScene, G.qCam); } }
+    else if (o.show3d !== false) {
+      pose(s >= 0 ? R0 + s / FPS : t);              // stop-motion: the disc is posed at its step's time
+      if (B) fitView(B);
+      renderer.render(G.scene, G.cam);
+    }
   }
 
   // play timeline time from -> to (to < from plays it backwards), fn(t) per frame; frame times go to stats[name]
@@ -637,7 +722,7 @@
     const el = document.createElement("div");
     el.className = "cv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.tabIndex = -1;
     el.setAttribute("aria-label", a.querySelector(".card-title")?.textContent.trim() || slug);
-    el.innerHTML = `<div class="cv-page" tabindex="-1"><div class="cv-body"></div></div><button type="button" class="cv-close" aria-label="Back"><i>B</i><span>Back</span></button>`;
+    el.innerHTML = `<div class="cv-page" tabindex="-1"><div class="cv-body"></div></div><button type="button" class="cv-close" aria-label="Back"><i>B</i><span>Back</span></button><div class="cv-dim" aria-hidden="true"></div>`;
     document.body.append(el);
     document.documentElement.classList.add("cv-open");
     return el;
@@ -725,7 +810,7 @@
     for (const k of Object.keys(stats)) delete stats[k];
     const pageP = getPage(href);
     const el = overlay(a, slug);
-    cur = { a, opts, el, slug, from: slug, href, t: 0, k: null };
+    cur = { a, opts, el, slug, from: slug, href, t: 0, k: null, dim: el.querySelector(".cv-dim") };
     if (!history.state || history.state.cv !== slug) history.pushState({ cv: slug }, "", "#" + slug);
     el.focus({ preventScroll: true });
     const g = await waiting(warm().then(async (g) => { if (g) await coverFor(a).then((c) => c && use(c)); return g; }));
@@ -748,15 +833,19 @@
       draw(t);
       if (!paused && t > 0.3) { paused = true; pause(true); }   // the shelf has drawn its empty place by now: it can sleep
     });
-    if (!cur.page) {
+    if (!paused) pause(true);
+    await run("open", T.reveal[0], T.mid, draw);  // the disc breaks up and goes dark
+    if (!cur || cur.el !== el) return;
+    if (!cur.page) {                               // black now: a page still on its way has the loading ring
       const page = await waiting(pageP);
       if (!cur || cur.el !== el) return;
       if (!cur.page) fill(page || errorPage(href));
       await nextFrame();
     }
-    if (!paused) pause(true);
-    makeSnap();
-    await run("open", T.reveal[0], T.end, draw);
+    await picsIn(700);
+    if (!cur || cur.el !== el) return;
+    makeSnap(); allLevels();
+    await run("open", T.mid, T.end, draw);        // the page comes up out of the black
     if (!cur || cur.el !== el) return;
     cur.stats = report("open");
     settle();
@@ -776,7 +865,7 @@
     if (G && !RM && cur.A) {
       if (same) {
         setup();                                  // back to where the shelf case is now
-        makeSnap();
+        makeSnap(); allLevels();
         draw(T.end);
         await run("close", T.end, T.reveal[0], draw);
         let woke = false;
@@ -793,9 +882,9 @@
         draw(0, { force: true }); await nextFrame();
         if (held("hand")) return;
         await crossfade(1, 0);
-      } else {                                    // another page by now, or no shelf case: the page goes back to blocks and they clear off the site
+      } else {                                    // another page by now, or no shelf case: the page fades out in blocks, the site comes up out of the black
         pause(false);
-        makeSnap();
+        makeSnap(); allLevels();
         draw(T.end);
         await run("close", T.end, T.reveal[0], (t) => draw(t, { show3d: false }));
       }
@@ -803,7 +892,8 @@
     if (opts.hide) opts.hide(false);
     if (cur.main && window.ProjectPage?.unmount) try { window.ProjectPage.unmount(cur.main); } catch (e) {}
     unInert();
-    window.CaseView.lastStats = { open: cur.stats, close: report("close"), swap: report("swap"), snapMs: stats.snapMs };
+    window.CaseView.lastStats = { open: cur.stats, close: report("close"), swap: report("swap"), snapMs: stats.snapMs, levelMs: stats.levelMs };
+    if (G) dropSnap();
     el.remove();
     if (G) G.glc.style.opacity = "";
     document.documentElement.classList.remove("cv-open");
@@ -811,15 +901,14 @@
     if (!opts.rect) a.focus?.({ preventScroll: true });
   }
 
-  async function swap(href, slug) {               // "Next: ..." inside the page: it goes back to 24 px blocks, the new one loads from them
+  async function swap(href, slug) {               // "Next: ..." inside the page: it fades out in blocks to black, the new one fades in
     busy = true;
     cur.el.classList.remove("cv-on");
     const pageP = getPage(href);
     const fx = G && !RM && cur.A;
-    const mid = T.reveal[0] + BANDS[0] / FPS;     // the 24 px pass covers the whole screen from here
     if (fx) {
-      makeSnap(); draw(T.end);
-      await run("swap", T.end, mid, (t) => draw(t, { show3d: false }));
+      makeSnap(); allLevels(); draw(T.end);
+      await run("swap", T.end, T.mid, (t) => draw(t, { show3d: false }));
     }
     const page = (await waiting(pageP)) || errorPage(href);
     if (!cur) return;
@@ -827,8 +916,10 @@
     history.replaceState({ cv: slug }, "", "#" + slug);
     if (fx) {
       await nextFrame();
-      makeSnap(); draw(mid, { show3d: false });
-      await run("swap", mid, T.end, (t) => draw(t, { show3d: false }));
+      await picsIn(700);
+      if (!cur) return;
+      makeSnap(); allLevels(); draw(T.mid, { show3d: false });
+      await run("swap", T.mid, T.end, (t) => draw(t, { show3d: false }));
       showGl(false);
     } else showPage(true);
     cur.el.classList.add("cv-on");
@@ -860,7 +951,7 @@
   addEventListener("resize", () => {
     if (!cur || !cur.A || !G) return;
     cur.A = params(cur.opts.rect && cur.slug === cur.from ? cur.opts.rect() : null);
-    if (busy && cur.snap && cur.k >= 1) makeSnap();   // the passes are drawn for the window's size
+    if (busy && cur.snap && cur.k >= 0 && stepOf(cur.k).page) makeSnap();   // the page's blocks are made for the window's size
     if (busy && !raf) draw(cur.t, { force: true });
   });
 

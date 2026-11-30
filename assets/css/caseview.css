@@ -1,10 +1,12 @@
 /* caseview.js: a game case opens over the page and the project page comes out of its disc.
-   .cv-gl is the 3D, drawn at the shelf's own pixel size while the case flies and at 3 px while the page
-   loads in block passes; .cv-page is the project page itself, which never moves and shows at the last step. */
+   .cv-gl is the 3D, drawn at the shelf's own pixel size while the case flies, and the mosaic (the disc's,
+   then the page's) one rendered px per block during the fade; .cv-dim is the fade's black, its opacity
+   stepped by caseview.js; .cv-page is the project page itself, which never moves and shows at the last step. */
 .cv { position: fixed; inset: 0; z-index: 10001; outline: none; }
 .cv-gl { position: absolute; left: 0; top: 0; z-index: 3; display: block; pointer-events: none;
   image-rendering: pixelated; image-rendering: crisp-edges; }
-.cv-wait { position: absolute; inset: 0; z-index: 4; background: #06120a; pointer-events: none; }
+.cv-dim { position: absolute; inset: 0; z-index: 4; background: #000; opacity: 0; pointer-events: none; }
+.cv-wait { position: absolute; inset: 0; z-index: 5; background: #06120a; pointer-events: none; }
 
 /* the project page, with the colours its own standalone page has (caseview.js copies them over) */
 .cv-page { position: absolute; inset: 0; z-index: 1; overflow: auto; overscroll-behavior: contain; visibility: hidden;
@@ -57,5 +59,5 @@ html.cv-open .ps1.ipod3d.ipod-big { z-index: 10005; }   /* must beat ps1.css .ps
 html.cv-open .ipod-dim { z-index: 10004; }
 html.cv-open .ipod { z-index: 10003; }
 
-@media (prefers-reduced-motion: reduce) { .cv-gl { visibility: hidden; } }
-@media print { .cv-gl, .cv-close { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cv-gl, .cv-dim { visibility: hidden; } }
+@media print { .cv-gl, .cv-dim, .cv-close { display: none; } }
