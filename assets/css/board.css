@@ -1,0 +1,84 @@
+/* The detective board (index.html #board, assets/js/board.js) and the three pages it leads to. */
+
+/* ---------- the board on the main page ---------- */
+.board { padding-top: clamp(2rem, 5vw, 4rem); }
+.board .anchor { position: absolute; top: 0; scroll-margin-top: 1rem; }
+.board-head { position: relative; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: clamp(1.2rem, 3vw, 2.2rem); }
+.board-head .kicker { max-width: 30rem; }
+.board-hint {
+  position: relative; isolation: isolate; margin: 0 22px .4rem; padding: .45rem .3rem;
+  font: .95rem/1.2 var(--mono); color: var(--ink); rotate: -1.5deg;
+}
+.board-hint::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 -22px;
+  border: 0 solid transparent; border-width: 0 22px;
+  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch; filter: url(#px);
+}
+
+.board-wrap { position: relative; }
+.board3d {
+  position: relative; width: 100%; aspect-ratio: 1.62 / 1; max-height: 86vh; margin: 0 auto;
+}
+/* without WebGL (or before it is ready): a still picture of the board */
+.board-still { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
+.board-wrap.live .board-still { visibility: hidden; }
+.board-canvas { position: absolute; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
+
+/* the three ways in. Without the 3D they are a plain list under the picture; with it they sit on the photos */
+.board-links { list-style: none; margin: 1.2rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem 2rem; font: italic 1.4rem/1.2 var(--serif); }
+.board-links a { color: inherit; }
+.board-wrap.live .board-links { margin: 0; }
+.board-wrap.live .board-links a { position: absolute; z-index: 2; display: block; color: transparent; text-decoration: none; }
+.board-wrap.live .board-links a:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
+.board-links .tag { display: none; }
+.board-wrap.live .board-links .tag {
+  display: block; position: absolute; left: 50%; bottom: -1.4rem; translate: -50% 0; white-space: nowrap;
+  isolation: isolate; padding: .35rem .2rem; font: 700 .85rem/1 var(--mono); color: var(--ink); text-transform: lowercase;
+  visibility: hidden; rotate: -2deg;
+}
+.board-wrap.live .board-links .tag::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 -18px;
+  border: 0 solid transparent; border-width: 0 18px;
+  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 18px stretch; filter: url(#px) drop-shadow(0 3px 2px rgba(0, 0, 0, .3));
+}
+.board-wrap.live .board-links a.on .tag, .board-wrap.live .board-links a:focus-visible .tag { visibility: visible; }
+/* phones and tablets have no hover: the labels just stay */
+@media (hover: none) { .board-wrap.live .board-links .tag { visibility: visible; } }
+
+@media (max-width: 700px) {
+  .board3d { aspect-ratio: .64 / 1; max-height: none; }
+  .board-head { align-items: start; }
+  .board-hint { margin-left: 22px; }
+}
+
+/* ---------- the pages behind it: about.html, linux.html, contributions.html ---------- */
+.sub-back { max-width: 1240px; margin: 0 auto; padding: 1.4rem clamp(1rem, 4vw, 3rem) 0; }
+.sub-back a {
+  position: relative; isolation: isolate; display: inline-block; margin-left: 22px; padding: .45rem .3rem;
+  font: .95rem/1.2 var(--mono); color: var(--ink); text-decoration: none; rotate: -1.5deg;
+}
+.sub-back a::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 -22px;
+  border: 0 solid transparent; border-width: 0 22px;
+  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch; filter: url(#px);
+}
+.sub-back a:hover, .sub-back a:focus-visible { text-decoration: underline; }
+.sub .spread { padding-top: clamp(2.5rem, 6vw, 5rem); }
+.sub .proj-next { max-width: 1240px; margin: 0 auto; padding: 1.4rem clamp(1rem, 4vw, 3rem) clamp(4rem, 8vw, 6rem); border-top: 0; }
+.sub .proj-next a { color: inherit; }
+.sub .desk .proj-next { padding: 0 0 clamp(3rem, 6vw, 5rem); color: var(--paper-2); }
+.sub .desk .proj-next a:hover, .sub .desk .proj-next a:focus-visible { background: var(--lime); color: var(--ink); }
+
+/* linux.html: my setup and the things I made. contributions.html: patches.log on its own, big */
+.oss-grid.g-linux { grid-template-areas: "setup repos"; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.oss-grid.g-contrib { grid-template-areas: "prs"; grid-template-columns: minmax(0, 54rem); justify-content: center; }
+.oss-grid.g-contrib .oss-prs { transform: rotate(-.4deg); }
+@media (max-width: 980px) {
+  .oss-grid.g-linux { grid-template-columns: minmax(0, 1fr); grid-template-areas: "setup" "repos"; }
+  .oss-grid.g-contrib { grid-template-columns: minmax(0, 1fr); }
+}
+/* the teal eats into the paper above it: keep that edge under the header and the back strip */
+.sub .desk { margin-top: clamp(4rem, 9vw, 8rem); }
+/* contributions.html: a long word in the heading; on phones Tux makes room for it */
+.fixes h2 { font-size: clamp(2.3rem, 9vw, 6.5rem); }
+@media (max-width: 700px) { .fixes .oss-head img.tux { display: none; } }
