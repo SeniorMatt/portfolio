@@ -123,6 +123,8 @@ page.on('requestfinished', async (r) => {
   try { const s = await r.sizes(); rec.bytes = s.responseBodySize + s.responseHeadersSize; } catch (e) {}
 });
 
+R.navs = [];
+page.on('framenavigated', (f) => { if (f === page.mainFrame()) R.navs.push({ phase: phaseNow, url: short(f.url()) }); });
 let cdp = null;
 if (P.engine === 'chromium') {
   cdp = await context.newCDPSession(page);
@@ -162,7 +164,7 @@ async function phase(name, fn, { prof = false } = {}) {
   if (prof) await profStart();
   await page.evaluate((n) => window.__perf.begin(n), name);
   await fn();
-  R.phases[name] = await page.evaluate((n) => window.__perf.end(n), name);
+  R.phases[name] = await page.evaluate((n) => window.__perf.end(n), name).catch((e) => ({ error: e.message.split('\n')[0].slice(0, 120), url: short(page.url()) }));
   if (prof) await profStop(name);
   R.cdp[name] = diff(m0, await metrics());
   console.log(name, JSON.stringify(R.phases[name]));
@@ -233,6 +235,10 @@ if (box) {
     if (await next.count()) { await next.click({ force: true }).catch(() => {}); await sleep(1300); }
   }, { prof: !touch ? false : true });
   await shot('shelf-turned');
+  if (!page.url().includes('index.html')) {   // a tap opened a case: go back for the inventory
+    R.checks.shelfLeftPage = short(page.url());
+    await page.goto(BASE + 'index.html#work', { waitUntil: 'load' }); await sleep(3000);
+  }
 }
 
 // ---------- 5. inventory: canvases, WebGL contexts, mounts, textures, support checks
@@ -256,7 +262,7 @@ R.checks.page = await page.evaluate(() => {
     pixelatedImgs: document.querySelectorAll('img.pxd').length,
     brokenImgs: [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && i.getAttribute('src')).map((i) => i.getAttribute('src').slice(0, 80)),
     fonts: [...document.fonts].map((f) => f.family.replace(/"/g, '') + ':' + f.weight + ':' + f.status),
-    css: { translate: sup('translate', '1px'), has: sup('selector(:has(a))', ''), hasSel: (() => { try { document.querySelector(':has(a)'); return true; } catch (e) { return false; } })(),
+    css: { translate: sup('translate', '1px'), hasSel: (() => { try { document.querySelector(':has(a)'); return true; } catch (e) { return false; } })(),
       maskImage: sup('mask-image', 'linear-gradient(#000,#000)'), webkitMask: sup('-webkit-mask-image', 'linear-gradient(#000,#000)'),
       clipPath: sup('clip-path', 'polygon(0 0,1px 0,0 1px)'), pixelated: sup('image-rendering', 'pixelated'), mixBlend: sup('mix-blend-mode', 'multiply'),
       overflowClip: sup('overflow-x', 'clip'), stepsJumpNone: sup('animation-timing-function', 'steps(4, jump-none)'), scaleProp: sup('scale', '1') },
