@@ -8,13 +8,13 @@
   // Balatro-like paint: chunky pixels, a slow spin around the middle, warped bands with hard-ish edges.
   const FS = `precision highp float;
 uniform vec2 res; uniform float t; uniform vec3 c1, c2, c3, c4;
-#define EDGE 32.
+#define EDGE 64.
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
 void main() {
   vec2 px = floor(gl_FragCoord.xy) + .5;
-  vec2 uv = (px - .5 * res) / 173.;                       // fixed scale: tall and short hosts get the same paint
+  vec2 uv = (px - .5 * res) / 346.;                       // fixed scale: tall and short hosts get the same paint
   float r = length(uv);
   float a = atan(uv.y, uv.x) + t * .05 - 1.6 * (r * .55 + .45) + .35 * sin(t * .07);
   uv = vec2(cos(a), sin(a)) * r * 9.;
@@ -33,8 +33,8 @@ void main() {
   vec3 col = .16 * c1 + .84 * (c1 * p1 + c2 * p2 + c3 * p3);
   col = mix(col, c4, smoothstep(.9, 1., p2) * .35);       // a little lime where the light band peaks
   // edges: the paint burns into the paper like a Balatro card dissolve (chunky noise, glowing rim)
-  vec2 cell = floor(px / 2.);
-  float n = .55 * vnoise(cell * .23 + vec2(0., t * .35)) + .3 * vnoise(cell * .61 - vec2(t * .5, 0.)) + .15 * hash(cell + floor(t * 6.));
+  vec2 cell = floor(px / 3.);
+  float n = .55 * vnoise(cell * .17 + vec2(0., t * .35)) + .3 * vnoise(cell * .45 - vec2(t * .5, 0.)) + .15 * hash(cell + floor(t * 6.));
   float d = min(px.y, res.y - px.y) / EDGE;                // 0 at the very edge, 1 where the full paint starts
   float f = d * 1.15 - n;
   if (f < 0.) { gl_FragColor = vec4(0.); return; }
@@ -69,9 +69,9 @@ void main() {
     const pal = (host.dataset.colors || "#1f4fa3 #2f6b25 #16213f #c9ef4b").split(" ");
     ["c1", "c2", "c3", "c4"].forEach((n, i) => gl.uniform3fv(U(n), hex(pal[i])));
     const uRes = U("res"), uT = U("t");
-    const size = () => {                       // a sixth of the real size, shown with chunky pixels
+    const size = () => {                       // a third of the real size (3 px pixels, same as the #px filter), shown with chunky pixels
       const b = host.getBoundingClientRect();
-      glc.width = cv.width = Math.max(2, Math.round(b.width / 6)); glc.height = cv.height = Math.max(2, Math.round(b.height / 6));
+      glc.width = cv.width = Math.max(2, Math.round(b.width / 3)); glc.height = cv.height = Math.max(2, Math.round(b.height / 3));
       gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height);
     };
     const t0 = performance.now() - 40000 * Math.random();

@@ -1,0 +1,30 @@
+/* Live pixel filter (SVG, defined at the top of <body> as #px).
+   Pictures and paper go through it; text never does. Textures that sit behind text were moved
+   to a ::after layer so only the layer is filtered. Images stay full quality on disk. */
+.hero .piece, .end .piece, .work img, .about img:not([src*="/icons/"]), .owl img, .tape { filter: url(#px); }
+
+/* labels on strips of kraft paper */
+.headline .l3, .hero-note, .work .shelf-group h3 { position: relative; isolation: isolate; border-image: none; }
+.headline .l3::after, .hero-note::after, .work .shelf-group h3::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 -22px;
+  border: 0 solid transparent; border-width: 0 22px;
+  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch; filter: url(#px);
+}
+.hero-note::after { border-image-source: url(../img/craft/strip-1.webp); }
+
+/* the dream note: lined paper behind the words */
+.dream { background: none; isolation: isolate; }
+.dream::after { content: ""; position: absolute; z-index: -1; inset: 0; background: url(../img/craft/note-lined.webp) center / 100% 100% no-repeat; filter: url(#px); }
+
+/* About / open source cards: paper colour + crumpled grain, filtered as one layer */
+.ab-notes li, .win:not(.term), .tile, .repos a { isolation: isolate; background: none !important; }
+.ab-notes li::after, .win:not(.term)::after, .tile::after, .repos a::after {
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: var(--paper-2) url(../img/craft/grain.webp) center / cover; background-blend-mode: multiply; filter: url(#px);
+}
+.repos a { position: relative; }
+.repos .more a::after, .step:hover .tile::after, .step.now .tile::after { background-color: var(--lime); }
+.ab-notes li:nth-child(2n)::after, .repos li:nth-child(2n) a::after { background-position: 30% 70%; }
+.ab-notes li:nth-child(3n)::after, .repos li:nth-child(3n) a::after { background-position: 80% 20%; }
+
+@media print { * { filter: none !important; } }
