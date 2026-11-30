@@ -8,7 +8,9 @@
 // PS1 look like the shelf: rendered at a third of the CSS size (3 px blocks; 2 px on phones), copied into a 2D canvas
 // that the page shows with image-rendering: pixelated. Stop motion at 12 frames a second, and only while
 // the board is on screen. prefers-reduced-motion: a still board. No WebGL: the <img> and the plain links stay.
-// Test hook: window.BOARD.hover("about" | "linux" | "contrib" | null).
+// Hover: the photo lifts and swings on its pin (damped springs, still stepped at 12 fps), its threads twitch.
+// Click: the photo is torn off toward the camera for TEAR_MS, then the page goes.
+// Test hook: window.BOARD.hover("about" | "linux" | "contrib" | null), window.BOARD.tear(id).
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 
@@ -276,6 +278,10 @@ async function start(host) {
       q.w.scale.setScalar(1.25);
       p.w.add(q.w); p.pin = pinHead(q.parts.pin);
     }
+    // what it hangs from when it swings: its pin, or the top edge (tape, clip)
+    p.w.updateMatrixWorld(true);
+    p.pivot = p.pin ? p.pin.at.clone().applyMatrix4(p.pin.mesh.matrixWorld) : new THREE.Vector3(0, p.size.y * 0.42, 0);
+    p.pivot.z = 0;
     board.add(p.w);
     P[id] = p;
   }
@@ -318,17 +324,68 @@ async function start(host) {
 
   // ---------------------------------------------------------------- state
   const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
-  const lift = { about: 0, linux: 0, contrib: 0 };
+  // motion of every piece: th/w = swing on its pin (rad, rad/s), k/kv = lift off the cork (0..1),
+  // tear = 0..1 while it is being torn off (-1: on the board). Springs, stepped once per 1/12 s frame.
+  const M = {};
+  for (const id of Object.keys(P)) M[id] = { th: 0, w: 0, k: 0, kv: 0, tear: -1, t0: 0, dir: 1 };
+  const TW = Array.from({ length: 8 }, () => ({ o: 0, v: 0 }));   // the threads' twitch (part of their length)
+  const TEAR_MS = 320;
   let hover = null, dirty = true, sig = '', visible = false, raf = 0, last = 0;
 
+  const spring = (x, v, to, om, z, dt) => { v += (-om * om * (x - to) - 2 * z * om * v) * dt; return [x + v * dt, v]; };
+  function physics() {
+    const SUB = 6, dt = 1 / FPS / SUB;
+    let moving = false;
+    for (const [id, m] of Object.entries(M)) {
+      if (!P[id].at) continue;
+      const big = BIG.includes(id), om = 2 * Math.PI * (big ? 1.25 : 1.7), to = hover === id || m.tear >= 0 ? 1 : 0;
+      for (let i = 0; i < SUB; i++) {
+        [m.th, m.w] = spring(m.th, m.w, 0, om, big ? 0.1 : 0.14, dt);
+        [m.k, m.kv] = spring(m.k, m.kv, to, 2 * Math.PI * 2.1, 0.55, dt);
+      }
+      if (Math.abs(m.th) < 0.0015 && Math.abs(m.w) < 0.012) m.th = m.w = 0; else moving = true;
+      if (Math.abs(m.k - to) < 0.004 && Math.abs(m.kv) < 0.02) { m.k = to; m.kv = 0; } else moving = true;
+      if (m.tear >= 0) moving = true;
+    }
+    for (const t of TW) {
+      for (let i = 0; i < SUB; i++) [t.o, t.v] = spring(t.o, t.v, 0, 2 * Math.PI * 2.6, 0.12, dt);
+      if (Math.abs(t.o) < 0.0008 && Math.abs(t.v) < 0.01) t.o = t.v = 0; else moving = true;
+    }
+    return moving;
+  }
+  // a push: the photo swings, its threads jerk, the pieces at their other ends feel a little of it
+  function nudge(id, dir, f) {
+    if (STILL || !M[id]) return;
+    M[id].w += dir * f * (BIG.includes(id) ? 0.75 : 0.9);
+    L.threads.forEach(([a, b], i) => {
+      if (a !== id && b !== id) return;
+      TW[i].v += (i % 2 ? -1 : 1) * 0.55 * f;
+      const o = a === id ? b : a;
+      if (M[o]) M[o].w -= dir * f * 0.22;
+    });
+  }
+
+  const c = new THREE.Vector2();
   function apply() {
     board.rotation.set((L.tilt.x + tilt.x) * DEG, (L.tilt.y + tilt.y) * DEG, L.tilt.z * DEG);
-    for (const id of BIG) {
-      const p = P[id], k = lift[id], at = p.at;
+    for (const [id, p] of Object.entries(P)) {
+      const at = p.at, m = M[id];
       if (!at) continue;
-      p.w.position.z = p.z + k * 0.06;
-      p.w.scale.setScalar(at.s * (1 + 0.05 * k));
-      p.w.rotation.z = at.r * DEG * (1 - 0.6 * k);
+      const k = m.k, big = BIG.includes(id);
+      const r0 = at.r * DEG;
+      let rz = (big ? r0 * (1 - 0.6 * Math.min(1, Math.max(0, k))) : r0) + m.th;
+      let s = at.s * (1 + (big ? 0.05 : 0.03) * k), z = p.z + k * (big ? 0.06 : 0.02), rx = 0, dy = 0;
+      if (m.tear >= 0) {   // torn off: it jumps at the camera, turning, and tips over its top edge
+        const e = 1 - (1 - m.tear) ** 3;
+        z += e * 0.34; rz += m.dir * e * 0.32; rx = -e * 0.42; s *= 1 + 0.12 * e; dy = -e * 0.03;
+      }
+      // turn and grow around the pin, so the pin stays where it is pushed in
+      c.set(p.pivot.x, p.pivot.y);
+      const ax = Math.cos(r0) * c.x - Math.sin(r0) * c.y, ay = Math.sin(r0) * c.x + Math.cos(r0) * c.y;
+      const bx = Math.cos(rz) * c.x - Math.sin(rz) * c.y, by = Math.sin(rz) * c.x + Math.cos(rz) * c.y;
+      p.w.position.set(at.x + ax * at.s - bx * s, at.y + ay * at.s - by * s + dy, z);
+      p.w.rotation.set(rx, 0, rz);
+      p.w.scale.setScalar(s);
     }
   }
   const v = new THREE.Vector3();
@@ -370,8 +427,9 @@ async function start(host) {
       const a = end(pa), b = end(pb);
       const len = Math.hypot(b.x - a.x, b.y - a.y);
       const ph = i * 1.9;
-      const sag = len * 0.05 * (1 + (STILL ? 0 : 0.22 * Math.sin(t * 2.4 + ph)));
-      const sway = STILL ? 0 : len * 0.012 * Math.sin(t * 1.7 + ph * 1.3);
+      const tw = TW[i] ? TW[i].o : 0;     // a twitch when a photo at either end is touched or torn
+      const sag = len * (0.05 * (1 + (STILL ? 0 : 0.22 * Math.sin(t * 2.4 + ph))) + tw);
+      const sway = STILL ? 0 : len * (0.012 * Math.sin(t * 1.7 + ph * 1.3) + tw * 0.5);
       const pts = threadPoints(a, b, sag, sway);
       g2.fillStyle = THREAD_SH; for (const [x, y] of pts) g2.fillRect(x + 2, y + 2, 2, 2);
       g2.fillStyle = THREAD; for (const [x, y] of pts) g2.fillRect(x, y, 2, 2);
@@ -386,14 +444,13 @@ async function start(host) {
       const e = (c, to) => { const d = to - c; return Math.abs(d) < 0.02 ? to : c + d * 0.4; };
       tilt.x = e(tilt.x, tilt.tx); tilt.y = e(tilt.y, tilt.ty);
       moving = tilt.x !== tilt.tx || tilt.y !== tilt.ty;
-      for (const id of BIG) {
-        const to = hover === id ? 1 : 0;
-        if (lift[id] !== to) { lift[id] = Math.round(Math.min(1, Math.max(0, lift[id] + (to ? 1 : -1) / 3)) * 3) / 3; moving = true; }
-      }
-    } else for (const id of BIG) lift[id] = hover === id ? 1 : 0;
+      for (const m of Object.values(M)) if (m.tear >= 0) m.tear = Math.min(1, (now - m.t0) / TEAR_MS);
+      if (physics()) moving = true;
+    } else for (const id of BIG) M[id].k = hover === id ? 1 : 0;
     apply();
     scene.updateMatrixWorld(true);
-    const s = [tilt.x, tilt.y, lift.about, lift.linux, lift.contrib, W, H, L === TALL].join();
+    const ms = Object.values(M).map((m) => m.th.toFixed(4) + ' ' + m.k.toFixed(4) + ' ' + m.tear.toFixed(3)).join();
+    const s = [tilt.x, tilt.y, ms, W, H, L === TALL].join();
     if (dirty || s !== sig) { sig = s; dirty = false; render3d(); }
     g2.clearRect(0, 0, W, H);
     g2.drawImage(base, 0, 0);
@@ -419,10 +476,28 @@ async function start(host) {
     if (visible) { last = 0; redraw(); kick(); } else if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }).observe(host);
 
-  // hover / focus lifts a picture
+  // hover / focus lifts a picture off the cork and sets it swinging on its pin
+  let mdx = 0;                                       // which way the mouse was going: the push goes that way
+  addEventListener('pointermove', (e) => { if (e.movementX) mdx = e.movementX; }, { passive: true });
+  const touched = {};                                // no new push when the moving photo slips out from under the mouse and back
   const setHover = (id) => {
-    hover = id || null;
+    id = id || null;
+    if (id === hover) return;
+    const was = hover, now = performance.now(), dir = mdx < 0 ? -1 : 1;
+    hover = id;
     for (const [k, a] of Object.entries(links)) a.classList.toggle('on', k === hover);
+    if (id && now - (touched[id] || 0) > 450) nudge(id, dir, 1);
+    if (was) { nudge(was, -dir, 0.45); touched[was] = now; }
+    redraw();
+  };
+  // a click tears the photo off the board before the page goes. Plain left clicks and taps only;
+  // middle clicks, modifier clicks and new tabs are left to the browser. The page always goes, 3D or not.
+  const tear = (id) => {
+    const m = M[id];
+    if (STILL || !m || m.tear >= 0) return;
+    m.tear = 0; m.t0 = performance.now(); m.dir = (mdx < 0 ? -1 : 1);
+    m.w += m.dir * 1.4;
+    nudge(id, m.dir, 1.6);
     redraw();
   };
   for (const [id, a] of Object.entries(links)) {
@@ -430,7 +505,20 @@ async function start(host) {
     a.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse' && hover === id) setHover(null); });
     a.addEventListener('focus', () => setHover(id));
     a.addEventListener('blur', () => { if (hover === id) setHover(null); });
+    a.addEventListener('click', (e) => {
+      if (STILL || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
+      const href = a.href;
+      e.preventDefault();                            // cursor.js sees this and stays out (no second sound, no 140 ms timer)
+      setTimeout(() => { location.href = href; }, TEAR_MS + 40);
+      try { if (window.SFX && window.SFX.on) window.SFX.play('page'); tear(id); } catch (err) { /* the page still goes */ }
+    });
   }
+  // back from the next page (bfcache): the photo is pinned up again
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    for (const m of Object.values(M)) { m.tear = -1; m.th = m.w = m.kv = 0; m.k = 0; }
+    setHover(null); redraw();
+  });
 
   if (!STILL) {
     // the board turns a little toward the mouse ...
@@ -460,7 +548,7 @@ async function start(host) {
     }
   }
 
-  window.BOARD = { hover: setHover, pieces: P, redraw };
+  window.BOARD = { hover: setHover, tear, pieces: P, motion: M, redraw };
   const q = new URLSearchParams(location.search).get('board-hover');
   if (q) setHover(q);
   window.dispatchEvent(new CustomEvent('board:ready'));
