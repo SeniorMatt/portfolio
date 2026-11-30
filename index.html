@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="assets/css/about.css">
 <link rel="stylesheet" href="assets/css/pixel.css">
 <link rel="stylesheet" href="assets/css/win95.css">
+<link rel="stylesheet" href="assets/css/desktop.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="px" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood x="1" y="1" width="1" height="1"/><feComposite width="3" height="3"/><feTile result="dots"/><feComposite in="SourceGraphic" in2="dots" operator="in"/><feMorphology operator="dilate" radius="1"/></filter><filter id="sel" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood flood-color="#000080" x="0" y="0" width="2" height="2" result="a"/><feFlood flood-color="#000080" x="2" y="2" width="2" height="2" result="b"/><feMerge x="0" y="0" width="4" height="4" result="c"><feMergeNode in="a"/><feMergeNode in="b"/></feMerge><feTile in="c" result="d"/><feComposite in="d" in2="SourceAlpha" operator="in" result="e"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="e"/></feMerge></filter></svg>
@@ -185,7 +186,8 @@
 </section>
 
 <!-- OPEN SOURCE -->
-<section id="opensource" class="spread oss" aria-labelledby="oss-h">
+<section id="opensource" class="spread oss desk" aria-labelledby="oss-h">
+  <div class="desk-bg" aria-hidden="true"></div>
   <header class="oss-head">
     <img class="tux" src="assets/img/icons/tux.png" alt="" width="204" height="228">
     <h2 id="oss-h">Open <em>source</em></h2>
@@ -239,17 +241,17 @@
     </div>
 
     <div class="oss-repos">
-      <h3><img src="assets/img/icons/github.png" alt="" width="48" height="46"> Things I made</h3>
-      <ul class="repos">
-        <li class="big"><a href="https://github.com/SeniorMatt/kinoklip"><strong>Kinoklip</strong><span class="stars">★ 232</span><span class="d">A fast video editor for Linux. It uses the GPU. Qt 6 + FFmpeg.</span></a></li>
-        <li class="big"><a href="https://github.com/SeniorMatt/kiri"><strong>Kiri</strong><span class="stars">★ 160</span><span class="d">niri-style scrolling tiling for KWin, the KDE window manager.</span></a></li>
-        <li><a href="https://github.com/SeniorMatt/matthew-s-dotfiles"><strong>dotfiles</strong><span class="stars">★ 135</span><span class="d">My Linux config files.</span></a></li>
-        <li><a href="https://github.com/SeniorMatt/My-NixOS-old"><strong>My NixOS</strong><span class="stars">★ 53</span><span class="d">My old NixOS config.</span></a></li>
-        <li><a href="https://github.com/SeniorMatt/qt-libadwaita"><strong>qt-libadwaita</strong><span class="d">Makes Qt apps look like GNOME apps.</span></a></li>
-        <li><a href="https://github.com/SeniorMatt/karry"><strong>karry</strong><span class="d">Back up and sync your KDE Plasma setup.</span></a></li>
-        <li><a href="https://github.com/SeniorMatt/kettle"><strong>kettle</strong><span class="d">A native Steam client, written in Rust.</span></a></li>
-        <li><a href="https://github.com/SeniorMatt/How-to-enable-fingerprint-in-Linux-Mint-for-T480"><strong>T480 guides</strong><span class="d">How I got the fingerprint reader and DaVinci Resolve working.</span></a></li>
-        <li class="big more"><a href="https://github.com/SeniorMatt"><strong>More on GitHub →</strong><span class="d">Game jam games, configs, and small experiments.</span></a></li>
+      <h3>Things I made</h3>
+      <ul class="dk-icons">
+        <li class="big"><a href="https://github.com/SeniorMatt/kinoklip"><span class="ic"><img src="assets/img/icons/w95-app.svg" alt="" width="48" height="48"></span><span class="nm">Kinoklip</span><span class="stars">★ 232</span><span class="d">A fast video editor for Linux. It uses the GPU. Qt 6 + FFmpeg.</span></a></li>
+        <li class="big"><a href="https://github.com/SeniorMatt/kiri"><span class="ic"><img src="assets/img/icons/kde.png" alt="" width="48" height="48"></span><span class="nm">Kiri</span><span class="stars">★ 160</span><span class="d">niri-style scrolling tiling for KWin, the KDE window manager.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/matthew-s-dotfiles"><span class="ic"><img src="assets/img/icons/w95-folder.svg" alt="" width="48" height="48"></span><span class="nm">dotfiles</span><span class="stars">★ 135</span><span class="d">My Linux config files.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/My-NixOS-old"><span class="ic"><img src="assets/img/icons/w95-folder.svg" alt="" width="48" height="48"></span><span class="nm">My NixOS</span><span class="stars">★ 53</span><span class="d">My old NixOS config.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/qt-libadwaita"><span class="ic"><img src="assets/img/icons/w95-app.svg" alt="" width="48" height="48"></span><span class="nm">qt-libadwaita</span><span class="d">Makes Qt apps look like GNOME apps.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/karry"><span class="ic"><img src="assets/img/icons/kde.png" alt="" width="48" height="48"></span><span class="nm">karry</span><span class="d">Back up and sync your KDE Plasma setup.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/kettle"><span class="ic"><img src="assets/img/icons/w95-game.svg" alt="" width="48" height="48"></span><span class="nm">kettle</span><span class="d">A native Steam client, written in Rust.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/How-to-enable-fingerprint-in-Linux-Mint-for-T480"><span class="ic"><img src="assets/img/icons/w95-doc.svg" alt="" width="48" height="48"></span><span class="nm">T480 guides</span><span class="d">How I got the fingerprint reader and DaVinci Resolve working.</span></a></li>
+        <li class="more"><a href="https://github.com/SeniorMatt"><span class="ic"><img src="assets/img/icons/github.png" alt="" width="48" height="48"></span><span class="nm">More on GitHub</span><span class="d">Game jam games, configs, and small experiments.</span></a></li>
       </ul>
     </div>
   </div>
@@ -283,6 +285,7 @@
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/fx.js" defer></script>
 <script src="assets/js/pixel.js" defer></script>
+<script src="assets/js/desktop.js" defer></script>
 <script type="module" src="assets/js/ps1.js"></script>
 </body>
 </html>

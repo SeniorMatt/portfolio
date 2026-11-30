@@ -1,0 +1,226 @@
+/* The Open source section as a Windows 95 desktop (teal, icons, taskbar), and the bits desktop.js
+   moves around. Everything that hides things before an animation hangs on classes desktop.js adds,
+   so the page is complete without JS and with prefers-reduced-motion. */
+:root {
+  --face: #c0c0c0; --hi: #fff; --lite: #dfdfdf; --shade: #808080; --dark: #0a0a0a; --navy: #000080; --teal: #008080;
+  --raised: inset -2px -2px var(--dark), inset 2px 2px var(--lite), inset -4px -4px var(--shade), inset 4px 4px var(--hi);
+  --sunken: inset -2px -2px var(--hi), inset 2px 2px var(--shade), inset -4px -4px var(--lite), inset 4px 4px var(--dark);
+  --thin-in: inset -2px -2px var(--hi), inset 2px 2px var(--shade);
+  --dither: repeating-conic-gradient(var(--hi) 0 25%, var(--face) 0 50%) 0 0 / 4px 4px;
+  --tb: 56px;
+}
+
+/* ---------- the desktop: full-bleed teal; desktop.js dissolves its top edge into the paper ---------- */
+.desk { isolation: isolate; color: var(--paper-2); }
+.desk-bg { position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; background: var(--teal); pointer-events: none; }
+.desk-bg.dk-on { top: calc(-1 * clamp(3rem, 7vw, 7rem)); background: none; }
+.desk-bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+@supports (image-rendering: pixelated) { .desk-bg canvas { image-rendering: pixelated; } }
+
+.desk .oss-head, .desk h2 { color: var(--paper-2); }
+.desk h2 { text-shadow: 0 4px 0 #004040; }
+.desk h2 em { color: var(--lime); }
+.desk .oss-intro a { color: #fff; }
+.desk .oss-head a:hover, .desk .oss-head a:focus-visible { background: var(--lime); color: var(--ink); }
+.desk .oss-head img.tux { filter: drop-shadow(6px 6px 0 #004040); }
+
+/* ---------- "Things I made": desktop icons ---------- */
+.desk .oss-repos h3 { color: var(--paper-2); text-shadow: 0 3px 0 #004040; }
+.dk-icons { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 22px 6px; }
+.dk-icons li { position: relative; }
+.dk-icons a {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; text-decoration: none; color: #fff;
+  font: 400 22px/1.2 "W95", sans-serif; -webkit-font-smoothing: none; outline: 0;
+}
+.dk-icons .ic { display: grid; place-items: center; width: 64px; height: 56px; }
+.dk-icons .ic img { width: 48px; height: 48px; image-rendering: pixelated; }
+.dk-icons .nm { padding: 0 4px; outline: 2px dotted transparent; overflow-wrap: anywhere; }
+.dk-icons .stars { font-size: 22px; color: #ffff00; }
+/* selected: navy label, dotted box, navy-dithered icon (the #sel filter is tiny, on a 48 px icon only) */
+.dk-icons a:hover .nm, .dk-icons a:focus-visible .nm { background: var(--navy); outline-color: #ffff00; }
+.dk-icons a:hover .ic img, .dk-icons a:focus-visible .ic img { filter: url(#sel); }
+/* Win95 tooltip: pale yellow, black 1 px line (2 px at our 200%), after the usual half-second wait */
+.dk-icons .d {
+  position: absolute; z-index: 5; top: calc(100% + 6px); left: 50%; width: max-content; max-width: 17rem; translate: -50% 0;
+  padding: 4px 8px; background: #ffffe1; color: #000; box-shadow: 0 0 0 2px #000; text-align: left;
+  visibility: hidden; transition: visibility 0s .45s; pointer-events: none;
+}
+.dk-icons a:hover .d, .dk-icons a:focus-visible .d { visibility: visible; }
+.dk-icons li:nth-child(n+7) .d { left: auto; right: 0; translate: 0 0; }
+.dk-icons li:first-child .d { left: 0; translate: 0 0; }
+/* phones and touch: no hover, so the description is plain text next to the icon (Details view) */
+@media (hover: none), (max-width: 700px) {
+  .dk-icons { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 16px 20px; }
+  .dk-icons a { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 10px; align-items: start; text-align: left; }
+  .dk-icons .ic { grid-row: 1 / span 3; }
+  .dk-icons .nm { justify-self: start; padding: 0 4px; }
+  .dk-icons .stars { padding: 0 4px; }
+  .dk-icons .d { position: static; visibility: visible; translate: none; width: auto; max-width: none; padding: 0 4px; background: none; color: #e8fbfb; box-shadow: none; }
+}
+
+/* ---------- taskbar (desktop.js adds it; sticky = on screen only while the desktop is) ---------- */
+.dk .desk { padding-bottom: 0; }
+.dk .desk .oss-grid { margin-bottom: clamp(4rem, 8vw, 7rem); }
+.dk-taskbar {
+  position: sticky; z-index: 45; bottom: 0; display: flex; align-items: center; gap: 6px; height: var(--tb);
+  width: 100vw; margin-left: calc(50% - 50vw); padding: 6px calc(4px + var(--sb, 0px)) 4px 4px;
+  background: var(--face); box-shadow: inset 0 2px var(--lite), inset 0 4px var(--hi); color: #000;
+  font: 400 22px/1 "W95", sans-serif; -webkit-font-smoothing: none;
+}
+.dk-taskbar button, .dk-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 0; border-radius: 0; margin: 0;
+  background: var(--face); color: #000; box-shadow: var(--raised); font: inherit; cursor: default; white-space: nowrap;
+}
+.dk-taskbar button:focus-visible, .dk-btn:focus-visible { outline: 2px dotted #000; outline-offset: -8px; }
+.dk-taskbar button:active, .dk-taskbar button[aria-pressed="true"], .dk-taskbar button[aria-expanded="true"] { box-shadow: var(--sunken); padding-top: 4px; }
+.dk-taskbar button[aria-pressed="true"] { background: var(--dither); font-weight: 700; }
+.dk-taskbar img { width: 32px; height: 32px; image-rendering: pixelated; flex: none; }
+.dk-start { font-weight: 700 !important; padding: 0 10px 0 6px !important; }
+.dk-tasks { display: flex; gap: 6px; flex: 1; min-width: 0; }
+.dk-tasks button { flex: 0 1 260px; min-width: 0; justify-content: flex-start; }
+.dk-tasks button span { overflow: hidden; text-overflow: ellipsis; }
+.dk-tasks button[hidden] { display: none; }
+.dk-tray { position: relative; display: flex; align-items: center; height: 44px; padding: 0 14px; box-shadow: var(--thin-in); white-space: nowrap; cursor: default; }
+.dk-tray .tip { bottom: calc(100% + 10px); right: 0; }
+.dk-tray:hover .tip { visibility: visible; }
+.tip { position: absolute; padding: 4px 8px; background: #ffffe1; color: #000; box-shadow: 0 0 0 2px #000; white-space: nowrap; visibility: hidden; transition: visibility 0s .45s; pointer-events: none; }
+
+/* the iPod moves up while the taskbar is on screen */
+.ipod3d, .ipod { transition: bottom .18s steps(3); }
+.dk-bar .ipod3d { bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + var(--tb)); }
+.dk-bar .ipod { bottom: calc(1.2rem + var(--tb)); }
+
+/* Start menu */
+.dk-startwrap { position: relative; display: flex; }
+.dk-menu {
+  position: absolute; bottom: calc(100% + 4px); left: 0; display: flex; min-width: 330px; padding: 6px;
+  background: var(--face); box-shadow: var(--raised); font: 400 22px/1.2 "W95", sans-serif;
+}
+.dk-menu[hidden] { display: none; }
+.dk-menu .band {
+  flex: none; width: 44px; padding: 10px 0; background: var(--shade); color: var(--face);
+  writing-mode: vertical-rl; rotate: 180deg; font: 700 34px/44px "W95", sans-serif; white-space: nowrap;
+}
+.dk-menu .band b { color: #fff; font-weight: 400; }
+.dk-menu ul { list-style: none; margin: 0; padding: 0 0 0 2px; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+.dk-menu a, .dk-menu li > button {
+  display: flex; align-items: center; gap: 16px; width: 100%; height: auto; padding: 10px 30px 10px 12px; box-shadow: none;
+  color: #000; text-decoration: none; background: none;
+}
+.dk-menu img { width: 32px; height: 32px; }
+.dk-menu a:hover, .dk-menu a:focus, .dk-menu li > button:hover, .dk-menu li > button:focus { background: var(--navy); color: #fff; outline: 0; box-shadow: none; padding-top: 10px; }
+.dk-menu u { text-decoration: none; border-bottom: 2px solid currentColor; }
+.dk-menu .sep { height: 0; margin: 4px 2px; border-top: 2px solid var(--shade); border-bottom: 2px solid #fff; }
+
+/* ---------- window states ---------- */
+.dk-wait { visibility: hidden; }
+.dk-line { visibility: hidden; }
+.dk-zoom {
+  position: fixed; z-index: 90; pointer-events: none;
+  background: linear-gradient(var(--navy) 0 30px, transparent 0);
+  box-shadow: inset 0 0 0 2px #000, inset 0 0 0 4px var(--face), inset 0 0 0 6px #000;
+}
+/* minimized: only the title bar stays, like a Win95 window minimized inside its program */
+.w95.dk-minned { width: min(380px, 100%); max-width: 380px; padding-bottom: 4px; }
+.ab-path.dk-minned { margin-left: auto; margin-right: auto; }
+.w95.dk-minned > :not(.w95-title) { display: none !important; }
+.w95.dk-minned .w95-title { margin: 0; }
+.w95.dk-minned .b-min { visibility: hidden; }
+/* maximized: the whole screen (minus the taskbar when it is showing) */
+.w95.dk-max {
+  position: fixed; z-index: 60; top: 0; left: 0; right: 0; bottom: var(--dk-maxb, 0px); max-width: none; margin: 0;
+  display: flex; flex-direction: column; rotate: 0deg; translate: none; scale: none;
+}
+.w95.dk-max > .w95-field { flex: 1; overflow: auto; overscroll-behavior: contain; }
+.dk-maxed { overflow: hidden; }
+.dk-maxed .desk { z-index: 55; }   /* above the iPod (50) */
+.dk-maxed .dk-taskbar { z-index: 61; }
+.w95.dk-max .b-max, .w95.dk-minned .b-max {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='9'%3E%3Cpath d='M2 0h6v1H2zM2 1h6v1H2zM7 2h1v4H7zM6 5h1v1H6zM2 2h1v1H2zM0 3h6v1H0zM0 4h6v1H0zM0 5h1v4H0zM5 5h1v4H5zM1 8h4v1H1z'/%3E%3C/svg%3E") !important;
+  background-size: 16px 18px !important; background-position: left 8px top 4px !important;
+}
+.w95.dk-inactive .w95-title { background: var(--shade); color: var(--face); }
+.dk-ph { visibility: hidden; }
+
+/* ---------- message boxes ---------- */
+.win.w95.dk-dlg { position: fixed; z-index: 90; width: min(540px, calc(100vw - 24px)); }
+.dk-dlg .w95-title { cursor: default; touch-action: none; }
+.dk-msg { display: flex; align-items: flex-start; gap: 20px; padding: 22px 20px 10px; }
+.dk-msg img { width: 48px; height: 48px; flex: none; image-rendering: pixelated; }
+.dk-msg p { margin: 6px 0 0; }
+.dk-btns { display: flex; justify-content: center; gap: 12px; padding: 12px 0 10px; }
+.dk-btn { justify-content: center; min-width: 150px; }
+.dk-btn:active { box-shadow: var(--sunken); }
+.dk-dlg .dk-btn:focus { box-shadow: inset 0 0 0 2px #000, inset -4px -4px var(--dark), inset 4px 4px var(--lite), inset -6px -6px var(--shade), inset 6px 6px var(--hi); }
+.dk-shut fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.dk-shut legend { padding: 0; margin-bottom: 12px; }
+.dk-shut label { display: flex; align-items: center; gap: 10px; cursor: default; }
+.dk-shut input { width: 22px; height: 22px; margin: 0; accent-color: #000; }
+.dk-dim { position: fixed; inset: 0; z-index: 94; background: repeating-conic-gradient(#000 0 25%, transparent 0 50%) 0 0 / 4px 4px; }
+.dk-dim + .win.w95.dk-dlg { z-index: 95; }
+.dk-off {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: #000; cursor: pointer;
+  color: #ff8c00; font: 700 clamp(22px, 5.6vw, 60px)/1.25 "W95", sans-serif; -webkit-font-smoothing: none; text-align: center;
+}
+.dk-off small { position: absolute; left: 0; right: 0; bottom: 28px; font: 400 22px "W95", sans-serif; color: #555; }
+.dk-off.boot { color: #c0c0c0; font: 400 22px/1.4 var(--mono); place-items: start; }
+
+/* ---------- Telnet: the typeable prompt ---------- */
+.w95-field.term { font-variant-ligatures: none; }
+.tty-log > * { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tty-log pre { font: inherit; white-space: pre; overflow-x: auto; }
+.tty-log .echo { margin-top: .7rem; }
+.tty-log .echo b, .tty label { color: var(--lime); font-weight: 700; }
+.tty-log .dim, .tty-hint { color: #8a8a8a; }
+.tty-log .cl { display: inline-block; width: 2ch; height: 1em; vertical-align: -.1em; }
+.tty-hint { margin: 1.2rem 0 0; }
+.tty-hint b { color: #fff; }
+.tty { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1ch; margin: .2rem 0 0; cursor: text; }
+.tty label { white-space: nowrap; cursor: text; }
+.tty-in { display: inline-flex; align-items: baseline; flex: 1; min-width: 6ch; }
+.tty input {
+  width: 1ch; max-width: 100%; padding: 0; margin: 0; border: 0; border-radius: 0; outline: 0; background: none;
+  color: #fff; font: inherit; caret-color: transparent; -webkit-appearance: none; appearance: none;
+}
+.tty .cur { display: inline-block; flex: none; width: 1ch; height: 1.15em; align-self: center; box-shadow: inset 0 0 0 1px #c0c0c0; }
+.tty:focus-within .cur { background: #c0c0c0; animation: dk-blink 1.06s steps(1) infinite; }
+@keyframes dk-blink { 50% { background: transparent; } }
+@media (hover: none) { .tty input { font-size: 16px; } }  /* iOS zooms into smaller inputs */
+
+/* ---------- Notepad / Explorer details ---------- */
+.dk-flash .st { animation: dk-flash .9s steps(1); }
+@keyframes dk-flash { 0%, 33% { background: var(--navy); color: #fff; } 34%, 66% { background: none; } 67%, 99% { background: var(--navy); color: #fff; } }
+.dk .w95-bar i { animation-play-state: paused; }
+.dk .w95-bar.dk-go i { animation-play-state: running; }
+
+/* ---------- About: tape comes after the slip lands ---------- */
+.ab-notes li::before { transition: opacity .1s steps(2), scale .16s steps(3); }
+.ab-notes li.dk-untaped::before { opacity: 0; scale: 1.7 1; }
+.dk-pre { opacity: 0; }
+
+/* ---------- phones ---------- */
+@media (max-width: 700px) {
+  :root { --tb: 50px; }
+  .dk-taskbar { gap: 4px; padding-top: 5px; font-size: 22px; }
+  .dk-taskbar button { height: 40px; padding: 0 8px; }
+  .dk-tasks button { flex: none; width: 48px; padding: 0 !important; justify-content: center; }
+  .dk-tasks button span { display: none; }
+  .dk-tasks .t-path { display: none; }
+  .dk-tray { height: 40px; padding: 0 10px; }
+  .dk-bar .ipod3d { bottom: calc(var(--tb) - 30px); }
+  .dk-bar .ipod { bottom: calc(.4rem + var(--tb)); }
+  .dk-menu { min-width: min(320px, calc(100vw - 16px)); }
+  .w95.dk-minned { width: min(300px, 100%); }
+}
+@media print { .dk-taskbar, .dk-zoom, .dk-dlg, .dk-dim, .dk-off { display: none !important; } .dk-wait, .dk-line { visibility: visible; } }
+
+/* ---------- effects ---------- */
+.dk-dust { position: fixed; z-index: 70; pointer-events: none; }
+.dk-flash-box { position: fixed; z-index: 89; pointer-events: none; background: #fff; mix-blend-mode: difference; }
+/* Balatro-like jiggle on hover (a few hard frames) */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ab-notes li:hover, .dk-icons a:hover .ic, .lvls li:hover .ico { animation: dk-jig .32s steps(4); }
+  .polaroid:hover { animation: dk-jig .4s steps(5); }
+}
+@keyframes dk-jig { 25% { rotate: -3deg; scale: 1.06; } 50% { rotate: 2.5deg; scale: 1.03; } 75% { rotate: -1.2deg; } }
+.dk-end { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; pointer-events: none; }

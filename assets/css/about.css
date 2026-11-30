@@ -193,10 +193,14 @@
 .repos li:nth-child(3n+2) a { rotate: .5deg; }
 
 /* ---------- smaller screens ---------- */
-@media (max-width: 980px) {
-  .ab-top { grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); }
+/* tablets and small laptops: polaroid + guitar on the left, the slips in one wide column on the right */
+@media (max-width: 1100px) {
+  .ab-top { grid-template-columns: minmax(180px, 250px) minmax(0, 1fr); }
   .ab-top .guitar-wrap { grid-column: 1; grid-row: 2; margin: 0 auto; width: 100%; max-width: 220px; }
   .ab-top .facts { grid-row: 1 / span 2; grid-column: 2; }
+  .ab-notes { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 980px) {
   .oss-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "setup" "prs" "repos"; }
   .repos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .oss-head img.tux { right: 0; top: -1rem; width: 136px; height: auto; }
