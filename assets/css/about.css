@@ -232,17 +232,17 @@
   .ab-notes li:hover, .step:hover .tile, .repos a:hover { transform: none; }
 }
 
-/* ---------- real textures: crumpled kraft photo as shading (assets/img/craft/grain.webp) ---------- */
+/* ---------- real textures: crumpled kraft photo as shading (assets/img/craft/grain.png) ---------- */
 .ab-notes li, .win:not(.term), .tile, .repos a, .repos a:hover {
-  background-image: url(../img/craft/grain.webp); background-size: cover; background-position: center; background-blend-mode: multiply;
+  background-image: url(../img/craft/grain.png); background-size: cover; background-position: center; background-blend-mode: multiply;
 }
 .ab-notes li:nth-child(2n), .repos li:nth-child(2n) a { background-position: 30% 70%; }
 .ab-notes li:nth-child(3n), .repos li:nth-child(3n) a { background-position: 80% 20%; }
 .ab-notes li::before {   /* a strip of real tape on each slip */
   content: ""; position: absolute; top: -9px; left: 14px; width: 72px; height: 18px; rotate: -6deg;
-  background: url(../img/craft/tape-0.webp) center / 100% 100%; filter: drop-shadow(0 1px 1px rgba(0,0,0,.15));
+  background: url(../img/craft/tape-0.png) center / 100% 100%; filter: drop-shadow(0 1px 1px rgba(0,0,0,.15));
 }
-.ab-notes li:nth-child(2n)::before { left: auto; right: 18px; rotate: 5deg; background-image: url(../img/craft/tape-2.webp); }
+.ab-notes li:nth-child(2n)::before { left: auto; right: 18px; rotate: 5deg; background-image: url(../img/craft/tape-2.png); }
 /* dithered photo stamps: small and crisp in the terminal list */
 .setup img[src*="thinkpad"] { width: 38px; height: 40px; }
 .setup img { width: auto; height: auto; }
@@ -250,3 +250,4 @@
 .tile img { width: auto; height: auto; max-height: 72px; }
 .tile img[src*="scratch"], .tile img[src*="godot"] { width: 60px; }
 .tile img[src*="minecraft"], .tile img[src*="unity"] { width: 52px; }
+.ab-notes li, .ab-notes li::before, .win, .tile, .repos a { image-rendering: pixelated; }

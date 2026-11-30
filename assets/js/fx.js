@@ -8,9 +8,13 @@
   // Balatro-like paint: chunky pixels, a slow spin around the middle, warped bands with hard-ish edges.
   const FS = `precision highp float;
 uniform vec2 res; uniform float t; uniform vec3 c1, c2, c3, c4;
+#define EDGE 32.
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
 void main() {
   vec2 px = floor(gl_FragCoord.xy) + .5;
-  vec2 uv = (px - .5 * res) / 260.;                       // fixed scale: tall and short hosts get the same paint
+  vec2 uv = (px - .5 * res) / 173.;                       // fixed scale: tall and short hosts get the same paint
   float r = length(uv);
   float a = atan(uv.y, uv.x) + t * .05 - 1.6 * (r * .55 + .45) + .35 * sin(t * .07);
   uv = vec2(cos(a), sin(a)) * r * 9.;
@@ -23,10 +27,20 @@ void main() {
   }
   float k = 1.9;                                          // contrast: higher = sharper paint bands
   float m = clamp(length(uv) * .035 * k, 0., 2.);
+  m = floor(m * 7. + .5) / 7.;                            // colour bands, like a low-colour game palette
   float p1 = max(0., 1. - k * abs(1. - m)), p2 = max(0., 1. - k * abs(m));
   float p3 = 1. - min(1., p1 + p2);
   vec3 col = .16 * c1 + .84 * (c1 * p1 + c2 * p2 + c3 * p3);
   col = mix(col, c4, smoothstep(.9, 1., p2) * .35);       // a little lime where the light band peaks
+  // edges: the paint burns into the paper like a Balatro card dissolve (chunky noise, glowing rim)
+  vec2 cell = floor(px / 2.);
+  float n = .55 * vnoise(cell * .23 + vec2(0., t * .35)) + .3 * vnoise(cell * .61 - vec2(t * .5, 0.)) + .15 * hash(cell + floor(t * 6.));
+  float d = min(px.y, res.y - px.y) / EDGE;                // 0 at the very edge, 1 where the full paint starts
+  float f = d * 1.15 - n;
+  if (f < 0.) { gl_FragColor = vec4(0.); return; }
+  if (f < .05) col = c4;                                   // lime rim
+  else if (f < .1) col = vec3(.937, .91, .827);            // paper-white rim
+  else if (f < .16) col = mix(c3, col, .4);                // scorched dark band
   gl_FragColor = vec4(col, 1.);
 }`;
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -36,7 +50,7 @@ void main() {
     host.prepend(cv);
     const out = cv.getContext("2d");               // the GL canvas stays off-page; each frame is copied here
     const glc = document.createElement("canvas");
-    const o = { antialias: false, alpha: false, preserveDrawingBuffer: true };
+    const o = { antialias: false, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true };
     const gl = glc.getContext("webgl2", o) || glc.getContext("webgl", o);
     if (!gl || !out) { cv.remove(); return; }
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -47,6 +61,7 @@ void main() {
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.remove(); return; }
     gl.useProgram(pr);
+    host.classList.add("fx-on");             // the flat fallback colour goes away once the shader runs
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -54,16 +69,16 @@ void main() {
     const pal = (host.dataset.colors || "#1f4fa3 #2f6b25 #16213f #c9ef4b").split(" ");
     ["c1", "c2", "c3", "c4"].forEach((n, i) => gl.uniform3fv(U(n), hex(pal[i])));
     const uRes = U("res"), uT = U("t");
-    const size = () => {                       // a quarter of the real size, shown with chunky pixels
+    const size = () => {                       // a sixth of the real size, shown with chunky pixels
       const b = host.getBoundingClientRect();
-      glc.width = cv.width = Math.max(2, Math.round(b.width / 4)); glc.height = cv.height = Math.max(2, Math.round(b.height / 4));
+      glc.width = cv.width = Math.max(2, Math.round(b.width / 6)); glc.height = cv.height = Math.max(2, Math.round(b.height / 6));
       gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height);
     };
     const t0 = performance.now() - 40000 * Math.random();
     let on = false, raf = 0;
     const draw = (now) => {
       gl.uniform1f(uT, (now - t0) / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      out.drawImage(glc, 0, 0);
+      out.clearRect(0, 0, cv.width, cv.height); out.drawImage(glc, 0, 0);
       if (on && !still) raf = requestAnimationFrame(draw);
     };
     size(); draw(performance.now());

@@ -92,7 +92,4 @@ if (!still && "IntersectionObserver" in window) {
   el.setAttribute("aria-hidden", "true");
   el.innerHTML = '<i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>';
   document.body.append(el);
-  const grid = document.createElement("div");
-  grid.className = "pixgrid"; grid.setAttribute("aria-hidden", "true");
-  document.body.append(grid);
 })();

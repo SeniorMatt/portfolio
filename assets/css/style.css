@@ -416,9 +416,10 @@ body { position: relative; }
 body { overflow-x: clip; }
 .work { isolation: isolate; color: var(--paper); margin-top: 200px; margin-bottom: 200px; }
 .work-bg { position: absolute; top: -170px; bottom: -170px; left: calc(50% - 50vw); width: 100vw; z-index: -1; background: var(--ink);
-  /* the paint fades in and out of the paper instead of a hard edge */
-  -webkit-mask-image: linear-gradient(transparent, #000 190px, #000 calc(100% - 190px), transparent);
-          mask-image: linear-gradient(transparent, #000 190px, #000 calc(100% - 190px), transparent); }
+  /* without WebGL: a plain torn-free block; with it, fx.js burns the edges into the paper */
+  -webkit-mask-image: linear-gradient(transparent 120px, #000 150px, #000 calc(100% - 150px), transparent calc(100% - 120px));
+          mask-image: linear-gradient(transparent 120px, #000 150px, #000 calc(100% - 150px), transparent calc(100% - 120px)); }
+.work-bg.fx-on { background: none; -webkit-mask-image: none; mask-image: none; }
 .work-bg .fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .work h2 { color: var(--paper); text-shadow: 0 4px 0 var(--ink); }
 .work .shelf-group h3 { display: inline-block; margin: 2.2rem 0 .4rem; padding: .4rem .75rem; background: var(--paper-2); color: var(--ink);
@@ -447,22 +448,22 @@ body { overflow-x: clip; }
 /* the dream note, top right of the hero: a real torn notebook scrap (assets/img/craft, tools/make_craft.py) */
 .dream { position: absolute; z-index: 6; top: clamp(4.5rem, 8vw, 6.5rem); right: clamp(1rem, 5vw, 5rem); width: min(21rem, 80vw); margin: 0;
   padding: 2.1rem 1.4rem 1.1rem 2.2rem; color: #1d2f6b; transform: rotate(2.2deg);
-  background: url(../img/craft/note-lined.webp) center / 100% 100% no-repeat;
+  background: url(../img/craft/note-lined.png) center / 100% 100% no-repeat;
   font: italic 400 clamp(1.1rem, 1.6vw, 1.32rem)/1.42 var(--serif); filter: drop-shadow(0 8px 9px rgba(0,0,0,.35)); }
 .dream b { font: 700 .78rem/1 var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: .3rem; color: #a3352b; }
 .dream .tape { top: -.55rem; left: auto; right: 22%; rotate: -5deg; }
 /* phones: see "mobile pass" at the end */
 
 /* ---------- real craft materials (photos, tools/make_craft.py) replace the CSS-drawn paper ---------- */
-.tape { background: url(../img/craft/tape-1.webp) center / 100% 100% no-repeat; clip-path: none; box-shadow: none;
+.tape { background: url(../img/craft/tape-1.png) center / 100% 100% no-repeat; clip-path: none; box-shadow: none;
   width: 120px; height: 28px; left: calc(50% - 60px); filter: drop-shadow(0 1px 1px rgba(0,0,0,.18)); }
-.tape:nth-of-type(2n) { background-image: url(../img/craft/tape-2.webp); }
+.tape:nth-of-type(2n) { background-image: url(../img/craft/tape-2.png); }
 .headline .l3, .hero-note, .work .shelf-group h3 {
   background: none; box-shadow: none; border: 0 solid transparent; border-width: 0 22px;
-  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch;
+  border-image: url(../img/craft/strip-0.png) 0 15 fill / 0 22px stretch; image-rendering: pixelated;
   filter: drop-shadow(0 5px 5px rgba(0,0,0,.35)); }
 .headline .l3 { padding: .55rem .4rem; }
-.hero-note { border-image-source: url(../img/craft/strip-1.webp); padding: .75rem .3rem; color: var(--ink); }
+.hero-note { border-image-source: url(../img/craft/strip-1.png); padding: .75rem .3rem; color: var(--ink); }
 .work .shelf-group h3 { padding: .5rem .3rem; }
 .hl { background: linear-gradient(100deg, transparent 0 2%, rgba(214, 245, 80, .92) 4% 96%, transparent 98%); mix-blend-mode: normal; }
 
@@ -490,3 +491,5 @@ body { overflow-x: clip; }
 /* shelves: no arrow buttons (swipe / click the cases); they only show up for keyboard focus */
 .work .shelf-btn, .work .shelf-btn[aria-disabled] { opacity: 0; pointer-events: none; }
 .work .shelf-btn:focus-visible { opacity: 1; pointer-events: auto; }
+/* PS1 textures: the craft pieces are tiny on purpose; keep their pixels square and hard */
+.dream, .tape, .headline .l3, .hero-note, .work .shelf-group h3 { image-rendering: pixelated; }

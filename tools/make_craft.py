@@ -43,7 +43,14 @@ def crop(name, box, size=None):
     im = Image.open(SRC / name).convert("RGB").crop(box)
     return im.resize(size, Image.LANCZOS) if size else im
 
-save = lambda im, n: (im.save(OUT / f"{n}.webp", quality=88, method=6), print(n, im.size))
+PS1 = 4   # PS1 look: 1/4 resolution, few colours, hard 1-bit alpha; the CSS shows it with pixelated scaling
+def ps1(im, k=PS1, colours=40):
+    im = im.convert("RGBA"); w, h = max(1, im.width // k), max(1, im.height // k)
+    small = im.resize((w, h), Image.BOX); a = small.getchannel("A").point(lambda v: 255 if v > 128 else 0)
+    rgb = small.convert("RGB").quantize(colours, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+    out = rgb.convert("RGBA"); out.putalpha(a); return out
+def save(im, n):
+    im = ps1(im); im.save(OUT / f"{n}.png", optimize=True); print(n, im.size)
 
 # notebook scrap (dream note): lined paper, torn on top, slightly ragged elsewhere
 save(cut(crop("39.jpg", (40, 120, 760, 560), (720, 440)), top=34, right=8, bottom=6, left=5), "note-lined")
@@ -65,4 +72,5 @@ save(cut(crop("44.jpg", (20, 40, 260, 300), (180, 200)), top=12, bottom=12, left
 # paper grain for cards/windows: the crumpled kraft photo as a light grey shading map (used with multiply)
 g = ImageOps.autocontrast(Image.open(SRC / "28.jpg").convert("L").crop((40, 60, 860, 1000)), cutoff=1)
 g = g.point(lambda v: 196 + v * 59 // 255).resize((820, 940), Image.LANCZOS)
-g.save(OUT / "grain.webp", quality=80, method=6); print("grain", g.size)
+g = g.resize((g.width // 4, g.height // 4), Image.BOX).quantize(16, dither=Image.Dither.NONE).convert("L")
+g.save(OUT / "grain.png", optimize=True); print("grain", g.size)
