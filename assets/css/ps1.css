@@ -10,3 +10,24 @@
 .ps1.ps1-live > :not(.ps1-canvas) { visibility: hidden; }
 .ps1[data-model="ipod"].ps1-live { pointer-events: none; }
 /* the page's own HTML iPod should get visually hidden by the page CSS under html.ps1-ipod-on */
+
+/* the 3D iPod picked up (ps1.js makeIpodGlb): it sits over a dark layer with a 3 px checker */
+.ps1.ipod3d.ps1-live.ipod-big { z-index: 201; pointer-events: auto; transition: none; }
+.ipod-big > .ps1-canvas { touch-action: none; }
+.ipod-dim {
+  position: fixed; inset: 0; z-index: 200; touch-action: none; overscroll-behavior: contain;
+  background: rgba(9, 11, 20, .76) conic-gradient(rgba(0,0,0,.2) 25%, transparent 0 50%, rgba(0,0,0,.2) 0 75%, transparent 0) 0 0 / 6px 6px;
+  opacity: 0; transition: opacity .2s steps(3);
+}
+.ipod-dim.on { opacity: 1; }
+.ipod-dim[hidden] { display: none; }
+.ipod-dim:focus { outline: none; }
+.ipod-x {
+  position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
+  font: 600 .85rem var(--mono, monospace); color: #f7f3e7; background: none; border: 2px solid currentColor;
+  padding: .35rem .65rem; cursor: pointer;
+}
+.ipod-x span { opacity: .55; margin-left: .45em; }
+.ipod-x:hover, .ipod-x:focus-visible { background: #c9ef4b; border-color: #c9ef4b; color: #2a2927; outline: none; }
+html.ipod-open, html.ipod-open body { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .ipod-dim { transition: none; } }

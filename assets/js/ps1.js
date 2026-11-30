@@ -2,6 +2,7 @@
 // Mounts: <div class="ps1" data-model="laptop|ipod|guitar|gamepad">. See ps1.css.
 // One shared WebGLRenderer; each mount gets a small 2D canvas (upscaled with image-rendering: pixelated).
 import * as THREE from './vendor/three.module.min.js';
+import { createScreen, LCD_W } from './ipod.js';
 
 const BASE = new URL('./', import.meta.url);
 const asset = (p) => new URL('../' + p, BASE).href; // assets/<p>
@@ -646,6 +647,300 @@ function makeIpod(ctx, glb) {
   };
 }
 
+/* ---- IPOD (the downloaded model): drag turns it, a click picks it up, the click wheel works ----
+   The screen is a copy of the model's own screen triangles with the live canvas from ipod.js on it.
+   Big: the mount moves to the middle of the window over a dark layer and renders at its new size, so the
+   screen's pixels land 1:1 on the canvas (about 3 CSS px each). The canvas flies there with a transform. */
+// ipod_sf.glb texture layout: screen face and click wheel in UV space (measured from its texture)
+const IPOD_UV = { scr: [0.68, 0.99, 0, 0.25], wc: [0.207, 0.1953], wr: 0.1475, cr: 0.046 };
+const IPOD_H = 1.3;   // half height of the model in world units (size 2.6)
+
+function makeIpodGlb(ctx, gltf, opt) {
+  const { m } = ctx;
+  const gm = makeGlb(ctx, gltf, { keep: true, size: IPOD_H * 2, sway: 0.15, ...opt });
+  const group = gm.group, shadow = group.children[1];
+  let body = null;
+  gm.scene.traverse((o) => { if (o.isMesh && !body) body = o; });
+
+  const ui = createScreen();
+  const tex = new THREE.CanvasTexture(ui.canvas);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter;
+  let ver = 0, scrW = 1, scrZ = 0;
+  const wheelC = new THREE.Vector3();
+  if (body) {
+    const geo = body.geometry, P = geo.attributes.position, N = geo.attributes.normal, U = geo.attributes.uv, I = geo.index;
+    const [u0, u1, v0, v1] = IPOD_UV.scr;
+    const isScr = (k) => N.getX(k) > 0.95 && U.getX(k) > u0 && U.getX(k) < u1 && U.getY(k) >= v0 && U.getY(k) < v1;
+    const tri = [], n = I ? I.count : P.count, at = (t) => (I ? I.getX(t) : t);
+    for (let t = 0; t < n; t += 3) { const a = at(t), b = at(t + 1), c = at(t + 2); if (isScr(a) && isScr(b) && isScr(c)) tri.push(a, b, c); }
+    // front face: u runs along y and v along z (the texture is turned); gives the wheel centre
+    let fx = -1e9; for (let k = 0; k < P.count; k++) if (N.getX(k) > 0.95) fx = Math.max(fx, P.getX(k));
+    let lo = -1, hi = -1, lv = -1, hv = -1;
+    for (let k = 0; k < P.count; k++) {
+      if (N.getX(k) < 0.95 || P.getX(k) < fx - 0.01) continue;
+      if (lo < 0 || U.getX(k) < U.getX(lo)) lo = k;
+      if (hi < 0 || U.getX(k) > U.getX(hi)) hi = k;
+      if (lv < 0 || U.getY(k) < U.getY(lv)) lv = k;
+      if (hv < 0 || U.getY(k) > U.getY(hv)) hv = k;
+    }
+    if (lo >= 0) {
+      const lerp = (a, b, f) => a + (b - a) * f;
+      wheelC.set(fx, lerp(P.getY(lo), P.getY(hi), (IPOD_UV.wc[0] - U.getX(lo)) / (U.getX(hi) - U.getX(lo))),
+        lerp(P.getZ(lv), P.getZ(hv), (IPOD_UV.wc[1] - U.getY(lv)) / (U.getY(hv) - U.getY(lv))));
+    }
+    if (tri.length) {
+      let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+      for (const k of tri) { a0 = Math.min(a0, U.getX(k)); a1 = Math.max(a1, U.getX(k)); b0 = Math.min(b0, U.getY(k)); b1 = Math.max(b1, U.getY(k)); }
+      const pos = [], uv = [];
+      for (const k of tri) {
+        pos.push(P.getX(k) + 0.002, P.getY(k), P.getZ(k));
+        uv.push((U.getX(k) - a0) / (a1 - a0), (U.getY(k) - b0) / (b1 - b0));
+      }
+      const sg = new THREE.BufferGeometry();
+      sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      sg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      const screen = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ map: tex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      body.add(screen);
+      group.updateMatrixWorld(true);
+      const sb = new THREE.Box3().setFromObject(screen);
+      scrW = sb.max.x - sb.min.x; scrZ = sb.max.z;
+    }
+  }
+
+  /* camera fits: the corner one leaves room to turn; the big one is tight around the body */
+  const R0 = 0.5 * Math.hypot(gm.size.x, gm.size.y, gm.size.z) * (IPOD_H * 2 / Math.max(gm.size.x, gm.size.y, gm.size.z)) * 1.12;
+  function fitFor(cam, aspect, isBig) {
+    if (isBig) { fitCamera(cam, 0.86, 1.42, aspect, 0); cam.userData.elev = 0; }
+    else { fitCamera(cam, R0, R0, aspect, 0); cam.userData.elev = 0.1; }
+  }
+  const pc = new THREE.PerspectiveCamera(m.camera.fov, 1, 1, 40);
+  // where the model's centre lands on screen and how tall it looks, for a mount box and a fit
+  function apparent(r, isBig) {
+    fitFor(pc, r.width / r.height, isBig);
+    const d = pc.userData.dist, e = pc.userData.elev;
+    pc.position.set(0, d * e, d * 0.97); pc.lookAt(0, 0, 0); pc.updateMatrixWorld();
+    const p0 = new THREE.Vector3(0, 0, 0).project(pc), p1 = new THREE.Vector3(0, IPOD_H, 0).project(pc);
+    return { x: r.left + (p0.x + 1) / 2 * r.width, y: r.top + (1 - p0.y) / 2 * r.height, h: (p1.y - p0.y) / 2 * r.height };
+  }
+  function bigBox() {
+    const vw = innerWidth, vh = innerHeight, pad = vw < 600 ? 12 : 28, A = 0.62;
+    const h = Math.max(200, Math.min(vh - pad * 2, (vw - pad * 2) / A)), w = h * A;
+    return { left: Math.round((vw - w) / 2), top: Math.round((vh - h) / 2), width: Math.round(w), height: Math.round(h) };
+  }
+  // render scale that puts one screen texel on one canvas pixel
+  function bigScale(b) {
+    if (!PIXEL) return DPR;
+    fitFor(pc, b.width / b.height, true);
+    const t = Math.tan(THREE.MathUtils.degToRad(pc.fov / 2));
+    const visW = 2 * (pc.userData.dist * 0.97 - scrZ) * t * (b.width / b.height);
+    return LCD_W / (scrW / visW * b.width);
+  }
+
+  /* picking */
+  const ray = new THREE.Raycaster();
+  const pick = (ndc) => { ray.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), m.camera); return ray.intersectObject(gm.scene, true)[0] || null; };
+  function wheelPart(h) {
+    if (!h || h.object !== body || !h.uv || !h.face || h.face.normal.x < 0.9) return null;
+    const du = h.uv.x - IPOD_UV.wc[0], dv = h.uv.y - IPOD_UV.wc[1], r = Math.hypot(du, dv);
+    if (r > IPOD_UV.wr) return null;
+    if (r < IPOD_UV.cr) return 'select';
+    if (Math.abs(du) > Math.abs(dv)) return du > 0 ? 'menu' : 'play';
+    return dv > 0 ? 'prev' : 'next';
+  }
+  function wheelScreen() {
+    const v = body.localToWorld(wheelC.clone()).project(m.camera), r = m.canvas.getBoundingClientRect();
+    return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+  }
+
+  /* open / close */
+  const el = m.el, root = document.documentElement;
+  let big = false, busy = false, smallScale = 0, dim = null, dimT = 0;
+  const EASE = 'transform .45s cubic-bezier(.16, 1, .3, 1)';
+  function redraw() { // right after a size change: draw now, so no blank frame shows
+    m.model.update(performance.now() / 1000, 0.016, m.inp); renderMount(m); m.dirty = true; kick();
+  }
+  function place(b) {
+    el.classList.add('ipod-big');
+    Object.assign(el.style, { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', right: 'auto', bottom: 'auto' });
+  }
+  function smallRect() { // where the corner iPod sits (a hidden stand-in with the same classes)
+    const p = document.createElement('div');
+    p.className = 'ps1 ipod3d ps1-live'; p.style.visibility = 'hidden';
+    el.after(p); const r = p.getBoundingClientRect(); p.remove();
+    return r;
+  }
+  // canvas transform that shows the big render where the small one is (uniform scale, no stretch)
+  function flipTo(from, to) {
+    const r = el.getBoundingClientRect();
+    m.canvas.style.transformOrigin = `${to.x - r.left}px ${to.y - r.top}px`;
+    return `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.h / to.h})`;
+  }
+  function filters(isBig) { // big: texel = pixel, keep it sharp; corner: smooth it down
+    tex.minFilter = isBig ? THREE.NearestFilter : THREE.LinearMipmapLinearFilter;
+    tex.generateMipmaps = !isBig; tex.needsUpdate = true;
+  }
+  filters(false);
+  function makeDim() {
+    dim = document.createElement('div');
+    dim.className = 'ipod-dim'; dim.hidden = true; dim.tabIndex = -1;
+    dim.setAttribute('role', 'dialog'); dim.setAttribute('aria-modal', 'true');
+    dim.setAttribute('aria-label', 'iPod. Up and down arrows scroll, Enter selects, Space plays or pauses, left and right skip, Backspace goes back, Escape closes.');
+    dim.innerHTML = '<button type="button" class="ipod-x">Close <span>Esc</span></button>';
+    document.body.appendChild(dim);
+    dim.addEventListener('click', (e) => { if (e.target === dim || e.target.closest('.ipod-x')) close(); });
+    dim.addEventListener('wheel', onWheel, { passive: false });
+  }
+  function showDim(on) {
+    if (!dim) makeDim();
+    clearTimeout(dimT);
+    if (on) { dim.hidden = false; void dim.offsetWidth; dim.classList.add('on'); dim.focus({ preventScroll: true }); }
+    else {
+      dim.classList.remove('on');
+      if (dim.contains(document.activeElement)) document.activeElement.blur();
+      dimT = setTimeout(() => { dim.hidden = true; }, REDUCED ? 0 : 220);
+    }
+  }
+  function open() {
+    if (big || busy) return;
+    const from = apparent(el.getBoundingClientRect(), false);
+    smallScale = m.scale; big = true; busy = true;
+    ui.wake(); shadow.visible = false; filters(true);
+    root.classList.add('ipod-open'); showDim(true);
+    const b = bigBox(); place(b);
+    m.scale = bigScale(b); m.resize(); redraw();
+    const c = m.canvas;
+    if (REDUCED) { busy = false; return; }
+    c.style.transition = 'none'; c.style.transform = flipTo(from, apparent(b, true));
+    void c.offsetWidth;
+    c.style.transition = EASE; c.style.transform = '';
+    setTimeout(() => { busy = false; c.style.transition = ''; }, 460);
+  }
+  function close() {
+    if (!big || busy) return;
+    busy = true; root.classList.remove('ipod-open'); showDim(false);
+    const c = m.canvas;
+    const done = () => {
+      big = false; busy = false; shadow.visible = true; filters(false);
+      el.classList.remove('ipod-big');
+      for (const k of ['left', 'top', 'width', 'height', 'right', 'bottom']) el.style[k] = '';
+      c.style.transition = 'none'; c.style.transform = ''; c.style.transformOrigin = '';
+      m.scale = smallScale; m.resize(); redraw();
+    };
+    if (REDUCED) { done(); return; }
+    c.style.transition = EASE; c.style.transform = flipTo(apparent(smallRect(), false), apparent(el.getBoundingClientRect(), true));
+    setTimeout(done, 460);
+  }
+  addEventListener('resize', () => {
+    if (!big || busy) return;
+    const b = bigBox(); m.scale = bigScale(b); place(b); m.resize(); redraw();
+  });
+
+  /* mouse wheel, keys */
+  let wAcc = 0, wLast = 0;
+  function onWheel(e) {
+    if (!big) return;
+    e.preventDefault();
+    const now = performance.now(); if (now - wLast > 400) wAcc = 0; wLast = now;
+    wAcc += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+    while (Math.abs(wAcc) >= 50) { ui.scroll(Math.sign(wAcc)); wAcc -= Math.sign(wAcc) * 50; }
+    kick();
+  }
+  addEventListener('keydown', (e) => {
+    if (!big || e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = e.key;
+    if ((k === 'Enter' || k === ' ') && e.target.closest && e.target.closest('.ipod-x')) return;
+    if (k === 'Escape') close();
+    else if (k === 'ArrowUp') ui.scroll(-1);
+    else if (k === 'ArrowDown') ui.scroll(1);
+    else if (k === 'ArrowLeft') ui.press('prev');
+    else if (k === 'ArrowRight') ui.press('next');
+    else if (k === 'Enter') ui.press('select');
+    else if (k === ' ' || k === 'Spacebar') ui.press('play');
+    else if (k === 'Backspace') ui.press('menu');
+    else return;
+    e.preventDefault(); kick();
+  });
+
+  return {
+    group,
+    setup(aspect) { fitFor(m.camera, aspect, big); },
+    update(t, dt, inp) {
+      if (big) {   // held still in front of you: no sway, the screen faces the camera
+        const d = inp.drag;
+        group.rotation.y = damp(group.rotation.y, d.yaw + inp.mx * 0.06, 6, dt);
+        group.rotation.x = damp(group.rotation.x, d.pitch + inp.my * 0.04, 6, dt);
+        group.position.y = damp(group.position.y, 0, 8, dt);
+      } else gm.update(t, dt, inp);
+      if (ui.update(t, big)) { tex.needsUpdate = true; ver++; }
+    },
+    sig: () => ver,
+    bind(mm) {
+      const c = mm.canvas;
+      let down = null, hoverOn = false;
+      const setHover = (on) => { if (on === hoverOn) return; hoverOn = on; el.style.pointerEvents = on ? 'auto' : ''; c.style.cursor = on ? 'pointer' : ''; };
+      // corner, mouse: the mount lets clicks through, except over the model itself
+      addEventListener('pointermove', (e) => {
+        if (big || down || e.pointerType === 'touch' || !mm.visible || mm.failed) return;
+        setHover(inside(mm, e) && !!pick(ndcOf(mm, e)));
+      }, { passive: true });
+      // corner, touch: no hover, so a tap is caught on its way to the page
+      addEventListener('click', (e) => {
+        if (big || busy || e.target === c || !mm.visible || mm.failed || !inside(mm, e) || !pick(ndcOf(mm, e))) return;
+        e.preventDefault(); e.stopPropagation(); open();
+      }, true);
+      c.addEventListener('pointerdown', (e) => {
+        if (e.button > 0) return;
+        const h = pick(ndcOf(mm, e)), part = big ? wheelPart(h) : null;
+        down = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, touch: e.pointerType === 'touch', hit: !!h, part, dragging: false, ang: null, turn: 0, steps: 0 };
+        if (part && part !== 'select') { down.wc = wheelScreen(); down.ang = Math.atan2(e.clientY - down.wc.y, e.clientX - down.wc.x); }
+        if (big) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} }
+        mm.drag.active = false;
+      });
+      c.addEventListener('pointermove', (e) => {
+        if (down && e.pointerId === down.id) {
+          if (down.ang !== null) {   // a finger going round the wheel scrolls
+            const a = Math.atan2(e.clientY - down.wc.y, e.clientX - down.wc.x);
+            let da = a - down.ang; da -= Math.round(da / TAU) * TAU; down.ang = a; down.turn += da;
+            const STEP = 0.36;
+            while (down.turn > STEP) { ui.scroll(1); down.turn -= STEP; down.steps++; }
+            while (down.turn < -STEP) { ui.scroll(-1); down.turn += STEP; down.steps++; }
+            kick(); return;
+          }
+          if (!down.hit) return;
+          const dx = e.clientX - down.lx, dy = e.clientY - down.ly, tx = e.clientX - down.x, ty = e.clientY - down.y;
+          if (!down.dragging && Math.hypot(tx, ty) > (down.touch ? 8 : 3) && (big || !down.touch || Math.abs(tx) > Math.abs(ty) * 1.2)) {
+            down.dragging = true; mm.drag.active = true; c.style.cursor = 'grabbing';
+            try { c.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+          if (down.dragging) {
+            const k = 0.011;
+            mm.drag.yaw += dx * k; mm.drag.vyaw = dx * k * 60;
+            mm.drag.pitch = clamp(mm.drag.pitch + dy * k, -0.5, 0.5);
+            mm.drag.idle = 0; mm.dirty = true; kick();
+          }
+          down.lx = e.clientX; down.ly = e.clientY;
+          return;
+        }
+        if (big && e.pointerType !== 'touch') { const h = pick(ndcOf(mm, e)); c.style.cursor = wheelPart(h) ? 'pointer' : (h ? 'grab' : ''); }
+      });
+      const end = (e) => {
+        if (!down || e.pointerId !== down.id) return;
+        const d = down; down = null; mm.drag.active = false;
+        c.style.cursor = !big && hoverOn ? 'pointer' : '';
+        if (e.type !== 'pointerup' || d.dragging || d.steps) return;
+        const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+        if (!big) { if (d.hit && moved < 10) open(); return; }
+        if (d.part) { ui.press(d.part); kick(); return; }
+        if (!d.hit && moved < 10) close();
+      };
+      c.addEventListener('pointerup', end);
+      c.addEventListener('pointercancel', end);
+      c.addEventListener('wheel', onWheel, { passive: false });
+    },
+    debug: { open, close, ui, get big() { return big; } },
+  };
+}
+
 /* ---- PHOTO CUT-OUT (guitar / gamepad) ---- */
 function placeholderCutout(kind) {
   // used only when window.PS1_PLACEHOLDER is set and the real files are missing
@@ -1075,9 +1370,8 @@ async function createMount(el) {
   }
   else if (type === 'ipod') {
     const g = await loadGlb(dataSet.src || asset('3d/models/ipod_sf.glb'));
-    // the downloaded iPod as it is; a click on it plays or pauses the page's player
-    m.model = g ? makeGlb(ctx, g, { keep: true, size: 2.6, rx: glbOpt.rx, ry: dataSet.rotY !== undefined ? glbOpt.ry : -90, rz: glbOpt.rz, sway: 0.15, hitOnly: true,
-      onClick: () => { const b = document.querySelector('.ipod .play'); if (b) b.click(); } }) : makeIpod(ctx, null);
+    // the downloaded iPod with a live screen; a click picks it up (makeIpodGlb)
+    m.model = g ? makeIpodGlb(ctx, g, { rx: glbOpt.rx, ry: dataSet.rotY !== undefined ? glbOpt.ry : -90, rz: glbOpt.rz }) : makeIpod(ctx, null);
   }
   else if (type === 'glb') {
     const g = dataSet.src ? await loadGlb(dataSet.src) : null;
@@ -1110,13 +1404,14 @@ async function createMount(el) {
   const resize = () => {
     const r = el.getBoundingClientRect();
     m.w = Math.max(1, r.width); m.h = Math.max(1, r.height);
-    m.lw = Math.max(16, Math.round(m.w * scale)); m.lh = Math.max(16, Math.round(m.h * scale));
-    m.canvas.width = m.lw; m.canvas.height = m.lh;
+    m.lw = Math.max(16, Math.round(m.w * m.scale)); m.lh = Math.max(16, Math.round(m.h * m.scale));
+    if (m.canvas.width !== m.lw) m.canvas.width = m.lw;   // same size: keep the frame (no blank flash)
+    if (m.canvas.height !== m.lh) m.canvas.height = m.lh;
     m.g2.imageSmoothingEnabled = !PIXEL;
     m.model.setup(m.lw / m.lh);
     m.dirty = true;
   };
-  resize();
+  resize(); m.resize = resize;
   new ResizeObserver(resize).observe(el);
   new IntersectionObserver((es) => { m.visible = es[es.length - 1].isIntersecting; m.dirty = true; kick(); }, { rootMargin: '80px' }).observe(el);
 
