@@ -6,7 +6,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <title>My contributions — Matthew</title>
-<meta name="description" content="Fixes Matthew sent to Linux Mint (Cinnamon, mint-themes, Muffin) and KDE.">
+<meta name="description" content="Fixes Matthew sent to KDE Plasma (merged into plasma-desktop) and Linux Mint (Cinnamon, mint-themes, Muffin).">
 <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/ps1.css">
@@ -40,7 +40,7 @@
     <img class="tux" src="assets/img/icons/tux.png" alt="" width="204" height="228">
     <h2 id="oss-h">My <em>contributions</em></h2>
     <p class="kicker">When something on my computer bugs me, I try to fix it and send the fix back.</p>
-    <p class="oss-intro">Here is what I sent to <a href="https://linuxmint.com/">Linux Mint</a> and <a href="https://kde.org/">KDE</a>.</p>
+    <p class="oss-intro">Here is what I sent to <a href="https://kde.org/">KDE</a> and <a href="https://linuxmint.com/">Linux Mint</a>.</p>
   </header>
 
   <div class="oss-grid g-contrib">
@@ -48,7 +48,14 @@
       <div class="w95-title" aria-hidden="true"><span>patches.log - Notepad</span><b class="b-min"></b><b class="b-max"></b><b class="b-x"></b></div>
     <div class="w95-menu" aria-hidden="true"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>S</u>earch</span><span><u>H</u>elp</span></div>
       <div class="w95-field np">
-        <h3><img src="assets/img/icons/mint.png" alt="" width="48" height="48"> Fixes I sent to Linux Mint</h3>
+        <h3><img src="assets/img/icons/kde.png" alt="" width="48" height="48"> Merged into KDE Plasma</h3>
+        <p class="os-note"><a href="https://kde.org/">KDE</a> makes Plasma, the desktop I use every day. A merge request is KDE’s name for a pull request.</p>
+        <ul class="prs">
+          <li class="merged"><span class="st">[merged]</span><a href="https://invent.kde.org/plasma/plasma-desktop/-/merge_requests/4081">Fixed H J K L (Vim-style) key navigation in Kickoff, the Plasma app launcher</a><span class="repo">plasma-desktop · 2026</span></li>
+          <li><span class="st">[open]</span><a href="https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/7394">Task manager: re-filter launchers whenever the filtered windows change</a><span class="repo">plasma-workspace</span></li>
+        </ul>
+        <p>I also wrote a <a href="https://github.com/SeniorMatt/kde-settings-redesign-ci">CI setup</a> that builds and tests patches for a System Settings redesign.</p>
+        <h3><img src="assets/img/icons/mint.png" alt="" width="48" height="48"> And Linux Mint</h3>
         <p class="os-note">Linux Mint is a popular Linux for beginners. Its desktop is called <a href="https://en.wikipedia.org/wiki/Cinnamon_(desktop_environment)">Cinnamon</a>. A <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests">pull request</a> is a fix I offer; “merged” means they took it.</p>
         <ul class="prs">
           <li class="merged"><span class="st">[merged]</span><a href="https://github.com/linuxmint/cinnamon/pull/14161">The app menu no longer flashes all its buttons after it’s closed</a><span class="repo">cinnamon · 2026</span></li>
@@ -59,8 +66,7 @@
           <li><span class="st">[open]</span><a href="https://github.com/linuxmint/muffin/pull/896">Switch keyboard layouts correctly on Wayland</a><span class="repo">muffin</span></li>
           <li><span class="st">[open]</span><a href="https://github.com/linuxmint/folder-color-switcher/pull/39">Stop redrawing the folder colour buttons on every right-click</a><span class="repo">folder-color-switcher</span></li>
         </ul>
-        <h3><img src="assets/img/icons/kde.png" alt="" width="48" height="48"> And KDE</h3>
-        <p><a href="https://kde.org/">KDE</a> makes the Plasma desktop I use. I’ve contributed there too. I also wrote a <a href="https://github.com/SeniorMatt/kde-settings-redesign-ci">CI setup</a> that builds and tests patches for a System Settings redesign.</p>
+
       </div>
     </div>
   </div>

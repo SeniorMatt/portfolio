@@ -12,7 +12,7 @@
 import * as THREE from './vendor/three.module.min.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 
-let PX = 3; const FPS = 12, DEG = Math.PI / 180;
+let PX = 1, ANISO = 1; const FPS = 12, DEG = Math.PI / 180;
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ASSETS = new URL('../', import.meta.url);
 const A = (p) => new URL(p, ASSETS).href;
@@ -77,7 +77,7 @@ const PAINT = {
     const s = (h * 1.12) / I.guitar.height; g.drawImage(I.guitar, -I.guitar.width * s / 2, -I.guitar.height * s / 2, I.guitar.width * s, I.guitar.height * s);
     g.restore();
   },
-  // a tiny Notepad window: the patches.log from contributions.html, with the Linux Mint logo and "merged"
+  // a tiny Notepad window: the patches.log from contributions.html, with the KDE logo and "merged"
   merged: (g, w, h, I) => {
     const u = h / 100;
     g.fillStyle = '#c0c0c0'; g.fillRect(0, 0, w, h);
@@ -85,11 +85,11 @@ const PAINT = {
     g.fillStyle = '#fff'; g.font = `700 ${12 * u}px "Board W95", sans-serif`; g.textBaseline = 'middle';
     g.fillText('patches.log - Notepad', 7 * u, 12 * u);
     g.fillStyle = '#fff'; g.fillRect(3 * u, 23 * u, w - 6 * u, h - 26 * u);
-    g.imageSmoothingEnabled = false; g.drawImage(I.mint, 9 * u, 32 * u, 58 * u, 58 * u);
+    g.imageSmoothingEnabled = false; g.drawImage(I.kde, 9 * u, 32 * u, 58 * u, 58 * u);
     const x = 76 * u;
     g.fillStyle = '#c9ef4b'; g.fillRect(x, 33 * u, w - x - 8 * u, 31 * u);
     g.fillStyle = '#16213f'; g.font = `700 ${23 * u}px "Board Px", monospace`; g.fillText('MERGED', x + 7 * u, 50 * u);
-    g.font = `${13 * u}px "Board W95", sans-serif`; g.fillText('cinnamon + mint-themes', x + 2 * u, 80 * u);
+    g.font = `${13 * u}px "Board W95", sans-serif`; g.fillText('KDE plasma-desktop', x + 2 * u, 80 * u);
   },
 };
 // a post-it: pale yellow paper, two lines in pen
@@ -112,6 +112,7 @@ function tex(cv, flipY = true) {
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace; t.flipY = flipY;
   t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+  t.anisotropy = ANISO;                     // the board is tilted: keep writing sharp at an angle
   return t;
 }
 // planar UVs for a flat kit mesh (its paper lies in the local x/z plane; local +z is "up" on the board)
@@ -141,7 +142,7 @@ function uvFit(geo) {
 }
 // write on the white strip under the picture, straight into a copy of the frame texture
 function caption(frame, pic, text, atlas) {
-  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  const S = 1024, cv = document.createElement('canvas'); cv.width = cv.height = S;
   const g = cv.getContext('2d'); g.drawImage(atlas, 0, 0, S, S);
   const f = uvFit(frame.geometry);
   frame.geometry.computeBoundingBox(); pic.geometry.computeBoundingBox();
@@ -192,6 +193,7 @@ async function start(host) {
     renderer = new THREE.WebGLRenderer({ canvas: glc, context: ctx, alpha: true, antialias: false });
   } catch (e) { return; }
   renderer.setPixelRatio(1);
+  ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
 
@@ -207,11 +209,12 @@ async function start(host) {
   ]);
   const [gltf, I] = await Promise.all([
     new GLTFLoader().loadAsync(A('3d/models/corkboard_icevanilla.glb')),
-    Promise.all([['me', 'img/me-drawing.webp'], ['playdate', 'img/playdate.webp'], ['guitar', 'img/guitar.webp'], ['tux', 'img/icons/tux.png'], ['mint', 'img/icons/mint.png']]
+    Promise.all([['me', 'img/me-drawing.webp'], ['playdate', 'img/playdate.webp'], ['guitar', 'img/guitar.webp'], ['tux', 'img/icons/tux.png'], ['kde', 'img/icons/kde.png']]
       .map(([k, s]) => load(s).then((im) => [k, im]))).then(Object.fromEntries),
     fontsReady,
   ]);
   const kit = gltf.scene;
+  kit.traverse((o) => { const m = o.isMesh && o.material; if (m && m.map) { m.map.anisotropy = ANISO; m.map.needsUpdate = true; } });
 
   // one kit piece in a wrapper whose origin is the middle of its paper, lying on z = 0
   const used = new Set();
@@ -250,7 +253,7 @@ async function start(host) {
     if (d.pic) {
       const pic = p.parts.pic, frame = p.parts.frame;
       const { w, h } = planarUV(pic);
-      const S = 256, cv = document.createElement('canvas');
+      const S = 512, cv = document.createElement('canvas');
       cv.width = Math.round(w > h ? S : S * w / h); cv.height = Math.round(w > h ? S * h / w : S);
       const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
       PAINT[d.pic](g, cv.width, cv.height, I);
@@ -259,8 +262,8 @@ async function start(host) {
     }
     if (d.note) {
       const note = p.parts.note; planarUV(note);
-      const cv = document.createElement('canvas'); cv.width = cv.height = 192;
-      paintNote(cv.getContext('2d'), 192, d.note, layer);
+      const cv = document.createElement('canvas'); cv.width = cv.height = 384;
+      paintNote(cv.getContext('2d'), 384, d.note, layer);
       note.material = new THREE.MeshBasicMaterial({ map: tex(cv) });
     }
     if (p.parts.pin) {
@@ -290,7 +293,7 @@ async function start(host) {
   function layout() {
     cssW = host.clientWidth; cssH = host.clientHeight;
     if (!cssW || !cssH) return false;
-    PX = cssW < 560 ? 2 : 3;               // phones: 2 px blocks, so the writing stays readable
+    PX = 1;                                // owner: photos and writing must be sharp, so draw at full size (edges stay hard, no AA)
     W = Math.max(8, Math.round(cssW / PX)); H = Math.max(8, Math.round(cssH / PX));
     for (const c of [out, base, shade, glc]) { c.width = W; c.height = H; }
     out.style.width = W * PX + 'px'; out.style.height = H * PX + 'px';
@@ -370,9 +373,9 @@ async function start(host) {
       const sag = len * 0.05 * (1 + (STILL ? 0 : 0.22 * Math.sin(t * 2.4 + ph)));
       const sway = STILL ? 0 : len * 0.012 * Math.sin(t * 1.7 + ph * 1.3);
       const pts = threadPoints(a, b, sag, sway);
-      g2.fillStyle = THREAD_SH; for (const [x, y] of pts) g2.fillRect(x + 1, y + 1, 1, 1);
-      g2.fillStyle = THREAD; for (const [x, y] of pts) g2.fillRect(x, y, 1, 1);
-      for (const [p, q] of [[pa, a], [pb, b]]) if (!p.pin) { g2.fillStyle = THREAD; g2.fillRect(Math.round(q.x) - 1, Math.round(q.y) - 1, 2, 2); }
+      g2.fillStyle = THREAD_SH; for (const [x, y] of pts) g2.fillRect(x + 2, y + 2, 2, 2);
+      g2.fillStyle = THREAD; for (const [x, y] of pts) g2.fillRect(x, y, 2, 2);
+      for (const [p, q] of [[pa, a], [pb, b]]) if (!p.pin) { g2.fillStyle = THREAD; g2.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 2, 4, 4); }
     }
   }
   function frame(now) {
