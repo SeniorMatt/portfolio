@@ -25,9 +25,19 @@
 .ipod-x {
   position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px));
   font: 600 .85rem var(--mono, monospace); color: #f7f3e7; background: none; border: 2px solid currentColor;
-  padding: .35rem .65rem; cursor: pointer;
+  padding: .35rem .65rem; cursor: url("../img/cursor/hand.png") 11 0, pointer;
 }
 .ipod-x span { opacity: .55; margin-left: .45em; }
 .ipod-x:hover, .ipod-x:focus-visible { background: #c9ef4b; border-color: #c9ef4b; color: #2a2927; outline: none; }
 html.ipod-open, html.ipod-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .ipod-dim { transition: none; } }
+
+/* ---------- Windows XP cursor, in big pixels (assets/img/cursor, drawn 2x). Mouse only; phones never see it ---------- */
+@media (pointer: fine) {
+  html { cursor: url("../img/cursor/arrow.png") 0 0, default; }
+  a[href], button:not(:disabled), summary, [role="button"], label[for], select,
+  input[type="checkbox"], input[type="radio"], input[type="range"], input[type="file"] { cursor: url("../img/cursor/hand.png") 11 0, pointer; }
+  input:not([type]), input[type="text"], input[type="search"], input[type="email"], textarea, [contenteditable="true"] { cursor: text; }
+  /* the 3D scenes switch cursors from JS (style.cursor = "pointer") */
+  [style*="cursor: pointer"] { cursor: url("../img/cursor/hand.png") 11 0, pointer !important; }
+}
