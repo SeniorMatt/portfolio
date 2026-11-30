@@ -5,6 +5,10 @@ const here = document.currentScript ? document.currentScript.src : location.href
 const tracks = [
   { title: "Inside of a Castle", src: new URL("../audio/inside-of-a-castle.mp3", here).href },
   { title: "Everything's Aight", src: new URL("../audio/everythings-aight.mp3", here).href },
+  { title: "Happy Happy", src: new URL("../audio/happy-happy.mp3", here).href },
+  { title: "Underground", src: new URL("../audio/underground.mp3", here).href },
+  { title: "Cosmic", src: new URL("../audio/cosmic.mp3", here).href },
+  { title: "Funky, I Hope", src: new URL("../audio/funky-i-hope.mp3", here).href },
 ];
 const pod = document.querySelector(".ipod");
 const audio = pod.querySelector("audio");
