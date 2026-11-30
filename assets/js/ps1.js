@@ -1187,6 +1187,30 @@ const COVER_W = 768;             // cover texture width (the files are 1536 wide
 const FRONT_Y = 0;               // case front faces +z when the flip is 0 (set to Math.PI if the model faces away)
 const FLOW = { gap: 2.35, step: 0.95, tilt: 1.1, zc: 0.9, zside: 1.0, zstep: 0.2 };
 const dmp = (cur, target, lambda, dt) => (REDUCED ? target : damp(cur, target, lambda, dt));
+// a damped spring that rests at 0: s = { x, v }, w = stiffness (rad/s), z = damping ratio. Sub-stepped so a
+// slow frame (dt up to 0.1 s) stays stable; a kick SETS the velocity (never adds), so fast switching
+// (wheel spam) cannot pile up a big swing or leave a queue of motion behind
+const spring = () => ({ x: 0, v: 0 });
+function springStep(s, w, z, dt) {
+  if (!s.x && !s.v) return false;
+  const n = Math.ceil(dt / 0.008), h = dt / n;
+  for (let i = 0; i < n; i++) { s.v += (-w * w * s.x - 2 * z * w * s.v) * h; s.x += s.v * h; }
+  if (Math.abs(s.x) < 2e-4 && Math.abs(s.v) < 4e-3) { s.x = 0; s.v = 0; }
+  return true;
+}
+/* Shelf intro: the cases drop in one by one (centre first), land with a little bounce and settle.
+   Played once per page load. Hook for scroll-driven transitions (window.PS1.shelfIntro):
+     PS1.shelfIntro()        play it now (no-op once played)
+     PS1.shelfIntro(p)       scrub it by hand, p = 0..1 (reversible; 1 = all cases down = done)
+     PS1.shelfIntro(x, el)   only the shelf element el (or its index among the shelves); default: every shelf
+   Without a call, a shelf plays by itself ~200 ms after it first scrolls into view. A scrub that stops
+   short of 1 for 2 s plays the rest. Shelves built later get the last call. Reduced motion: no intro. */
+const shelfIntros = [];
+let introLast = null;
+function shelfIntro(arg, which) {
+  introLast = { arg, which };
+  for (const s of shelfIntros) if (s.match(which)) s.run(arg);
+}
 
 function reflectMat(mat) {          // mirrored copy: low alpha, fading out with depth below the floor
   const mm = mat.clone();
@@ -1225,7 +1249,9 @@ async function makeShelf(ctx, el) {
   group.add(mirror);
   const n = links.length;
   const cases = links.map((a, i) => {
-    const st = { i, off: 0, flip: 0, flipT: 0, lift: 0, mats: [], parts: [] };
+    // pz / roll / pitch: springs for the pull-out wobble; hop / sq: the intro landing bounce and squash
+    const st = { i, off: 0, flip: 0, flipT: 0, lift: 0, mats: [], parts: [], hidden: false, landed: false,
+      pz: spring(), roll: spring(), pitch: spring(), hop: spring(), sq: spring() };
     for (const refl of [false, true]) {
       const body = raw.clone(true);
       body.traverse((o) => {
@@ -1289,6 +1315,13 @@ async function makeShelf(ctx, el) {
     i = Math.min(n - 1, Math.max(0, i));
     if (i === sel) return;
     cases.forEach((c) => { c.flipT = 0; });
+    if (!REDUCED) {
+      // the new case is pulled off the shelf towards the viewer and wobbles as it settles; the old one
+      // is pushed back into the row and bumps against it
+      const dir = Math.sign(i - sel), a = cases[i], b = cases[sel];
+      a.pz.v = 7.5; a.roll.v = dir * 2.5; a.pitch.v = 1.75;   // peaks: ~0.17 out, ~4 deg roll, ~3 deg tip
+      b.pz.v = -5; b.roll.v = -dir * 1.2;
+    }
     sel = i; refreshUi(); m.dirty = true; kick();
   }
   function turn(on) { cases[sel].flipT = on ? Math.PI : 0; refreshUi(); m.dirty = true; kick(); }
@@ -1314,11 +1347,15 @@ async function makeShelf(ctx, el) {
     return { left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
   }
   function hideCase(i, h) {
+    cases[i].hidden = h;   // update() sets the visibility (the intro hides cases too)
     for (const p of cases[i].parts) p.holder.visible = !h;
     cases[i].shadow.visible = !h; m.dirty = true; kick();
   }
+  function settle(c) { for (const s of [c.pz, c.roll, c.pitch, c.hop, c.sq]) { s.x = 0; s.v = 0; } }
   function openCase(i) {
     const a = links[i];
+    // the hand-over pose is the resting one: any wobble left is dropped (caseRect measures the case)
+    settle(cases[i]); m.model?.update?.(performance.now() / 1000, 0, m.inp);
     if (!window.CaseView) { a.click(); return; }
     window.CaseView.open(a, { rect: () => caseRect(i), hide: (h) => hideCase(i, h) });
   }
@@ -1332,7 +1369,38 @@ async function makeShelf(ctx, el) {
   refreshUi();
   el.classList.add('shelf-3d');
 
-  let step = FLOW.step, deal0 = null, busy = false;
+  let step = FLOW.step, busy = false;
+  // ----- intro (see shelfIntro above): t = seconds into it; each case starts c.at s in and drops for DROP s
+  const DROP = 0.24, GAP = 0.085, SETTLE = 0.45, HIGH = 0.55;   // the centre case nearly fills the canvas height: a short drop
+  const intro = { state: REDUCED ? 'done' : 'wait', t: 0, ext: false, lastExt: 0, len: 0 };
+  function order() {   // centre case first, then outwards, the right one of each pair a beat earlier
+    cases.forEach((c) => { const d = c.i - sel; c.at = (Math.abs(d) * 2 - (d > 0 ? 1 : 0)) * GAP * 0.5 + (d ? GAP * 0.5 : 0); });
+    intro.len = Math.max(...cases.map((c) => c.at)) + DROP;
+  }
+  order();
+  function introRun(arg) {
+    if (intro.state === 'done') return;
+    if (intro.state === 'wait') order();
+    intro.ext = true;
+    if (typeof arg === 'number' && isFinite(arg)) {
+      intro.state = 'scrub'; intro.lastExt = performance.now();
+      intro.t = clamp(arg, 0, 1) * intro.len;
+      if (arg >= 1) intro.state = 'play';   // the last bounces still play out, then it is done
+    } else intro.state = 'play';
+    m.dirty = true; kick();
+  }
+  if (!REDUCED) {
+    const all = () => [...document.querySelectorAll('.shelf[data-model="shelf"]')];
+    shelfIntros.push({ run: introRun, match: (w) => w == null || w === el || (typeof w === 'number' && all()[w] === el) });
+    if (introLast && shelfIntros[shelfIntros.length - 1].match(introLast.which)) introRun(introLast.arg);
+    // nobody drives it: play it ~200 ms after the shelf first shows (a third of it in view)
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      setTimeout(() => { if (!intro.ext && intro.state === 'wait') { order(); intro.state = 'play'; m.dirty = true; kick(); } }, 200);
+    }, { threshold: 0.35 });
+    io.observe(el);
+  }
   // reflections live on layer 1: renderMount draws them in a separate, chunkier pass
   mirror.traverse((o) => o.layers.set(1));
   m.scene.traverse((o) => { if (o.isLight) o.layers.enable(1); });
@@ -1342,7 +1410,6 @@ async function makeShelf(ctx, el) {
   const warp = { t: 0, doc: [], get pts() { const sx = scrollX, sy = scrollY; return this.doc.map((p) => ({ x: p.x - sx, y: p.y - sy, r: p.r, s: p.s })); } };
   const _v = new THREE.Vector3();
   (window.PS1warp = window.PS1warp || []).push(warp);
-  const backOut = (k) => { const c1 = 1.5; return 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
   const lerpFlow = (off) => {
     const a = Math.abs(off), sg = Math.sign(off), c = Math.min(a, 1), far = Math.max(0, a - 1);
     return { x: sg * (c * FLOW.gap + far * step), z: FLOW.zc - c * FLOW.zside - far * FLOW.zstep,
@@ -1359,11 +1426,11 @@ async function makeShelf(ctx, el) {
     },
     update(t, dt) {
       let moved = false;
-      // deal (motion.js sets data-deal="wait" and later "go"): cases fly in from the right one after
-      // another, centre first, spinning half a turn, and land with a small overshoot
-      const dl = el.dataset.deal;
-      if (dl === 'go' && deal0 == null) deal0 = t;
-      let dealing = false;
+      // the intro clock: plays by itself, or follows shelfIntro(p); a scrub left hanging plays the rest
+      if (intro.state === 'scrub' && performance.now() - intro.lastExt > 2000) intro.state = 'play';
+      if (intro.state === 'play') intro.t += dt;
+      if (intro.state === 'play' && intro.t >= intro.len + SETTLE) { intro.state = 'done'; delete el.dataset.deal; }
+      const intro_on = intro.state !== 'done';
       const rect = rectOf(m), ox = rect.left + rect.sx, oy = rect.top + rect.sy;
       warp.t = performance.now(); warp.doc.length = 0;
       for (const c of cases) {
@@ -1374,36 +1441,49 @@ async function makeShelf(ctx, el) {
         if (Math.abs(c.off - (c.i - sel)) < 1e-3) c.off = c.i - sel;
         if (Math.abs(c.flip - c.flipT) < 1e-3) c.flip = c.flipT;
         if (c.off !== o0 || c.flip !== f0 || c.lift !== l0) moved = true;
+        // intro: u <= 0 not there yet, 0..DROP popping in and falling (gravity), then landed
+        const u = intro_on ? intro.t - c.at : Infinity, fall = clamp(u / DROP, 0, 1);
+        if (intro_on && u >= DROP && !c.landed) {   // touch down: a small hop, a squash and a rock
+          c.landed = true; c.hop.v = 3.2; c.sq.v = -5; c.roll.v = (c.i % 2 ? 1 : -1) * 1.4;
+        } else if (u < DROP && c.landed) { c.landed = false; settle(c); }   // scrubbed back up
+        // springs: pull-out / push-in (z), the wobble (roll + pitch), the landing hop + squash
+        if (springStep(c.pz, 20, 0.42, dt) | springStep(c.roll, 24, 0.3, dt) | springStep(c.pitch, 22, 0.36, dt) |
+            springStep(c.hop, 26, 0.18, dt) | springStep(c.sq, 30, 0.35, dt)) moved = true;
+        const flat = 1 - c.flip / Math.PI;   // a turned case (about to open) holds still
+        const roll = c.roll.x * flat, pitch = c.pitch.x * flat;
         const L = lerpFlow(c.off);
         const mid = 1 - Math.min(1, Math.abs(c.off));
         const sway = REDUCED ? 0 : Math.sin(t * 0.7) * 0.05 * mid * (1 - c.flip / Math.PI);
         const bob = REDUCED ? 0 : (1 + Math.sin(t * 0.9)) * 0.0125 * mid;   // never below the floor (no fighting with the shadow / reflection)
-        let k = 1;
-        if (dl === 'wait') k = 0;
-        else if (deal0 != null) k = Math.min(1, Math.max(0, (t - deal0 - Math.abs(c.i - sel) * 0.11) / 0.62));
-        if (k < 1) dealing = true;
-        const e = backOut(k), fly = 1 - e;
-        const dx = fly * 11, spin = fly * Math.PI;
-        const y = c.lift * 0.12 + bob + Math.sin(Math.min(1, k * 1.15) * Math.PI) * 0.55;
+        const q = c.sq.x * 0.6;   // squash: flatter and wider on landing (y keeps its bottom on the floor)
+        // a rolled case rocks on its bottom edge: lifted about as much as its low corner would sink (the centre case
+        // nearly touches the canvas top, so no more than that); the hop is |x| (a ball's bounce)
+        const y = c.lift * 0.12 + bob + Math.abs(Math.sin(roll)) * 0.55 * L.s +
+          Math.abs(c.hop.x) + q * 1.2 * L.s + (1 - fall * fall) * HIGH;
+        const z = L.z + c.pz.x * 0.75;
+        const spin = (1 - fall) * (1 - fall) * 0.5 * (c.i - sel >= 0 ? 1 : -1);
+        const show = !c.hidden && u > 0;
+        const grow = 0.5 + 0.5 * (1 - (1 - fall) * (1 - fall));   // pops in small, full size on landing
         for (const p of c.parts) {
-          p.holder.position.set(L.x + dx, y, L.z);
-          p.holder.rotation.y = L.tilt + sway + spin;
+          p.holder.visible = show;
+          p.holder.position.set(L.x, y, z);
+          p.holder.rotation.set(pitch, L.tilt + sway + spin, roll);
           p.flipG.rotation.y = FRONT_Y + c.flip;
-          p.scaleG.scale.setScalar(L.s);
+          p.scaleG.scale.set(L.s * grow * (1 - q * 0.5), L.s * grow * (1 + q + 0.08 * (1 - fall)), L.s * grow * (1 - q * 0.5));
         }
-        c.shadow.position.x = L.x + dx; c.shadow.position.z = L.z;
-        _v.set(L.x + dx, y - 0.25, L.z).project(m.camera);
-        if (_v.x > -1.4 && _v.x < 1.4) warp.doc.push({
+        c.shadow.visible = show;
+        c.shadow.position.x = L.x; c.shadow.position.z = z;
+        _v.set(L.x, y - 0.25, z).project(m.camera);
+        if (show && _v.x > -1.4 && _v.x < 1.4) warp.doc.push({
           x: ox + (_v.x + 1) / 2 * rect.width, y: oy + (1 - _v.y) / 2 * rect.height,
-          r: rect.height * 0.3 * L.s, s: (0.55 + 0.45 * mid + c.lift * 0.6 + (1 - e) * 1.5) * Math.min(1, k * 3),
+          r: rect.height * 0.3 * L.s, s: (0.55 + 0.45 * mid + c.lift * 0.6 + Math.abs(c.hop.x) * 3 + Math.max(0, c.pz.x) * 2) * fall,
         });
-        c.shadow.scale.setScalar(L.s * (1 - y * 1.5));
+        c.shadow.scale.setScalar(L.s * Math.max(0.2, 1 - y * 1.5) * grow);
       }
-      if (deal0 != null && !dealing) { delete el.dataset.deal; deal0 = null; }
-      // full frame rate only while cases slide, turn, lift or get dealt; the idle sway of the middle case is
-      // drawn on the loop's 12 fps ticks (nothing to draw while the cases wait off screen for the deal)
-      busy = moved || (dealing && dl !== 'wait');
-      if (busy || (!REDUCED && dl !== 'wait')) m.dirty = true;
+      // full frame rate only while cases slide, turn, lift, wobble or drop in; the idle sway of the middle case is
+      // drawn on the loop's 12 fps ticks (nothing to draw while the cases wait for the intro)
+      busy = moved || intro.state === 'play' || intro.state === 'scrub';
+      if (busy || (!REDUCED && intro.state !== 'wait')) m.dirty = true;
     },
     sig: () => 0,
     busy: () => busy,
@@ -1456,7 +1536,7 @@ async function makeShelf(ctx, el) {
         select(sel + ((e.deltaX || e.deltaY) > 0 ? 1 : -1));
       }, { passive: false });
     },
-    debug: { select, turn, get sel() { return sel; }, cases },
+    debug: { select, turn, get sel() { return sel; }, cases, intro },
   };
 }
 const _ray = new THREE.Raycaster();
@@ -1865,6 +1945,7 @@ async function boot() {
     open: (n) => mounts.find((m) => m.type === 'laptop')?.model.open(n),
     close: () => mounts.find((m) => m.type === 'laptop')?.model.close(),
     kick,
+    shelfIntro,   // the shelf intro hook, see shelfIntro() at the shelf code
     __tilt: (beta, gamma) => tiltRead(beta, gamma),   // test hook: feed a device-orientation reading
   };
   window.dispatchEvent(new CustomEvent('ps1:ready'));
