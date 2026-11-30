@@ -71,7 +71,23 @@ const clock = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s 
 export function createScreen() {
   const W = LCD_W, H = LCD_H, BAR = 12, ROW = 12, ROWS = Math.floor((H - BAR - 1) / ROW);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d');
+  const cg = c.getContext('2d');
+  // screen changes slide like on the real one: the old screen is kept in `old`, the new one is drawn into
+  // `buf`, and both are copied onto the screen at whole-pixel offsets (no scaling, so every pixel stays hard)
+  const mk = () => { const k = document.createElement('canvas'); k.width = W; k.height = H; const x = k.getContext('2d'); x.imageSmoothingEnabled = false; return x; };
+  const oldG = mk(), bufG = mk();
+  cg.imageSmoothingEnabled = false;
+  let g = cg;
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SLIDE = 0.22, BAR_T = 0.09;   // seconds: screen slide, selection bar move
+  const out3 = (p) => 1 - Math.pow(1 - p, 3);
+  const clockNow = () => performance.now() / 1000;   // same time base as the render loop's t
+  let trans = null;   // { dir: 1 = deeper (new screen comes from the right), -1 = back; t0 }
+  function slideFrom(dir) {
+    if (REDUCED) return;
+    oldG.clearRect(0, 0, W, H); oldG.drawImage(c, 0, 0);   // what is on screen now (mid-slide too)
+    trans = { dir, t0: clockNow() };
+  }
 
   // menus: a stack like the real one; MENU goes back
   const MENUS = {
@@ -85,9 +101,9 @@ export function createScreen() {
     music: { title: 'Music', items: () => player().tracks.map((tr, i) => ({ label: tr.title, run: () => { playIndex(i); push('np'); } })) },
   };
   let stack = [{ id: 'main', sel: 0 }];
-  let volShownAt = -9, now = 0, wasPlaying = false, key = '', selAt = 0, drawnAt = 0;
+  let volShownAt = -9, now = 0, wasPlaying = false, wasAnim = false, key = '', selAt = 0, drawnAt = 0;
   const top = () => stack[stack.length - 1];
-  function push(id) { if (top().id !== id) stack.push({ id, sel: 0 }); selAt = now; }
+  function push(id) { if (top().id !== id) { slideFrom(1); stack.push({ id, sel: 0 }); } selAt = now; }
   function shuffle() {
     const { tracks, i } = player();
     let n = Math.floor(Math.random() * tracks.length);
@@ -151,18 +167,27 @@ export function createScreen() {
     px(0, BAR + 1, W, H - BAR - 1, '#ffffff');
     const scroll = items.length > ROWS;
     const right = scroll ? W - 6 : W;
-    for (let r = 0; r < ROWS && first + r < items.length; r++) {
-      const it = items[first + r], y = BAR + 1 + r * ROW, on = first + r === st.sel;
-      if (on) for (let k = 0; k < ROW; k++) {
-        const f = k / (ROW - 1);
-        px(0, y + k, right, 1, `rgb(${Math.round(112 - 70 * f)},${Math.round(166 - 62 * f)},${Math.round(238 - 30 * f)})`);
-      }
-      const col = on ? '#ffffff' : '#000000';
-      const sub = !!it.go && it.go !== 'np';
-      const w = right - 6 - (sub ? 7 : 0);
-      if (on) slide(it.label, 3, y + 2, w, col, false, selAt); else { g.save(); g.beginPath(); g.rect(3, y, w, ROW); g.clip(); text(it.label, 3, y + 2, col); g.restore(); }
-      if (sub) arrow(right - 7, y + 2, col);
+    // the blue bar glides to the new row in a few frames; when the list itself scrolls it jumps, as on the real one
+    const ty = BAR + 1 + (st.sel - first) * ROW, hl = st.hl;
+    if (!hl || hl.first !== first || REDUCED) st.hl = { y0: ty, y1: ty, t0: now, first };
+    else if (hl.y1 !== ty) { hl.y0 = barY(hl); hl.y1 = ty; hl.t0 = now; }
+    const by = barY(st.hl);
+    for (let k = 0; k < ROW; k++) {
+      const f = k / (ROW - 1);
+      px(0, by + k, right, 1, `rgb(${Math.round(112 - 70 * f)},${Math.round(166 - 62 * f)},${Math.round(238 - 30 * f)})`);
     }
+    // rows twice: black, then white clipped to the bar, so a row the bar half covers is half white
+    const rows = (col) => {
+      for (let r = 0; r < ROWS && first + r < items.length; r++) {
+        const it = items[first + r], y = BAR + 1 + r * ROW, on = first + r === st.sel;
+        const sub = !!it.go && it.go !== 'np';
+        const w = right - 6 - (sub ? 7 : 0);
+        if (on) slide(it.label, 3, y + 2, w, col, false, selAt); else { g.save(); g.beginPath(); g.rect(3, y, w, ROW); g.clip(); text(it.label, 3, y + 2, col); g.restore(); }
+        if (sub) arrow(right - 7, y + 2, col);
+      }
+    };
+    rows('#000000');
+    g.save(); g.beginPath(); g.rect(0, by, right, ROW); g.clip(); rows('#ffffff'); g.restore();
     if (scroll) {   // the scroll bar on the right, as on the real one
       px(W - 5, BAR + 1, 5, H - BAR - 1, '#dfe3e8'); px(W - 5, BAR + 1, 1, H - BAR - 1, '#8d97a5');
       const th = Math.max(6, Math.round((H - BAR - 3) * ROWS / items.length));
@@ -170,6 +195,9 @@ export function createScreen() {
       px(W - 4, ty, 4, th, '#3b6fc4');
     }
   }
+
+  function barY(hl) { return Math.round(hl.y0 + (hl.y1 - hl.y0) * out3(Math.min(1, Math.max(0, (now - hl.t0) / BAR_T)))); }
+  const barMoving = () => { const st = top(); return !!st.hl && st.hl.y0 !== st.hl.y1 && now - st.hl.t0 < BAR_T; };
 
   function drawNowPlaying(a) {
     const { tracks, i } = player();
@@ -198,7 +226,7 @@ export function createScreen() {
     text(rem, bx + bw - measure(rem), by + 8, '#1c2029');
   }
 
-  function draw() {
+  function drawScreen() {
     const { a } = player();
     const playing = !!a && !a.paused, paused = !!a && a.paused && !!a.src && a.currentTime > 0;
     const st = top();
@@ -206,6 +234,23 @@ export function createScreen() {
     if (st.id === 'np') { titleBar('Now Playing', playing, paused); drawNowPlaying(a); }
     else { const m = MENUS[st.id]; titleBar(m.title, playing, paused); drawMenu(m, st, a); }
   }
+  function draw() {
+    if (trans && now - trans.t0 >= SLIDE) trans = null;
+    if (!trans) { drawScreen(); return; }
+    // mid-slide: the title bar is the new one; below it the old list leaves and the new one comes in
+    g = bufG; drawScreen(); g = cg;
+    const off = Math.round(W * out3(Math.max(0, now - trans.t0) / SLIDE)), y = BAR + 1, h = H - y;
+    cg.clearRect(0, 0, W, H);
+    cg.drawImage(bufG.canvas, 0, 0, W, y, 0, 0, W, y);
+    if (trans.dir > 0) {
+      if (off < W) cg.drawImage(oldG.canvas, off, y, W - off, h, 0, y, W - off, h);
+      if (off > 0) cg.drawImage(bufG.canvas, 0, y, off, h, W - off, y, off, h);
+    } else {
+      if (off < W) cg.drawImage(oldG.canvas, 0, y, W - off, h, off, y, W - off, h);
+      if (off > 0) cg.drawImage(bufG.canvas, W - off, y, off, h, 0, y, off, h);
+    }
+  }
+  const animating = () => !!trans || barMoving();
 
   // what is on screen right now, as a string: redraw only when it changes
   function stateKey() {
@@ -228,12 +273,13 @@ export function createScreen() {
       const { a } = player();
       stack = [{ id: 'main', sel: stack[0].sel }];
       if (a && !a.paused) push('np');
+      trans = null;   // picked up: the screen is simply there, no slide
       selAt = now;
     },
     press(btn) {
       const { a } = player();
       const st = top();
-      if (btn === 'menu') { if (stack.length > 1) stack.pop(); selAt = now; }
+      if (btn === 'menu') { if (stack.length > 1) { slideFrom(-1); stack.pop(); } selAt = now; }
       else if (btn === 'play') tap('play');
       else if (btn === 'next') tap('next');
       else if (btn === 'prev') { if (a && a.currentTime > 3) a.currentTime = 0; else tap('prev'); }
@@ -262,6 +308,8 @@ export function createScreen() {
     },
     get view() { return top().id; },
     get sel() { return top().sel; },
+    // a slide or the bar is moving: ps1.js draws every frame until it stops
+    get animating() { return animating(); },
     // t in seconds; returns true when the canvas changed
     update(t, big) {
       now = t;
@@ -270,6 +318,8 @@ export function createScreen() {
       // music starts while the iPod sits in its corner: show what is playing
       if (playing && !wasPlaying && !big && top().id === 'main') push('np');
       wasPlaying = playing;
+      const anim = animating();
+      if (anim || wasAnim) { wasAnim = anim; key = stateKey(); drawnAt = t; draw(); return true; }   // every frame, plus the last one
       if (!big && key && t - drawnAt < 0.25) return false;   // in the corner a few frames a second is enough
       const k = stateKey();
       if (k === key) return false;

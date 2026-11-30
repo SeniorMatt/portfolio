@@ -658,6 +658,28 @@ function makeIpod(ctx, glb) {
 // ipod_sf.glb texture layout: screen face and click wheel in UV space (measured from its texture)
 const IPOD_UV = { scr: [0.68, 0.99, 0, 0.25], wc: [0.207, 0.1953], wr: 0.1475, cr: 0.046 };
 const IPOD_H = 1.3;   // half height of the model in world units (size 2.6)
+// click wheel feedback, painted by the model's own material (no extra geometry): a soft shade follows the
+// finger round the ring (uWGlow: direction in UV, strength), and a pressed button sinks in (uWPress: direction,
+// strength, 1 = the centre button), darker towards its rim like a key pushed below the surface
+const f3 = (x) => x.toFixed(4);
+const WHEEL_FS = `
+#ifdef USE_MAP
+{ vec2 d = vMapUv - vec2(${f3(IPOD_UV.wc[0])}, ${f3(IPOD_UV.wc[1])}); float r = length(d);
+  const float CR = ${f3(IPOD_UV.cr)}, WR = ${f3(IPOD_UV.wr)};
+  if (r < WR) {
+    vec2 n = d / max(r, 1e-4);
+    float ring = smoothstep(CR, CR + 0.006, r) * (1.0 - smoothstep(WR - 0.008, WR, r));
+    float mid = 1.0 - abs(r - (CR + WR) * 0.5) / ((WR - CR) * 0.5);
+    float shade = uWGlow.z * ring * smoothstep(0.5, 1.0, dot(n, uWGlow.xy)) * (0.5 + 0.5 * mid) * 0.22;
+    if (uWPress.w > 0.5) shade += uWPress.z * (1.0 - smoothstep(CR - 0.004, CR, r)) * (0.14 + 0.2 * smoothstep(CR * 0.45, CR, r));
+    else shade += uWPress.z * ring * smoothstep(0.62, 0.86, dot(n, uWPress.xy)) * (0.1 + 0.16 * smoothstep(CR + 0.03, WR, r));
+    gl_FragColor.rgb *= 1.0 - shade;
+  }
+}
+#endif
+`;
+// the wheel's parts as UV directions (u grows towards MENU, v towards the back button)
+const WHEEL_DIR = { menu: [1, 0], play: [-1, 0], prev: [0, 1], next: [0, -1] };
 
 function makeIpodGlb(ctx, gltf, opt) {
   const { m } = ctx;
@@ -712,6 +734,44 @@ function makeIpodGlb(ctx, gltf, opt) {
       const sb = new THREE.Box3().setFromObject(screen);
       scrW = sb.max.x - sb.min.x; scrZ = sb.max.z;
     }
+  }
+
+  /* click wheel feedback: uniforms on the body's material, eased in update() and drawn only while they move */
+  const uGlow = new THREE.Vector4(1, 0, 0, 0), uPress = new THREE.Vector4(1, 0, 0, 0);
+  if (body && !Array.isArray(body.material)) {
+    const bm = body.material;
+    bm.onBeforeCompile = (sh) => {
+      sh.uniforms.uWGlow = { value: uGlow }; sh.uniforms.uWPress = { value: uPress };
+      sh.fragmentShader = 'uniform vec4 uWGlow;\nuniform vec4 uWPress;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + WHEEL_FS);
+    };
+    bm.customProgramCacheKey = () => 'ipod-wheel';
+    bm.needsUpdate = true;
+  }
+  const secs = () => performance.now() / 1000;
+  // glow angle is a screen angle (0 = right, y down); part = the pressed button, held while the finger stays
+  const wfx = { a: 0.7, shown: 0.7, t: -9, part: null, t0: -9, t1: -9, held: false, on: false, sig: '' };
+  function glowAt(a) { wfx.a = a; if (wfx.t < secs() - 0.4 || REDUCED) wfx.shown = a; wfx.t = secs(); kick(); }
+  function glowStep(dir) {   // wheel or keys: the shade walks round the ring the way a finger would
+    if (wfx.t < secs() - 0.4) wfx.a = wfx.shown = 0.7;
+    glowAt(wfx.a + dir * 0.36);
+  }
+  function pressIn(part) { wfx.part = part; wfx.t0 = secs(); wfx.held = true; kick(); }
+  function pressOut() { if (wfx.held) { wfx.held = false; wfx.t1 = Math.max(secs(), wfx.t0 + 0.08); kick(); } }
+  function tapPart(part) { pressIn(part); pressOut(); }
+  function wheelFx(dt) {
+    const t = secs();
+    let da = wfx.a - wfx.shown; da -= Math.round(da / TAU) * TAU;
+    wfx.shown = REDUCED ? wfx.a : wfx.shown + da * (1 - Math.exp(-dt * 30));
+    const g = clamp(1 - (t - wfx.t - 0.06) / 0.3, 0, 1);
+    uGlow.set(-Math.sin(wfx.shown), -Math.cos(wfx.shown), g, 0);
+    let p = 0;
+    if (wfx.part) p = clamp((t - wfx.t0) / 0.04, 0, 1) * (wfx.held ? 1 : clamp(1 - (t - wfx.t1) / 0.15, 0, 1));
+    if (wfx.part && !wfx.held && p === 0 && t > wfx.t1) wfx.part = null;
+    const dir = WHEEL_DIR[wfx.part] || [1, 0];
+    uPress.set(dir[0], dir[1], p, wfx.part === 'select' ? 1 : 0);
+    wfx.on = g > 0 || !!wfx.part || Math.abs(da) > 0.01;
+    const k = g.toFixed(3) + p.toFixed(3) + wfx.shown.toFixed(3);
+    if (k !== wfx.sig) { wfx.sig = k; ver++; }
   }
 
   /* camera fits: the corner one (f = 0) leaves room to turn; the big one (f = 1) is tight around the body.
@@ -857,7 +917,7 @@ function makeIpodGlb(ctx, gltf, opt) {
     e.preventDefault();
     const now = performance.now(); if (now - wLast > 400) wAcc = 0; wLast = now;
     wAcc += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
-    while (Math.abs(wAcc) >= 50) { ui.scroll(Math.sign(wAcc)); wAcc -= Math.sign(wAcc) * 50; }
+    while (Math.abs(wAcc) >= 50) { ui.scroll(Math.sign(wAcc)); glowStep(Math.sign(wAcc)); wAcc -= Math.sign(wAcc) * 50; }
     kick();
   }
   addEventListener('keydown', (e) => {
@@ -865,13 +925,13 @@ function makeIpodGlb(ctx, gltf, opt) {
     const k = e.key;
     if ((k === 'Enter' || k === ' ') && e.target.closest && e.target.closest('.ipod-x')) return;
     if (k === 'Escape') close();
-    else if (k === 'ArrowUp') ui.scroll(-1);
-    else if (k === 'ArrowDown') ui.scroll(1);
-    else if (k === 'ArrowLeft') ui.press('prev');
-    else if (k === 'ArrowRight') ui.press('next');
-    else if (k === 'Enter') ui.press('select');
-    else if (k === ' ' || k === 'Spacebar') ui.press('play');
-    else if (k === 'Backspace') ui.press('menu');
+    else if (k === 'ArrowUp') { ui.scroll(-1); glowStep(-1); }
+    else if (k === 'ArrowDown') { ui.scroll(1); glowStep(1); }
+    else if (k === 'ArrowLeft') { ui.press('prev'); tapPart('prev'); }
+    else if (k === 'ArrowRight') { ui.press('next'); tapPart('next'); }
+    else if (k === 'Enter') { ui.press('select'); tapPart('select'); }
+    else if (k === ' ' || k === 'Spacebar') { ui.press('play'); tapPart('play'); }
+    else if (k === 'Backspace') { ui.press('menu'); tapPart('menu'); }
     else return;
     e.preventDefault(); kick();
   });
@@ -892,9 +952,10 @@ function makeIpodGlb(ctx, gltf, opt) {
         if (fly) group.position.y = mix(y0, group.position.y, Math.min(1, dt * 8));   // the bob, too
       }
       if (ui.update(t, big)) { tex.needsUpdate = true; ver++; }
+      wheelFx(dt);
     },
     sig: () => ver,
-    busy: () => big || busy,
+    busy: () => big || busy || ui.animating || wfx.on,
     bind(mm) {
       const c = mm.canvas;
       let down = null, hoverOn = false;
@@ -914,6 +975,7 @@ function makeIpodGlb(ctx, gltf, opt) {
         const h = pick(ndcOf(mm, e)), part = big ? wheelPart(h) : null;
         down = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, touch: e.pointerType === 'touch', hit: !!h, part, dragging: false, ang: null, turn: 0, steps: 0 };
         if (part && part !== 'select') { down.wc = wheelScreen(); down.ang = Math.atan2(e.clientY - down.wc.y, e.clientX - down.wc.x); }
+        if (part) pressIn(part);
         if (big) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} }
         mm.drag.active = false;
       });
@@ -925,6 +987,7 @@ function makeIpodGlb(ctx, gltf, opt) {
             const STEP = 0.36;
             while (down.turn > STEP) { ui.scroll(1); down.turn -= STEP; down.steps++; }
             while (down.turn < -STEP) { ui.scroll(-1); down.turn += STEP; down.steps++; }
+            if (down.steps || Math.abs(down.turn) > 0.12) { pressOut(); glowAt(a); }   // going round: no press, the shade follows
             kick(); return;
           }
           if (!down.hit) return;
@@ -947,6 +1010,7 @@ function makeIpodGlb(ctx, gltf, opt) {
       const end = (e) => {
         if (!down || e.pointerId !== down.id) return;
         const d = down; down = null; mm.drag.active = false;
+        pressOut();
         c.style.cursor = !big && hoverOn ? 'pointer' : '';
         if (e.type !== 'pointerup' || d.dragging || d.steps) return;
         const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
@@ -958,7 +1022,7 @@ function makeIpodGlb(ctx, gltf, opt) {
       c.addEventListener('pointercancel', end);
       c.addEventListener('wheel', onWheel, { passive: false });
     },
-    debug: { open, close, ui, get big() { return big; }, get flying() { return !!fly; }, freeze() { if (fly) fly.hold = true; } },
+    debug: { open, close, ui, wfx, glowAt, tapPart, get big() { return big; }, get flying() { return !!fly; }, freeze() { if (fly) fly.hold = true; } },
   };
 }
 
