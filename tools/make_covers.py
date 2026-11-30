@@ -48,7 +48,7 @@ P = [
  dict(slug="scroll-past-your-life", title="Scroll past your life", kind="Game jam · GMTK 2026", accent=(255, 90, 140),
       stamp=dict(kind="burst", text="GAME JAM", sub="GMTK 2026", fill=(255, 90, 140), ink=INK, rot=9),
       pitch="Doom-scroll for five minutes. By the end you are eighty.",
-      spec=[("Jam", "GMTK 2026"), ("Team", "solo"), ("Time", "4 days")],
+      spec=[("Jam", "GMTK 2026"), ("Team", "me + friends"), ("Time", "4 days")],
       front=dict(src="img/jam-scroll.webp", f=(0.55, 0.3)),
       shots=[dict(src="img/jam-scroll-2.webp")]),
  dict(slug="blenda-maniac", title="Blend’a Maniac", kind="Game jam · Juniper Dev Jam", accent=(255, 210, 40),

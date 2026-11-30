@@ -34,7 +34,7 @@ P = [
  dict(slug="scroll-past-your-life", title="Scroll past your life", kind="Game jam · GMTK 2026",
       pitch="Doom-scroll for five minutes. By the end you are eighty.",
       img=("img/jam-scroll.webp", 900, 506, "Scroll past your life: a tired boy staring at his phone"),
-      spec=[("Jam", "GMTK Game Jam 2026"), ("Team", "solo"), ("Time", "4 days")],
+      spec=[("Jam", "GMTK Game Jam 2026"), ("Team", "me + friends"), ("Time", "4 days")],
       text=[], links=[("Play on itch.io", "https://matthewo-0.itch.io/scroll-past-your-life")],
       shots=[("img/jam-scroll-2.webp", 900, 506, "Scroll past your life, later in the game")]),
  dict(slug="blenda-maniac", title="Blend’a Maniac", kind="Game jam · Juniper Dev Jam",
