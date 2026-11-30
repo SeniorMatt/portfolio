@@ -239,10 +239,83 @@
       runIntro();
     }
 
+
+    // ----- boot screen: BIOS + systemd lines, then a pixel burn (same look as the Work edge) -----
+    function bootScreen() {
+      const LINES = [
+        "MATTHEW BIOS v17   (C) 2009 Almaty",
+        "CPU: 1 teenager @ 3 AM",
+        "Memory test: @MEM",
+        "",
+        "Booting Linux...",
+        "[  OK  ] Mounted /home/matthew",
+        "[  OK  ] Started godot.service (C#)",
+        "[  OK  ] Started kinoklip.service",
+        "[  OK  ] Started owl.service",
+        "[  OK  ] Reached target portfolio.",
+      ];
+      const STEP = 62, BURN = 560;
+      const at = LINES.length * STEP + 160;                       // when the burn starts
+      const el = document.createElement("div"); el.className = "mo-boot"; el.setAttribute("aria-hidden", "true");
+      const pre = document.createElement("pre"); el.append(pre);
+      const cv = document.createElement("canvas"); el.append(cv);
+      document.body.append(el);
+      const timers = []; let raf = 0, dead = false;
+      const kill = () => { if (dead) return; dead = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf); el.remove(); };
+
+      const ok = (t) => t.replace("[  OK  ]", '[  <b>OK</b>  ]');
+      LINES.forEach((t, i) => timers.push(setTimeout(() => {
+        if (t.includes("@MEM")) {                               // the memory counter runs up
+          let k = 0; const row = document.createElement("span"); pre.append(row, "\n");
+          const tick = () => { k = Math.min(16384, k + 2731); row.textContent = t.replace("@MEM", k + "K" + (k >= 16384 ? " OK" : "")); if (k < 16384 && !dead) timers.push(setTimeout(tick, 12)); };
+          tick();
+        } else { const row = document.createElement("span"); row.innerHTML = ok(t); pre.append(row, "\n"); }
+      }, i * STEP)));
+
+      timers.push(setTimeout(() => {
+        if (dead) return;
+        pre.classList.add("glitch");                            // the text jumps once and is gone
+        const W = Math.ceil(innerWidth / 3), H = Math.ceil(innerHeight / 3);
+        cv.width = W; cv.height = H; el.classList.add("burn");
+        const g = cv.getContext("2d"), img = g.createImageData(W, H), d = img.data;
+        // chunky noise: a coarse random grid, smoothed, plus a little per-pixel crackle; burns from the middle out
+        const G = 10, gw = Math.ceil(W / G) + 2, gh = Math.ceil(H / G) + 2, grid = new Float32Array(gw * gh).map(Math.random);
+        const v = new Float32Array(W * H);
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const fx = x / G, fy = y / G, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy;
+          const a = grid[iy * gw + ix], b = grid[iy * gw + ix + 1], c = grid[(iy + 1) * gw + ix], e = grid[(iy + 1) * gw + ix + 1];
+          const n = (a + (b - a) * tx) + ((c + (e - c) * tx) - (a + (b - a) * tx)) * ty;
+          const r = Math.hypot((x / W - .5) * 1.3, y / H - .5) * 1.5;
+          v[y * W + x] = n * .55 + r * .45 + Math.random() * .08;
+        }
+        const t0 = performance.now();
+        const frame = (now) => {
+          if (dead) return;
+          const p = Math.min(1, (now - t0) / BURN), th = -.1 + p * 1.25;
+          for (let i = 0; i < W * H; i++) {
+            const f = v[i] - th, o = i * 4;
+            if (f > .07) { d[o] = d[o + 1] = d[o + 2] = 0; d[o + 3] = 255; }                       // still black
+            else if (f > .035) { d[o] = 239; d[o + 1] = 232; d[o + 2] = 211; d[o + 3] = 255; }    // paper-white rim
+            else if (f > 0) { d[o] = 201; d[o + 1] = 239; d[o + 2] = 75; d[o + 3] = 255; }        // lime rim
+            else d[o + 3] = 0;
+          }
+          g.putImageData(img, 0, 0);
+          if (p < 1) raf = requestAnimationFrame(frame); else kill();
+        };
+        raf = requestAnimationFrame(frame);
+      }, at));
+      return { at, kill };
+    }
+
     function runIntro() {
       introOn = true;
       const anims = [];
-      const A = (el, kf, o) => { if (el) anims.push(el.animate(kf, { fill: "backwards", ...o })); };
+      // boot screen first (Linux on the ThinkPad), then the black burns away and the collage builds itself
+      const boot = bootScreen();
+      const T0 = boot.at;                                     // the hero starts building when the burn starts
+      // stop-motion: every move runs at ~12 frames a second, like cut paper moved by hand
+      const stop = (d) => `steps(${Math.max(3, Math.round(d / 80))}, end)`;
+      const A = (el, kf, o) => { if (el) anims.push(el.animate(kf, { fill: "backwards", ...o, delay: (o.delay || 0) + T0, easing: stop(o.duration) })); };
 
       // the sky is slapped onto the page; the whole hero gives a small thud
       A(sky, [
@@ -274,12 +347,12 @@
         { opacity: 0, scale: 2.6, rotate: `${rnd(-16, 16)}deg`, translate: "0 -25%" },
         { opacity: 1, scale: 0.9, rotate: "0deg", translate: "0 0", offset: 0.55 },
         { opacity: 1, scale: 1 },
-      ], { duration: 380, delay: 520 + i * 60, easing: OUT, fill: "backwards" })));
+      ], { duration: 380, delay: T0 + 520 + i * 60, easing: stop(380), fill: "backwards" })));
       if (s2) s2.letters.forEach((ch, i) => letterAnims.push(ch.animate([
         { opacity: 0, scale: 0.3, rotate: `${rnd(-30, 30)}deg`, translate: "0 45%" },
         { opacity: 1, offset: 0.3 },
         { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
-      ], { duration: 520, delay: 850 + i * 65, easing: BOUNCE, fill: "backwards" })));
+      ], { duration: 520, delay: T0 + 850 + i * 65, easing: stop(520), fill: "backwards" })));
       anims.push(...letterAnims);
       A(l3, [
         { opacity: 0, scale: 1.55, rotate: "-11deg", translate: "-10px -20px" },
@@ -294,7 +367,7 @@
       ], { duration: 900, delay: 560, easing: BOUNCE });
       let spun = false;
       const throwSpin = () => { if (!spun && spin("laptop", 22)) { spun = true; spin("owl", 18); } };
-      setTimeout(() => { throwSpin(); if (!spun) addEventListener("ps1:ready", throwSpin, { once: true }); }, 560);
+      setTimeout(() => { throwSpin(); if (!spun) addEventListener("ps1:ready", throwSpin, { once: true }); }, T0 + 560);
 
       A(owl, [
         { opacity: 0, translate: "0 70%", scale: 0.3 },
@@ -330,7 +403,7 @@
         if (owl) refit(owl.querySelector(".ps1"));
         queue();
       };
-      const skip = () => { anims.forEach((a) => { try { a.finish(); } catch (e) {} }); finish(); };
+      const skip = () => { boot.kill(); anims.forEach((a) => { try { a.finish(); } catch (e) {} }); finish(); };
       ["wheel", "touchstart", "keydown", "pointerdown"].forEach((t) => addEventListener(t, skip, { capture: true, passive: true }));
       Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(finish);
     }

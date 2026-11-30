@@ -30,3 +30,18 @@
     var(--lime);
   pointer-events: none;
 }
+
+/* boot screen before the intro (motion.js bootScreen) */
+.mo-boot { position: fixed; inset: 0; z-index: 10000; background: #000; pointer-events: none; }
+.mo-boot pre { margin: 0; padding: clamp(1rem, 4vw, 2.5rem); color: #c0c0c0; font: 400 clamp(.78rem, 1.6vw, 1.05rem)/1.45 var(--mono); white-space: pre-wrap; }
+.mo-boot pre b { color: #3ec94a; font-weight: 700; }
+.mo-boot pre span:last-of-type::after { content: "_"; animation: mo-blink .3s steps(1) infinite; }
+@keyframes mo-blink { 50% { opacity: 0; } }
+.mo-boot canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; display: none; }
+.mo-boot.burn { background: none; }
+.mo-boot.burn canvas { display: block; }
+.mo-boot pre.glitch { position: relative; z-index: 1; animation: mo-glitch .12s steps(1) forwards; }
+@keyframes mo-glitch { 0% { translate: 6px -3px; color: #c9ef4b; } 50% { translate: -9px 2px; } 100% { opacity: 0; } }
+/* black from the very first paint until the boot screen takes over (gives up after 3 s, like the hold) */
+.mo-pre body::before { content: ""; position: fixed; inset: 0; z-index: 9999; background: #000; animation: mo-black 3s steps(1) forwards; }
+@keyframes mo-black { to { visibility: hidden; } }
