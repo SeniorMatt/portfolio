@@ -37,7 +37,8 @@
 .dk-icons .nm { padding: 0 4px; outline: 2px dotted transparent; overflow-wrap: anywhere; }
 .dk-icons .stars { font-size: 22px; color: #ffff00; }
 /* selected: navy label, dotted box, navy-dithered icon (the #sel filter is tiny, on a 48 px icon only) */
-.dk-icons a:hover .nm, .dk-icons a:focus-visible .nm { background: var(--navy); outline-color: #ffff00; }
+.desk .dk-icons a:hover, .desk .dk-icons a:focus-visible { background: none; color: #fff; }   /* not the lime link hover from about.css */
+.dk-icons a:hover .nm, .dk-icons a:focus-visible .nm { background: var(--navy); color: #fff; outline-color: #ffff00; }
 .dk-icons a:hover .ic img, .dk-icons a:focus-visible .ic img { filter: url(#sel); }
 /* Win95 tooltip: pale yellow, black 1 px line (2 px at our 200%), after the usual half-second wait */
 .dk-icons .d {

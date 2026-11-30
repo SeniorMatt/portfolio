@@ -2,6 +2,7 @@
 .shelf-ui { display: none; }
 .shelf.shelf-3d {
   height: clamp(300px, 34vw, 460px);
+  margin-inline: calc(50% - 50vw);          /* the whole window wide: the window's edges cut the cases off */
   overflow: hidden;
   isolation: isolate;
 }
@@ -32,7 +33,7 @@
   background: var(--paper-2); border: 0; box-shadow: 0 6px 12px -6px rgba(0,0,0,.6);
   transition: background .15s, color .15s;
 }
-.shelf-btn.prev { left: .6rem; rotate: -3deg; } .shelf-btn.next { right: .6rem; rotate: 2deg; }
+.shelf-btn.prev { left: max(.6rem, calc(50% - 610px)); rotate: -3deg; } .shelf-btn.next { right: max(.6rem, calc(50% - 610px)); rotate: 2deg; }
 .shelf-btn:hover, .shelf-btn:focus-visible { background: var(--lime); color: var(--ink); outline: none; }
 .shelf-btn:focus-visible { box-shadow: 0 0 0 3px #fff; }
 .shelf-btn[aria-disabled="true"] { opacity: .3; cursor: default; }

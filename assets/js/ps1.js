@@ -804,7 +804,7 @@ function makeGlb(ctx, gltf, opt = {}) {
    it turns to show its back. Click it again: the link is followed. Drag, shift+wheel, buttons and focus move the selection. */
 const CASE_H = 2.4, FLOOR_Y = -CASE_H / 2 - 0.02;
 const FRONT_Y = 0;               // case front faces +z when the flip is 0 (set to Math.PI if the model faces away)
-const FLOW = { gap: 2.05, step: 0.7, tilt: 1.1, zc: 0.9, zside: 1.0, zstep: 0.2 };
+const FLOW = { gap: 2.35, step: 0.95, tilt: 1.1, zc: 0.9, zside: 1.0, zstep: 0.2 };
 const dmp = (cur, target, lambda, dt) => (REDUCED ? target : damp(cur, target, lambda, dt));
 
 function reflectMat(mat) {          // mirrored copy: low alpha, fading out with depth below the floor
@@ -814,7 +814,7 @@ function reflectMat(mat) {          // mirrored copy: low alpha, fading out with
     sh.vertexShader = 'varying float vRefY;\n' + sh.vertexShader.replace('#include <project_vertex>',
       '#include <project_vertex>\n vRefY = (modelMatrix * vec4(transformed, 1.0)).y;');
     sh.fragmentShader = 'varying float vRefY;\n' + sh.fragmentShader.replace('#include <dithering_fragment>',
-      `gl_FragColor.a *= pow(clamp(1.0 - (${FLOOR_Y.toFixed(3)} - vRefY) / 1.5, 0.0, 1.0), 1.6);\n#include <dithering_fragment>`);
+      `if (vRefY > ${FLOOR_Y.toFixed(3)}) discard;\n gl_FragColor.a *= pow(clamp(1.0 - (${FLOOR_Y.toFixed(3)} - vRefY) / 1.5, 0.0, 1.0), 1.6);\n#include <dithering_fragment>`);
   };
   mm.customProgramCacheKey = () => 'shelf-refl';
   return mm;
@@ -922,17 +922,37 @@ async function makeShelf(ctx, el) {
   refreshUi();
   el.classList.add('shelf-3d');
 
+  let step = FLOW.step, deal0 = null;
+  // reflections live on layer 1: renderMount draws them in a separate, chunkier pass
+  mirror.traverse((o) => o.layers.set(1));
+  m.scene.traverse((o) => { if (o.isLight) o.layers.enable(1); });
+  // where the cases are on screen, for fx.js: the Work background swirls under each case
+  const warp = { t: 0, pts: [] }, _v = new THREE.Vector3();
+  (window.PS1warp = window.PS1warp || []).push(warp);
+  const backOut = (k) => { const c1 = 1.5; return 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
   const lerpFlow = (off) => {
     const a = Math.abs(off), sg = Math.sign(off), c = Math.min(a, 1), far = Math.max(0, a - 1);
-    return { x: sg * (c * FLOW.gap + far * FLOW.step), z: FLOW.zc - c * FLOW.zside - far * FLOW.zstep,
+    return { x: sg * (c * FLOW.gap + far * step), z: FLOW.zc - c * FLOW.zside - far * FLOW.zstep,
       s: 1.12 - 0.17 * c, tilt: -sg * c * FLOW.tilt };
   };
 
   return {
     group,
-    setup(aspect) { fitCamera(m.camera, 2.9, 1.95, aspect, -0.3); m.camera.userData.elev = 0.05; },
+    setup(aspect) {
+      fitCamera(m.camera, 2.9, 1.95, aspect, -0.3); m.camera.userData.elev = 0.05;
+      // the shelf runs across the whole window: spread the side cases so the 4th one out reaches the
+      // window's edge and the rest are cut off by it (narrow screens keep the tight stack)
+      step = Math.min(2.2, Math.max(FLOW.step, (Math.max(2.9, 1.95 * aspect) * 1.08 - FLOW.gap) / 3));
+    },
     update(t, dt) {
       let moved = false;
+      // deal (motion.js sets data-deal="wait" and later "go"): cases fly in from the right one after
+      // another, centre first, spinning half a turn, and land with a small overshoot
+      const dl = el.dataset.deal;
+      if (dl === 'go' && deal0 == null) deal0 = t;
+      let dealing = false;
+      const rect = el.getBoundingClientRect();
+      warp.t = performance.now(); warp.pts.length = 0;
       for (const c of cases) {
         const o0 = c.off, f0 = c.flip, l0 = c.lift;
         c.off = dmp(c.off, c.i - sel, 9, dt);
@@ -944,20 +964,33 @@ async function makeShelf(ctx, el) {
         const L = lerpFlow(c.off);
         const mid = 1 - Math.min(1, Math.abs(c.off));
         const sway = REDUCED ? 0 : Math.sin(t * 0.7) * 0.05 * mid * (1 - c.flip / Math.PI);
-        const bob = REDUCED ? 0 : Math.sin(t * 0.9) * 0.025 * mid;
-        const y = c.lift * 0.12 + bob;
+        const bob = REDUCED ? 0 : (1 + Math.sin(t * 0.9)) * 0.0125 * mid;   // never below the floor (no fighting with the shadow / reflection)
+        let k = 1;
+        if (dl === 'wait') k = 0;
+        else if (deal0 != null) k = Math.min(1, Math.max(0, (t - deal0 - Math.abs(c.i - sel) * 0.11) / 0.62));
+        if (k < 1) dealing = true;
+        const e = backOut(k), fly = 1 - e;
+        const dx = fly * 11, spin = fly * Math.PI;
+        const y = c.lift * 0.12 + bob + Math.sin(Math.min(1, k * 1.15) * Math.PI) * 0.55;
         for (const p of c.parts) {
-          p.holder.position.set(L.x, y, L.z);
-          p.holder.rotation.y = L.tilt + sway;
+          p.holder.position.set(L.x + dx, y, L.z);
+          p.holder.rotation.y = L.tilt + sway + spin;
           p.flipG.rotation.y = FRONT_Y + c.flip;
           p.scaleG.scale.setScalar(L.s);
         }
-        c.shadow.position.x = L.x; c.shadow.position.z = L.z;
+        c.shadow.position.x = L.x + dx; c.shadow.position.z = L.z;
+        _v.set(L.x + dx, y - 0.25, L.z).project(m.camera);
+        if (_v.x > -1.4 && _v.x < 1.4) warp.pts.push({
+          x: rect.left + (_v.x + 1) / 2 * rect.width, y: rect.top + (1 - _v.y) / 2 * rect.height,
+          r: rect.height * 0.3 * L.s, s: (0.55 + 0.45 * mid + c.lift * 0.6 + (1 - e) * 1.5) * Math.min(1, k * 3),
+        });
         c.shadow.scale.setScalar(L.s * (1 - y * 1.5));
       }
-      if (moved || !REDUCED) m.dirty = true;
+      if (deal0 != null && !dealing) { delete el.dataset.deal; deal0 = null; }
+      if (moved || dealing || !REDUCED) m.dirty = true;
     },
     sig: () => 0,
+    refl: true,
     bind(mm) {
       const c = mm.canvas;
       c.style.touchAction = 'pan-y';
@@ -1053,7 +1086,7 @@ async function createMount(el) {
   const m = {
     el, type, visible: true, w: 0, h: 0, lw: 0, lh: 0, last: NaN, model: null,
     scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(type === 'laptop' ? 26 : 28, 1, 1, 40),
-    drag: { yaw: 0, pitch: 0, vyaw: 0, vpitch: 0, active: false, idle: 0 },
+    drag: { yaw: 0, pitch: 0, vyaw: 0, vpitch: 0, active: false, idle: 0, lock: null },
     inp: { mx: 0, my: 0, drag: null }, dirty: true,
   };
   m.inp.drag = m.drag;
@@ -1223,13 +1256,15 @@ function loop(now) {
     m.inp.mx = nx; m.inp.my = ny;
     // drag inertia + return to front
     const d = m.drag;
-    if (!d.active) {
+    // whole turns are dropped from the yaw AND the model together (same pose), so a spun model
+    // finishes its turn forwards instead of unwinding backwards
+    const turns = Math.round(d.yaw / TAU) * TAU;
+    if (turns && d.lock == null) { d.yaw -= turns; m.model.group.rotation.y -= turns; }
+    if (d.lock != null) { d.yaw = d.lock; d.vyaw = 0; d.idle = 0; m.dirty = true; }   // driven from outside (motion.js)
+    else if (!d.active) {
       d.idle += dt;
       d.yaw += d.vyaw * dt; d.vyaw *= Math.exp(-dt * 3.5);
-      if (d.idle > 0.9) {
-        const wrapped = d.yaw - Math.round(d.yaw / TAU) * TAU;
-        d.yaw = damp(wrapped, 0, 1.6, dt); d.pitch = damp(d.pitch, 0, 2, dt);
-      }
+      if (d.idle > 0.9) { d.yaw = damp(d.yaw, 0, 1.6, dt); d.pitch = damp(d.pitch, 0, 2, dt); }
     }
     m.model.update(t, dt, m.inp);
     const g = m.model.group;
@@ -1253,8 +1288,20 @@ function renderMount(m) {
   // camera orbit target
   const cam = m.camera, d = cam.userData.dist || 8, ly = cam.userData.lookY || 0;
   cam.position.set(0, ly + d * (cam.userData.elev ?? 0.2), d * 0.97); cam.lookAt(0, ly, 0);
-  renderer.render(m.scene, cam);
   m.g2.clearRect(0, 0, w, h);
+  if (m.model.refl) {
+    // reflections first, at a third of the CSS size (3 px blocks, like the rest of the page), scaled up hard
+    const rw = Math.max(1, Math.round(m.w / 3)), rh = Math.max(1, Math.round(m.h / 3));
+    renderer.setViewport(0, 0, rw, rh); renderer.setScissor(0, 0, rw, rh); renderer.clear();
+    m.snapU.value.set(rw, rh); cam.layers.set(1);
+    renderer.render(m.scene, cam);
+    m.g2.imageSmoothingEnabled = false;
+    m.g2.drawImage(cv, 0, H - rh, rw, rh, 0, 0, w, h);
+    m.g2.imageSmoothingEnabled = !PIXEL;
+    renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.clear();
+    m.snapU.value.set(w, h); cam.layers.set(0);
+  }
+  renderer.render(m.scene, cam);
   m.g2.drawImage(cv, 0, H - h, w, h, 0, 0, w, h);
 }
 

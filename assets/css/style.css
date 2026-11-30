@@ -415,7 +415,7 @@ body { position: relative; }
 /* ---------- Work = one swirling "table" (fx.js shader) in a torn hole in the paper; the cases stand on it ---------- */
 body { overflow-x: clip; }
 .work { isolation: isolate; color: var(--paper); margin-top: 200px; margin-bottom: 200px; }
-.work-bg { position: absolute; top: -170px; bottom: -170px; left: calc(50% - 50vw); width: 100vw; z-index: -1; background: var(--ink);
+.work-bg { position: absolute; top: -170px; bottom: -170px; left: calc(50% - 50vw); width: 100vw; z-index: -1; background: #0b3d0b;
   /* without WebGL: a plain torn-free block; with it, fx.js burns the edges into the paper */
   -webkit-mask-image: linear-gradient(transparent 120px, #000 150px, #000 calc(100% - 150px), transparent calc(100% - 120px));
           mask-image: linear-gradient(transparent 120px, #000 150px, #000 calc(100% - 150px), transparent calc(100% - 120px)); }
@@ -447,9 +447,9 @@ body { overflow-x: clip; }
 
 /* the dream note, top right of the hero: a real torn notebook scrap (assets/img/craft, tools/make_craft.py) */
 .dream { position: absolute; z-index: 6; top: clamp(4.5rem, 8vw, 6.5rem); right: clamp(1rem, 5vw, 5rem); width: min(21rem, 80vw); margin: 0;
-  padding: 2.1rem 1.4rem 1.1rem 2.2rem; color: #1d2f6b; transform: rotate(2.2deg);
+  padding: 2.1rem 1.4rem 1.1rem 2.2rem; color: var(--ink); transform: rotate(2.2deg);
   background: url(../img/craft/note-lined.webp) center / 100% 100% no-repeat;
-  font: italic 400 clamp(1.1rem, 1.6vw, 1.32rem)/1.42 var(--serif); filter: drop-shadow(0 8px 9px rgba(0,0,0,.35)); }
+  font: 500 clamp(.95rem, 1.2vw, 1.08rem)/1.55 var(--mono); filter: drop-shadow(0 8px 9px rgba(0,0,0,.35)); }
 .dream b { font: 700 .78rem/1 var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: .3rem; color: #a3352b; }
 .dream .tape { top: -.55rem; left: auto; right: 22%; rotate: -5deg; }
 /* phones: see "mobile pass" at the end */

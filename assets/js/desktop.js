@@ -40,7 +40,30 @@
   const sb = () => root.style.setProperty("--sb", Math.max(0, innerWidth - root.clientWidth) + "px");
   sb(); addEventListener("resize", sb);
 
-  // =================================================================== About: paper gets slammed down
+  // paper moves "on twos" (12 frames a second) sampled from a real easing curve, the same way as the
+  // hero (motion.js): the animation is paused and its time is set in held frames
+  const held = new Set();
+  let heldRaf = 0;
+  function hand(el, kf, o) {
+    const a = el.animate(kf, { fill: "backwards", ...o });
+    a.pause(); a.currentTime = 0;
+    const j = { a, t0: performance.now(), end: a.effect.getComputedTiming().endTime };
+    j.done = new Promise((r) => (j.res = r));
+    held.add(j);
+    const tick = (now) => {
+      heldRaf = 0;
+      for (const h of held) {
+        const q = Math.floor(((now - h.t0) * 12) / 1000) * (1000 / 12);
+        if (q >= h.end) { held.delete(h); h.a.cancel(); h.res(); }
+        else h.a.currentTime = q;
+      }
+      if (held.size) heldRaf = requestAnimationFrame(tick);
+    };
+    if (!heldRaf) heldRaf = requestAnimationFrame(tick);
+    return j;
+  }
+
+  // =================================================================== About: paper put down by hand
   // a few chunky "pixel dust" squares burst from the bottom of something that just landed
   function dust(el, n = 10) {
     if (!anim) return;
@@ -72,20 +95,20 @@
     let queue = Promise.resolve();
     notes.forEach((li, i) => onSee(li, () => {
       // slips seen together land one after another, not all at once
+      // a hand brings each slip in from its side, lifted (a bit bigger), and presses it flat;
+      // then its tape goes on. Slips seen together come one after another.
       queue = queue.then(() => new Promise((done) => {
         const s = i % 2 ? 1 : -1;
         li.classList.remove("dk-pre");
-        const a = li.animate([
-          { opacity: 0, scale: 1.75, rotate: `${s * 11}deg`, translate: `${s * -40}px -90px` },
-          { opacity: 1, scale: 1.3, rotate: `${s * 7}deg`, translate: `${s * -22}px -50px`, offset: 0.4 },
-          { opacity: 1, scale: 0.94, rotate: `${s * -1.5}deg`, translate: "0 6px", offset: 0.8 },
+        hand(li, [
+          { opacity: 0, scale: 1.1, rotate: `${s * 7}deg`, translate: `${s * -70}px -36px` },
+          { opacity: 1, offset: 0.2 },
+          { opacity: 1, scale: 0.985, rotate: `${s * -0.8}deg`, translate: "0 3px", offset: 0.78 },
           { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
-        ], { duration: 300, easing: "steps(6)", fill: "backwards" });
-        setTimeout(done, 150);
-        a.finished.then(() => {
-          dust(li, 8); thud(li.parentElement, 4);
-          setTimeout(() => li.classList.remove("dk-untaped"), 90);
-        }, () => li.classList.remove("dk-untaped"));
+        ], { duration: 460, easing: "cubic-bezier(.3, .7, .4, 1)" }).done.then(() => {
+          setTimeout(() => li.classList.remove("dk-untaped"), 80);
+        });
+        setTimeout(done, 200);
       }));
     }, 0.4, 0.8));
 
@@ -96,19 +119,20 @@
       tape && tape.classList.add("dk-pre");
       onSee(pol, () => {
         pol.classList.remove("dk-pre");
-        pol.animate([
-          { opacity: 0, scale: 2.1, rotate: "-24deg", translate: "-30% -40%" },
-          { opacity: 1, scale: 1.4, rotate: "-12deg", translate: "-12% -18%", offset: 0.45 },
-          { opacity: 1, scale: 0.95, rotate: "2deg", translate: "0 0", offset: 0.82 },
+        // tossed onto the table: comes down turning, lands, slides a hair, then gets taped
+        hand(pol, [
+          { opacity: 0, scale: 1.35, rotate: "-16deg", translate: "-20% -28%" },
+          { opacity: 1, offset: 0.25 },
+          { opacity: 1, scale: 1, rotate: "1.5deg", translate: "1% 0", offset: 0.7 },
           { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
-        ], { duration: 380, easing: "steps(7)", fill: "backwards" }).finished.then(() => {
-          dust(pol, 12); thud($(".ab-top"), 7);
+        ], { duration: 560, easing: "cubic-bezier(.35, .55, .3, 1)" }).done.then(() => {
+          dust(pol, 6);
           if (tape) {
             tape.classList.remove("dk-pre");
-            tape.animate([{ scale: "1.8 1.3", rotate: "-10deg", opacity: 0 }, { scale: "1.1 1", opacity: 1, offset: 0.6 }, { scale: "1 1", rotate: "0deg", opacity: 1 }],
-              { duration: 160, delay: 60, easing: "steps(3)", fill: "backwards" });
+            hand(tape, [{ scale: "1.5 1.2", rotate: "-8deg", opacity: 0 }, { scale: "1 1", rotate: "0deg", opacity: 1 }],
+              { duration: 170, delay: 40, easing: "ease-in" });
           }
-        }, () => tape && tape.classList.remove("dk-pre"));
+        });
       }, 0.35);
     }
 
@@ -119,15 +143,16 @@
         gtr.classList.remove("dk-pre");
         gtr.style.transformOrigin = "50% 0";
         // hung on a nail: drops in, swings, settles (12 frames, like a cheap animation)
-        gtr.animate([
-          { opacity: 0, translate: "0 -140px", rotate: "34deg" },
-          { opacity: 1, translate: "0 0", rotate: "-22deg", offset: 0.22 },
-          { rotate: "15deg", offset: 0.42 },
-          { rotate: "-9deg", offset: 0.6 },
-          { rotate: "5deg", offset: 0.76 },
-          { rotate: "-2deg", offset: 0.9 },
+        // hung on a nail: drops onto it, then swings out, each swing smaller (eased like a pendulum)
+        const sw = "cubic-bezier(.45, 0, .55, 1)";
+        hand(gtr, [
+          { opacity: 0, translate: "0 -120px", rotate: "18deg", easing: "cubic-bezier(.5, 0, 1, .6)" },
+          { opacity: 1, translate: "0 0", rotate: "-14deg", offset: 0.2, easing: sw },
+          { rotate: "9deg", offset: 0.42, easing: sw },
+          { rotate: "-5deg", offset: 0.62, easing: sw },
+          { rotate: "2.5deg", offset: 0.8, easing: sw },
           { opacity: 1, translate: "0 0", rotate: "0deg" },
-        ], { duration: 1100, easing: "steps(16)", fill: "backwards" });
+        ], { duration: 1500, easing: "linear" });
       }, 0.3);
     }
   }

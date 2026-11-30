@@ -8,13 +8,24 @@
   // Balatro-like paint: chunky pixels, a slow spin around the middle, warped bands with hard-ish edges.
   const FS = `precision highp float;
 uniform vec2 res; uniform float t; uniform vec3 c1, c2, c3, c4;
+uniform vec4 warp[8];                                     // game cases above the paint: x, y, radius (shader px), strength
 #define EDGE 64.
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y); }
 void main() {
   vec2 px = floor(gl_FragCoord.xy) + .5;
-  vec2 uv = (px - .5 * res) / 346.;                       // fixed scale: tall and short hosts get the same paint
+  // each case twists the paint under it like a stone in wet paint (the burnt edges stay where they are)
+  vec2 wp = px;
+  for (int i = 0; i < 8; i++) {
+    vec4 w = warp[i];
+    if (w.w <= 0.) continue;
+    vec2 d = wp - w.xy;
+    float f = exp(-dot(d, d) / (w.z * w.z));
+    float a = f * w.w * 1.6;
+    wp = w.xy + mat2(cos(a), sin(a), -sin(a), cos(a)) * d * (1. - .35 * f * min(w.w, 1.));
+  }
+  vec2 uv = (wp - .5 * res) / 346.;                       // fixed scale: tall and short hosts get the same paint
   float r = length(uv);
   float a = atan(uv.y, uv.x) + t * .05 - 1.6 * (r * .55 + .45) + .35 * sin(t * .07);
   uv = vec2(cos(a), sin(a)) * r * 9.;
@@ -30,8 +41,9 @@ void main() {
   m = floor(m * 7. + .5) / 7.;                            // colour bands, like a low-colour game palette
   float p1 = max(0., 1. - k * abs(1. - m)), p2 = max(0., 1. - k * abs(m));
   float p3 = 1. - min(1., p1 + p2);
-  vec3 col = .16 * c1 + .84 * (c1 * p1 + c2 * p2 + c3 * p3);
-  col = mix(col, c4, smoothstep(.9, 1., p2) * .35);       // a little lime where the light band peaks
+  // strict palette: every pixel is exactly one of the four colours, never a mix
+  vec3 col = p1 >= p2 && p1 >= p3 ? c1 : (p2 >= p3 ? c2 : c3);
+  if (p2 > .93) col = c4;                                  // lime where the light band peaks
   // edges: the paint burns into the paper like a Balatro card dissolve (chunky noise, glowing rim)
   vec2 cell = floor(px);                                  // one edge block = one shader pixel
   float n = .55 * vnoise(cell * .057 + vec2(0., t * .35)) + .3 * vnoise(cell * .15 - vec2(t * .5, 0.)) + .12 * hash(cell + floor(t * 6.));
@@ -40,7 +52,7 @@ void main() {
   if (f < 0.) { gl_FragColor = vec4(0.); return; }
   if (f < .05) col = c4;                                   // lime rim
   else if (f < .1) col = vec3(.937, .91, .827);            // paper-white rim
-  else if (f < .16) col = mix(c3, col, .4);                // scorched dark band
+  else if (f < .16) col = c3;                              // scorched dark band
   gl_FragColor = vec4(col, 1.);
 }`;
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -68,7 +80,21 @@ void main() {
     const U = (n) => gl.getUniformLocation(pr, n);
     const pal = (host.dataset.colors || "#1f4fa3 #2f6b25 #16213f #c9ef4b").split(" ");
     ["c1", "c2", "c3", "c4"].forEach((n, i) => gl.uniform3fv(U(n), hex(pal[i])));
-    const uRes = U("res"), uT = U("t");
+    const uRes = U("res"), uT = U("t"), uWarp = U("warp"), wbuf = new Float32Array(32);
+    // the game cases' positions (ps1.js, window.PS1warp), in this canvas's 3 px units, y from the bottom
+    const warps = () => {
+      wbuf.fill(0);
+      const b = host.getBoundingClientRect(), now = performance.now();
+      let n = 0;
+      for (const w of window.PS1warp || []) {
+        if (now - w.t > 200) continue;
+        for (const p of w.pts) {
+          if (n >= 8) break;
+          wbuf.set([(p.x - b.left) / 3, (b.bottom - p.y) / 3, Math.max(1, p.r / 3), p.s], n * 4); n++;
+        }
+      }
+      gl.uniform4fv(uWarp, wbuf);
+    };
     const size = () => {                       // a third of the real size (3 px pixels, same as the #px filter), shown with chunky pixels
       const b = host.getBoundingClientRect();
       glc.width = cv.width = Math.max(2, Math.round(b.width / 3)); glc.height = cv.height = Math.max(2, Math.round(b.height / 3));
@@ -77,7 +103,7 @@ void main() {
     const t0 = performance.now() - 40000 * Math.random();
     let on = false, raf = 0;
     const draw = (now) => {
-      gl.uniform1f(uT, (now - t0) / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.uniform1f(uT, (now - t0) / 1000); warps(); gl.drawArrays(gl.TRIANGLES, 0, 3);
       out.clearRect(0, 0, cv.width, cv.height); out.drawImage(glc, 0, 0);
       if (on && !still) raf = requestAnimationFrame(draw);
     };
