@@ -1,0 +1,27 @@
+/* transitions.js: scroll-scrubbed changes between the hero, Work and the board. Only under html.tr
+   (never with prefers-reduced-motion); every piece here is hidden unless the scroll is mid-transition. */
+
+/* hero -> Work: the picture squeezes and goes white, like an old TV switched off */
+.tr .hero[style*="--tr-white"]::after {
+  content: ""; position: absolute; inset: 0; z-index: 60; pointer-events: none;
+  background: #f4ffe0; opacity: var(--tr-white, 0);
+}
+/* the dark screen behind it: under everything, the Work background's burnt edge paints over its bottom */
+.tr-tube { display: none; position: fixed; z-index: -1; left: 0; top: 0; width: 100%; background: #03100a; pointer-events: none; }
+/* the last bright line, then the dot (hard pixel rings instead of a soft glow) */
+.tr-line {
+  display: none; position: fixed; z-index: 45; pointer-events: none; background: #f4ffe0;
+  box-shadow: 0 0 0 3px rgba(201, 239, 75, .55), 0 0 0 6px rgba(201, 239, 75, .18);
+}
+/* the light that sweeps down the Work background as it "boots" */
+.tr-sweep {
+  display: none; position: absolute; left: 0; right: 0; height: 150px; margin-top: -150px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent 0 25%, rgba(201, 239, 75, .05) 25% 45%, rgba(201, 239, 75, .1) 45% 65%,
+    rgba(201, 239, 75, .17) 65% 92%, rgba(232, 255, 170, .5) 92% 95%, transparent 95%);
+}
+
+/* Work -> board: the 3D, copied into a tiny canvas and shown in big blocks */
+.tr-mosaic { position: absolute; z-index: 2; display: none; pointer-events: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+.board3d > .tr-mosaic { z-index: 1; }
+/* ps1.css hides everything in a live 3D mount but its own canvas */
+.tr .ps1.ps1-live > .tr-mosaic { visibility: visible; }
