@@ -28,6 +28,7 @@
         const d = ac.createDelay(0.5), fb = ac.createGain(), lp = ac.createBiquadFilter();
         d.delayTime.value = 0.085; fb.gain.value = 0.32; lp.type = "lowpass"; lp.frequency.value = 2600;
         wet.connect(d).connect(lp).connect(fb).connect(d); lp.connect(out);
+        loadSamples();
       }
       if (ac.state === "suspended") ac.resume();
       return ac;
@@ -53,10 +54,7 @@
   const sfx = {
     down() { if (!audio()) return; noise(ac.currentTime, 0.016, 3400, 2800, 0.12); },
     up() { if (!audio()) return; noise(ac.currentTime, 0.011, 4300, 3800, 0.05); },
-    hover() {   // only once the visitor has clicked somewhere (browsers keep sound off before that)
-      if (!ac || !sfxOn) return; const t = performance.now(); if (t - lastTick < 90) return; lastTick = t;
-      noise(ac.currentTime, 0.012, 5200, 4800, 0.025, 3);
-    },
+    hover() { noise(ac.currentTime, 0.012, 5200, 4800, 0.025, 3); },
     wheel() { if (!audio()) return; noise(ac.currentTime, 0.008, 2600, 2400, 0.05, 4); },   // the iPod click wheel
     select() {   // two soft glassy notes going up, with a little room
       if (!audio()) return; const t = ac.currentTime + 0.01;
@@ -79,6 +77,34 @@
       noise(t, 0.32, 400, 3800, 0.06, 0.8, 0.14); tone(t + 0.1, 1568, 1568, 0.3, 0.026, "sine", true); tone(t + 0.16, 2349.3, 2349.3, 0.34, 0.018, "sine", true);
     },
   };
+  // real recorded UI sounds (Kenney, CC0) replace the synth once they are loaded; the synth stays as the fallback
+  const VOL = { down: 0.45, up: 0.25, hover: 0.9, wheel: 0.35, select: 0.4, back: 0.5, open: 0.8, close: 0.7, page: 0.45 };
+  const bufs = {};
+  function loadSamples() {
+    for (const k of Object.keys(VOL)) {
+      fetch(new URL("../audio/sfx/" + k + ".mp3", here).href)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+        .then((a) => new Promise((ok, no) => ac.decodeAudioData(a, ok, no)))
+        .then((b) => { bufs[k] = b; }).catch(() => {});
+    }
+  }
+  function sample(k) {
+    if (!bufs[k]) return false;
+    const s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = bufs[k]; s.playbackRate.value = 0.97 + Math.random() * 0.06;   // a little life: no two clicks quite alike
+    g.gain.value = VOL[k]; s.connect(g).connect(ac.destination); s.start();
+    return true;
+  }
+  for (const k of Object.keys(sfx)) {
+    const syn = sfx[k];
+    sfx[k] = () => {
+      if (!sfxOn) return;
+      if (k === "hover") {   // only once the visitor has clicked somewhere (browsers keep sound off before that)
+        if (!ac) return; const t = performance.now(); if (t - lastTick < 90) return; lastTick = t;
+      } else if (!audio()) return;
+      if (!sample(k)) syn();
+    };
+  }
   window.SFX = {
     get on() { return sfxOn; },
     play(name) { if (sfx[name]) sfx[name](); },
