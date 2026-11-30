@@ -14,10 +14,8 @@
 <link rel="stylesheet" href="assets/css/motion.css">
 <link rel="stylesheet" href="assets/css/caseview.css">
 <script src="assets/js/motion.js"></script>
-<link rel="stylesheet" href="assets/css/about.css">
 <link rel="stylesheet" href="assets/css/pixel.css">
-<link rel="stylesheet" href="assets/css/win95.css">
-<link rel="stylesheet" href="assets/css/desktop.css">
+<link rel="stylesheet" href="assets/css/board.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="px" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood x="1" y="1" width="1" height="1"/><feComposite width="3" height="3"/><feTile result="dots"/><feComposite in="SourceGraphic" in2="dots" operator="in"/><feMorphology operator="dilate" radius="1"/></filter><filter id="sel" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood flood-color="#000080" x="0" y="0" width="2" height="2" result="a"/><feFlood flood-color="#000080" x="2" y="2" width="2" height="2" result="b"/><feMerge x="0" y="0" width="4" height="4" result="c"><feMergeNode in="a"/><feMergeNode in="b"/></feMerge><feTile in="c" result="d"/><feComposite in="d" in2="SourceAlpha" operator="in" result="e"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="e"/></feMerge></filter></svg>
@@ -27,8 +25,8 @@
   <a class="name" href="#top">Matthew O.</a>
   <nav aria-label="Main">
     <a href="#work">Work</a>
-    <a href="#about">About</a>
-    <a href="#opensource">Linux</a>
+    <a href="about.html">About</a>
+    <a href="linux.html">Linux</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
@@ -139,132 +137,25 @@
   </div>
 </section>
 
-<!-- ABOUT -->
-<section id="about" class="spread about" aria-labelledby="about-h">
-  <div class="ab-top">
-    <figure class="print polaroid foil">
-      <span class="tape"></span>
-      <img src="assets/img/me-drawing.webp" alt="A drawing of me at my ThinkPad" width="800" height="800" loading="lazy">
-      <figcaption>me, at my ThinkPad</figcaption>
-    </figure>
-
-    <div class="facts">
-      <h2 id="about-h">About <em>me</em></h2>
-      <p class="lead">I’m Matthew, 17. I make games in Godot with C#, and in C for the Playdate.</p>
-
-      <ul class="ab-notes">
-        <li class="n-city"><img src="assets/img/icons/almaty.png" alt="" width="96" height="56"><p>I grew up in Moscow. I’ve lived in <b>Almaty</b> since 2022.</p></li>
-        <li class="n-school"><img src="assets/img/icons/school.png" alt="" width="96" height="54"><p>I studied at Wunder school and finished all 11 grades.</p></li>
-        <li class="n-pc"><img src="assets/img/icons/thinkpad.png" alt="" width="76" height="80"><p>I run Linux on a ThinkPad T61.</p></li>
-        <li class="n-music"><span class="ic2"><img src="assets/img/icons/guitar.png" alt="" width="96" height="106"><img src="assets/img/icons/piano.png" alt="" width="96" height="52"></span><p>I taught myself <b>guitar</b>. Then <b>piano</b>. Then <b>coding</b>. Then <b>music theory</b>. Then <b>pixel art</b>.</p></li>
-        <li class="n-lang"><span class="langs" aria-hidden="true"><i>RU</i><i>EN</i><i>DE</i></span><p>I speak Russian and English, and I’m learning German. I’ve also taught English at a school.</p></li>
-        <li class="n-learn"><span class="braces" aria-hidden="true">{ }</span><p><b>Where I learn:</b> clean code from <a href="https://www.youtube.com/@CodeAesthetic">Code Aesthetic</a> on YouTube. I try to be a “never nester”: leave a function early instead of stacking ifs, and give things names that say what they do. Game feel from reading the open-source C# code of <a href="https://github.com/EXOK/Celeste64">Celeste 64</a>.</p></li>
-      </ul>
+<!-- THE BOARD: me, Linux and my fixes, pinned up and tied together with red thread (board.js) -->
+<section id="board" class="spread board" aria-labelledby="board-h">
+  <span class="anchor" id="about"></span><span class="anchor" id="opensource"></span>
+  <div class="board-head">
+    <div>
+      <h2 id="board-h">Case <em>file</em></h2>
+      <p class="kicker">Me, Linux, and the fixes I sent back. Follow the red thread.</p>
     </div>
-
-    <div class="pd-wrap">
-      <div class="ps1" data-model="playdate" data-src="assets/3d/models/playdate_cb3d.glb" data-rot-y="-22" data-rot-x="8" aria-label="My Playdate in 3D. Drag to turn it.">
-        <img src="assets/img/playdate.webp" alt="My yellow Playdate with its clock showing 23:05" width="600" height="600" loading="lazy">
-      </div>
-      <p class="hand">my Playdate. I write games for it in C</p>
-    </div>
-
-    <div class="guitar-wrap">
-      <div class="ps1" data-model="guitar" data-src="assets/3d/models/strat_sf.glb" data-rot-x="90" data-rot-y="166" aria-label="An electric guitar like mine, in 3D">
-        <img src="assets/img/guitar.webp" alt="My electric guitar with doodles on the pickguard" width="500" height="1100" loading="lazy">
-      </div>
-      <p class="hand">my guitar, drawn on by me</p>
-    </div>
+    <p class="board-hint">pick a photo &darr;</p>
   </div>
-
-  <div class="win w95 ab-path">
-    <div class="w95-title" aria-hidden="true"><span>C:\MATTHEW\PATH</span><b class="b-min"></b><b class="b-max"></b><b class="b-x"></b></div>
-    <div class="w95-menu" aria-hidden="true"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>H</u>elp</span></div>
-    <div class="w95-field">
-      <h3 id="path-h">How I got to Godot</h3>
-      <ol class="lvls" aria-labelledby="path-h">
-        <li><span class="ico"><img src="assets/img/icons/scratch.png" alt="" width="60" height="64"></span><span class="nm"><b>Scratch</b><small>Level 1</small></span><span class="what">Where it started. Blocks, a cat, and my first little games.</span></li>
-        <li><span class="ico"><img src="assets/img/icons/minecraft.png" alt="" width="52" height="62"></span><span class="nm"><b>Minecraft mods</b><small>Level 2</small></span><span class="what">My first time changing a real game.</span></li>
-        <li><span class="ico"><img src="assets/img/icons/unity.png" alt="" width="52" height="58"></span><span class="nm"><b>Unity</b><small>Level 3</small></span><span class="what">My first real engine. This is where I learned C#.</span></li>
-        <li class="now"><span class="ico"><img src="assets/img/icons/godot.png" alt="" width="60" height="56"></span><span class="nm"><b>Godot + C#</b><small>Level 4</small></span><span class="what">I taught myself Godot with C# (Mono). I’m still here.</span></li>
-      </ol>
+  <div class="board-wrap">
+    <div class="board3d">
+      <img class="board-still" src="assets/img/board.webp" alt="A cork board with three pinned photos tied together by red thread: a drawing of me, Tux, and a Notepad window that says merged" width="480" height="296" loading="lazy">
     </div>
-    <div class="w95-setup">
-      <p>Installing <b>Godot + C#</b>… you are here.</p>
-      <div class="w95-bar" role="progressbar" aria-label="Level 4" aria-valuenow="96" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-    </div>
-    <div class="w95-status" aria-hidden="true"><span>4 object(s)</span><span>Level 4 of ∞</span></div>
-  </div>
-</section>
-
-<!-- OPEN SOURCE -->
-<section id="opensource" class="spread oss desk" aria-labelledby="oss-h">
-  <div class="desk-bg" aria-hidden="true"></div>
-  <header class="oss-head">
-    <img class="tux" src="assets/img/icons/tux.png" alt="" width="204" height="228">
-    <h2 id="oss-h">Open <em>source</em></h2>
-    <p class="kicker">My open source journey.</p>
-    <p class="oss-intro">I use <a href="https://en.wikipedia.org/wiki/Linux">Linux</a> every day. Almost every tool I like is <a href="https://en.wikipedia.org/wiki/Open-source_software">open source</a>, so anyone can read the code and change it. I moved from Unity to <a href="https://godotengine.org/">Godot</a>, which is open source too. When something on my computer bugs me, I try to fix it and send the fix back.</p>
-  </header>
-
-  <div class="oss-grid">
-    <div class="win w95 oss-setup">
-      <div class="w95-title" aria-hidden="true"><span>Telnet - matthew@thinkpad</span><b class="b-min"></b><b class="b-max"></b><b class="b-x"></b></div>
-    <div class="w95-menu" aria-hidden="true"><span><u>C</u>onnect</span><span><u>E</u>dit</span><span><u>T</u>erminal</span><span><u>H</u>elp</span></div>
-      <div class="w95-field term">
-        <h3 class="prompt">my setup</h3>
-        <dl class="setup">
-          <div><dt>desktop</dt><dd><img src="assets/img/icons/kde.png" alt="" width="48" height="48"><span><a href="https://kde.org/plasma-desktop/">KDE Plasma</a></span></dd></div>
-          <div><dt>before</dt><dd><span><a href="https://github.com/YaLTeR/niri">niri</a>, a scrolling tiling window manager</span></dd></div>
-          <div><dt>editor</dt><dd><img src="assets/img/icons/neovim.png" alt="" width="48" height="58"><span><a href="https://neovim.io/">Neovim</a>, set up for Godot C# (<a href="https://github.com/SeniorMatt/Matthew-s-Neovim">my config</a>)</span></dd></div>
-          <div><dt>laptops</dt><dd><img src="assets/img/icons/thinkpad.png" alt="" width="76" height="80"><span>ThinkPad T61 and T14s Gen 2i</span></dd></div>
-        </dl>
-        <h3 class="prompt">distros I’ve used</h3>
-        <ul class="distros">
-          <li><a href="https://linuxmint.com/"><img src="assets/img/icons/mint.png" alt="" width="48" height="48">Linux Mint</a></li>
-          <li><a href="https://fedoraproject.org/"><img src="assets/img/icons/fedora.png" alt="" width="48" height="48">Fedora</a></li>
-          <li><a href="https://nixos.org/"><img src="assets/img/icons/nixos.png" alt="" width="52" height="46">NixOS</a></li>
-          <li><a href="https://cachyos.org/"><img src="assets/img/icons/cachyos.png" alt="" width="52" height="40">CachyOS</a></li>
-          <li><a href="https://archlinux.org/"><img src="assets/img/icons/arch.png" alt="" width="48" height="46">Arch Linux</a></li>
-          <li><a href="https://voidlinux.org/"><img src="assets/img/icons/void.png" alt="" width="48" height="48">Void Linux</a></li>
-        </ul>
-        <p class="os-note">A “<a href="https://en.wikipedia.org/wiki/Linux_distribution">distro</a>” is one version of Linux. Trying many of them is called distro-hopping.</p>
-      </div>
-    </div>
-
-    <div class="win w95 oss-prs">
-      <div class="w95-title" aria-hidden="true"><span>patches.log - Notepad</span><b class="b-min"></b><b class="b-max"></b><b class="b-x"></b></div>
-    <div class="w95-menu" aria-hidden="true"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>S</u>earch</span><span><u>H</u>elp</span></div>
-      <div class="w95-field np">
-        <h3><img src="assets/img/icons/mint.png" alt="" width="48" height="48"> Fixes I sent to Linux Mint</h3>
-        <p class="os-note">Linux Mint is a popular Linux for beginners. Its desktop is called <a href="https://en.wikipedia.org/wiki/Cinnamon_(desktop_environment)">Cinnamon</a>. A <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests">pull request</a> is a fix I offer; “merged” means they took it.</p>
-        <ul class="prs">
-          <li class="merged"><span class="st">[merged]</span><a href="https://github.com/linuxmint/cinnamon/pull/14161">The app menu no longer flashes all its buttons after it’s closed</a><span class="repo">cinnamon · 2026</span></li>
-          <li class="merged"><span class="st">[merged]</span><a href="https://github.com/linuxmint/mint-themes/pull/523">Fixed the app menu animation, so it can be on by default</a><span class="repo">mint-themes · 2025</span></li>
-          <li><span class="st">[open]</span><a href="https://github.com/linuxmint/cinnamon/pull/14160">Blur window shadows on the GPU</a><span class="repo">cinnamon</span></li>
-          <li><span class="st">[open]</span><a href="https://github.com/linuxmint/cinnamon/pull/14157">Only reload an icon when something it needs has changed</a><span class="repo">cinnamon</span></li>
-          <li><span class="st">[open]</span><a href="https://github.com/linuxmint/muffin/pull/897">Let the Super key end a window move</a><span class="repo">muffin</span></li>
-          <li><span class="st">[open]</span><a href="https://github.com/linuxmint/muffin/pull/896">Switch keyboard layouts correctly on Wayland</a><span class="repo">muffin</span></li>
-          <li><span class="st">[open]</span><a href="https://github.com/linuxmint/folder-color-switcher/pull/39">Stop redrawing the folder colour buttons on every right-click</a><span class="repo">folder-color-switcher</span></li>
-        </ul>
-        <h3><img src="assets/img/icons/kde.png" alt="" width="48" height="48"> And KDE</h3>
-        <p><a href="https://kde.org/">KDE</a> makes the Plasma desktop I use. I’ve contributed there too. I also wrote a <a href="https://github.com/SeniorMatt/kde-settings-redesign-ci">CI setup</a> that builds and tests patches for a System Settings redesign.</p>
-      </div>
-    </div>
-
-    <div class="oss-repos">
-      <h3>Things I made</h3>
-      <ul class="dk-icons">
-        <li class="big"><a href="https://github.com/SeniorMatt/kinoklip"><span class="ic"><img src="assets/img/icons/w95-app.svg" alt="" width="48" height="48"></span><span class="nm">Kinoklip</span><span class="stars">★ 232</span><span class="d">A fast video editor for Linux. It uses the GPU. Qt 6 + FFmpeg.</span></a></li>
-        <li class="big"><a href="https://github.com/SeniorMatt/kiri"><span class="ic"><img src="assets/img/icons/kde.png" alt="" width="48" height="48"></span><span class="nm">Kiri</span><span class="stars">★ 160</span><span class="d">niri-style scrolling tiling for KWin, the KDE window manager.</span></a></li>
-        <li><a href="https://github.com/SeniorMatt/matthew-s-dotfiles"><span class="ic"><img src="assets/img/icons/w95-folder.svg" alt="" width="48" height="48"></span><span class="nm">dotfiles</span><span class="stars">★ 135</span><span class="d">My Linux config files.</span></a></li>
-        <li><a href="https://github.com/SeniorMatt/My-NixOS-old"><span class="ic"><img src="assets/img/icons/w95-folder.svg" alt="" width="48" height="48"></span><span class="nm">My NixOS</span><span class="stars">★ 53</span><span class="d">My old NixOS config.</span></a></li>
-        <li><a href="https://github.com/SeniorMatt/qt-libadwaita"><span class="ic"><img src="assets/img/icons/w95-app.svg" alt="" width="48" height="48"></span><span class="nm">qt-libadwaita</span><span class="d">Makes Qt apps look like GNOME apps.</span></a></li>
-        <li><a href="https://github.com/SeniorMatt/karry"><span class="ic"><img src="assets/img/icons/kde.png" alt="" width="48" height="48"></span><span class="nm">karry</span><span class="d">Back up and sync your KDE Plasma setup.</span></a></li>
-        <li><a href="https://github.com/SeniorMatt/How-to-enable-fingerprint-in-Linux-Mint-for-T480"><span class="ic"><img src="assets/img/icons/w95-doc.svg" alt="" width="48" height="48"></span><span class="nm">T480 guides</span><span class="d">How I got the fingerprint reader and DaVinci Resolve working.</span></a></li>
-        <li class="more"><a href="https://github.com/SeniorMatt"><span class="ic"><img src="assets/img/icons/github.png" alt="" width="48" height="48"></span><span class="nm">More on GitHub</span><span class="d">Game jam games, configs, and small experiments.</span></a></li>
-      </ul>
-    </div>
+    <ul class="board-links">
+      <li><a data-pin="about" href="about.html">About me<span class="tag" aria-hidden="true">about me &rarr;</span></a></li>
+      <li><a data-pin="linux" href="linux.html">Linux and open source<span class="tag" aria-hidden="true">linux &amp; open source &rarr;</span></a></li>
+      <li><a data-pin="contrib" href="contributions.html">My contributions<span class="tag" aria-hidden="true">my contributions &rarr;</span></a></li>
+    </ul>
   </div>
 </section>
 
@@ -274,7 +165,7 @@
     <p class="big">Thanks for scrolling.</p>
     <p class="end-mail"><a href="mailto:matthew.prakhov@gmail.com">matthew.prakhov@gmail.com</a></p>
     <p class="end-links"><a href="https://github.com/SeniorMatt">GitHub</a> · <a href="https://t.me/MatthewsWorkspace">Telegram</a> · <a href="https://www.instagram.com/matthew.prakhov/">Instagram</a> · <a href="https://discord.gg/bksdjsVEjN">Discord</a> · <a href="https://matthewo-0.itch.io">itch.io</a> · <a href="https://store.steampowered.com/app/4069270/">Steam</a> · <a href="https://www.youtube.com/@MatthewO_0s">YouTube</a></p>
-    <p class="small">Photos of sky and grass: public domain. 3D models from Sketchfab (CC BY 4.0): &ldquo;Lenovo ThinkPad Laptop&rdquo; by masanimations, &ldquo;iPod Classic&rdquo; by Timothy Ahene, &ldquo;XBOX 360 Controller&rdquo; by joshuagoldenburgh, &ldquo;Xbox 360 Game Box&rdquo; by PepinoCosmico, &ldquo;Xbox Game case&rdquo; by Tonino, &ldquo;PLAYDATE&rdquo; by CB3D. The 3D owl was made from my photo. Keyboard photo: Josh Carlson (CC BY 2.0), Wikimedia Commons. Windows 95 font and window buttons: 98.css by Jordan Scales (MIT). <a href="assets/3d/models/CREDITS.md">All credits</a>. Everything else: mine.</p>
+    <p class="small">Photos of sky and grass: public domain. 3D models from Sketchfab (CC BY 4.0): &ldquo;Lenovo ThinkPad Laptop&rdquo; by masanimations, &ldquo;iPod Classic&rdquo; by Timothy Ahene, &ldquo;XBOX 360 Controller&rdquo; by joshuagoldenburgh, &ldquo;Xbox 360 Game Box&rdquo; by PepinoCosmico, &ldquo;Xbox Game case&rdquo; by Tonino, &ldquo;PLAYDATE&rdquo; by CB3D, &ldquo;PSX-Style Cork Board, Notes, Polaroids &amp; Pins&rdquo; by Icevanilla. The 3D owl was made from my photo. Keyboard photo: Josh Carlson (CC BY 2.0), Wikimedia Commons. Windows 95 font and window buttons: 98.css by Jordan Scales (MIT). <a href="assets/3d/models/CREDITS.md">All credits</a>. Everything else: mine.</p>
   </div>
 </footer>
 
@@ -297,8 +188,8 @@
 <script src="assets/js/main.js" defer></script>
 <script src="assets/js/fx.js" defer></script>
 <script src="assets/js/pixel.js" defer></script>
-<script src="assets/js/desktop.js" defer></script>
 <script src="assets/js/caseview.js" defer></script>
 <script type="module" src="assets/js/ps1.js"></script>
+<script type="module" src="assets/js/board.js"></script>
 </body>
 </html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon.png" type="image/png">
+<title>Linux and open source — Matthew</title>
+<meta name="description" content="The Linux setup of Matthew, 17: KDE Plasma, Neovim, the distros I have used, and the things I made.">
+<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/ps1.css">
+<link rel="stylesheet" href="assets/css/motion.css">
+<script src="assets/js/motion.js"></script>
+<link rel="stylesheet" href="assets/css/about.css">
+<link rel="stylesheet" href="assets/css/pixel.css">
+<link rel="stylesheet" href="assets/css/win95.css">
+<link rel="stylesheet" href="assets/css/desktop.css">
+<link rel="stylesheet" href="assets/css/board.css">
+</head>
+<body class="sub">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="px" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood x="1" y="1" width="1" height="1"/><feComposite width="3" height="3"/><feTile result="dots"/><feComposite in="SourceGraphic" in2="dots" operator="in"/><feMorphology operator="dilate" radius="1"/></filter><filter id="sel" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood flood-color="#000080" x="0" y="0" width="2" height="2" result="a"/><feFlood flood-color="#000080" x="2" y="2" width="2" height="2" result="b"/><feMerge x="0" y="0" width="4" height="4" result="c"><feMergeNode in="a"/><feMergeNode in="b"/></feMerge><feTile in="c" result="d"/><feComposite in="d" in2="SourceAlpha" operator="in" result="e"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="e"/></feMerge></filter></svg>
+
+<header class="top">
+  <a class="name" href="index.html">Matthew O.</a>
+  <nav aria-label="Main">
+    <a href="index.html#work">Work</a>
+    <a href="about.html">About</a>
+    <a href="linux.html" aria-current="page">Linux</a>
+    <a href="contributions.html">Fixes</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+<p class="sub-back"><a href="index.html#board">&larr; back to the board</a></p>
+
+<main>
+<section id="opensource" class="spread oss desk" aria-labelledby="oss-h">
+  <div class="desk-bg" aria-hidden="true"></div>
+  <header class="oss-head">
+    <img class="tux" src="assets/img/icons/tux.png" alt="" width="204" height="228">
+    <h2 id="oss-h">Open <em>source</em></h2>
+    <p class="kicker">My open source journey.</p>
+    <p class="oss-intro">I use <a href="https://en.wikipedia.org/wiki/Linux">Linux</a> every day. Almost every tool I like is <a href="https://en.wikipedia.org/wiki/Open-source_software">open source</a>, so anyone can read the code and change it. I moved from Unity to <a href="https://godotengine.org/">Godot</a>, which is open source too. When something on my computer bugs me, I try to fix it and send the fix back.</p>
+  </header>
+
+  <div class="oss-grid g-linux">
+    <div class="win w95 oss-setup">
+      <div class="w95-title" aria-hidden="true"><span>Telnet - matthew@thinkpad</span><b class="b-min"></b><b class="b-max"></b><b class="b-x"></b></div>
+    <div class="w95-menu" aria-hidden="true"><span><u>C</u>onnect</span><span><u>E</u>dit</span><span><u>T</u>erminal</span><span><u>H</u>elp</span></div>
+      <div class="w95-field term">
+        <h3 class="prompt">my setup</h3>
+        <dl class="setup">
+          <div><dt>desktop</dt><dd><img src="assets/img/icons/kde.png" alt="" width="48" height="48"><span><a href="https://kde.org/plasma-desktop/">KDE Plasma</a></span></dd></div>
+          <div><dt>before</dt><dd><span><a href="https://github.com/YaLTeR/niri">niri</a>, a scrolling tiling window manager</span></dd></div>
+          <div><dt>editor</dt><dd><img src="assets/img/icons/neovim.png" alt="" width="48" height="58"><span><a href="https://neovim.io/">Neovim</a>, set up for Godot C# (<a href="https://github.com/SeniorMatt/Matthew-s-Neovim">my config</a>)</span></dd></div>
+          <div><dt>laptops</dt><dd><img src="assets/img/icons/thinkpad.png" alt="" width="76" height="80"><span>ThinkPad T61 and T14s Gen 2i</span></dd></div>
+        </dl>
+        <h3 class="prompt">distros I’ve used</h3>
+        <ul class="distros">
+          <li><a href="https://linuxmint.com/"><img src="assets/img/icons/mint.png" alt="" width="48" height="48">Linux Mint</a></li>
+          <li><a href="https://fedoraproject.org/"><img src="assets/img/icons/fedora.png" alt="" width="48" height="48">Fedora</a></li>
+          <li><a href="https://nixos.org/"><img src="assets/img/icons/nixos.png" alt="" width="52" height="46">NixOS</a></li>
+          <li><a href="https://cachyos.org/"><img src="assets/img/icons/cachyos.png" alt="" width="52" height="40">CachyOS</a></li>
+          <li><a href="https://archlinux.org/"><img src="assets/img/icons/arch.png" alt="" width="48" height="46">Arch Linux</a></li>
+          <li><a href="https://voidlinux.org/"><img src="assets/img/icons/void.png" alt="" width="48" height="48">Void Linux</a></li>
+        </ul>
+        <p class="os-note">A “<a href="https://en.wikipedia.org/wiki/Linux_distribution">distro</a>” is one version of Linux. Trying many of them is called distro-hopping.</p>
+      </div>
+    </div>
+
+    <div class="oss-repos">
+      <h3>Things I made</h3>
+      <ul class="dk-icons">
+        <li class="big"><a href="https://github.com/SeniorMatt/kinoklip"><span class="ic"><img src="assets/img/icons/w95-app.svg" alt="" width="48" height="48"></span><span class="nm">Kinoklip</span><span class="stars">★ 232</span><span class="d">A fast video editor for Linux. It uses the GPU. Qt 6 + FFmpeg.</span></a></li>
+        <li class="big"><a href="https://github.com/SeniorMatt/kiri"><span class="ic"><img src="assets/img/icons/kde.png" alt="" width="48" height="48"></span><span class="nm">Kiri</span><span class="stars">★ 160</span><span class="d">niri-style scrolling tiling for KWin, the KDE window manager.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/matthew-s-dotfiles"><span class="ic"><img src="assets/img/icons/w95-folder.svg" alt="" width="48" height="48"></span><span class="nm">dotfiles</span><span class="stars">★ 135</span><span class="d">My Linux config files.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/My-NixOS-old"><span class="ic"><img src="assets/img/icons/w95-folder.svg" alt="" width="48" height="48"></span><span class="nm">My NixOS</span><span class="stars">★ 53</span><span class="d">My old NixOS config.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/qt-libadwaita"><span class="ic"><img src="assets/img/icons/w95-app.svg" alt="" width="48" height="48"></span><span class="nm">qt-libadwaita</span><span class="d">Makes Qt apps look like GNOME apps.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/karry"><span class="ic"><img src="assets/img/icons/kde.png" alt="" width="48" height="48"></span><span class="nm">karry</span><span class="d">Back up and sync your KDE Plasma setup.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/How-to-enable-fingerprint-in-Linux-Mint-for-T480"><span class="ic"><img src="assets/img/icons/w95-doc.svg" alt="" width="48" height="48"></span><span class="nm">T480 guides</span><span class="d">How I got the fingerprint reader and DaVinci Resolve working.</span></a></li>
+        <li class="more"><a href="https://github.com/SeniorMatt"><span class="ic"><img src="assets/img/icons/github.png" alt="" width="48" height="48"></span><span class="nm">More on GitHub</span><span class="d">Game jam games, configs, and small experiments.</span></a></li>
+      </ul>
+    </div>
+  </div>
+  <nav class="proj-next" aria-label="More">
+  <a href="about.html">&larr; About me</a>
+  <a href="contributions.html">Next: my contributions &rarr;</a>
+</nav>
+</section>
+</main>
+
+<footer class="end" id="contact">
+  <img class="piece hill" src="assets/img/hill-torn.webp" alt="" width="1400" height="760" loading="lazy">
+  <div class="end-text">
+    <p class="big">Thanks for scrolling.</p>
+    <p class="end-mail"><a href="mailto:matthew.prakhov@gmail.com">matthew.prakhov@gmail.com</a></p>
+    <p class="end-links"><a href="https://github.com/SeniorMatt">GitHub</a> · <a href="https://t.me/MatthewsWorkspace">Telegram</a> · <a href="https://www.instagram.com/matthew.prakhov/">Instagram</a> · <a href="https://discord.gg/bksdjsVEjN">Discord</a> · <a href="https://matthewo-0.itch.io">itch.io</a> · <a href="https://store.steampowered.com/app/4069270/">Steam</a> · <a href="https://www.youtube.com/@MatthewO_0s">YouTube</a></p>
+    <p class="small">Photos of sky and grass: public domain. 3D models from Sketchfab (CC BY 4.0): &ldquo;Lenovo ThinkPad Laptop&rdquo; by masanimations, &ldquo;iPod Classic&rdquo; by Timothy Ahene, &ldquo;XBOX 360 Controller&rdquo; by joshuagoldenburgh, &ldquo;Xbox 360 Game Box&rdquo; by PepinoCosmico, &ldquo;Xbox Game case&rdquo; by Tonino, &ldquo;PLAYDATE&rdquo; by CB3D, &ldquo;PSX-Style Cork Board, Notes, Polaroids &amp; Pins&rdquo; by Icevanilla. The 3D owl was made from my photo. Keyboard photo: Josh Carlson (CC BY 2.0), Wikimedia Commons. Windows 95 font and window buttons: 98.css by Jordan Scales (MIT). <a href="assets/3d/models/CREDITS.md">All credits</a>. Everything else: mine.</p>
+  </div>
+</footer>
+
+<!-- the theme tune. The HTML player stays for keyboards and screen readers; ps1.js puts a 3D iPod on top. -->
+<aside class="ipod" aria-label="Music player">
+  <div class="screen">
+    <span class="np">Now playing</span>
+    <strong class="title">Inside of a Castle</strong>
+    <span class="bar"><i></i></span>
+  </div>
+  <div class="wheel">
+    <button class="prev" aria-label="Previous track">◀◀</button>
+    <button class="play" aria-label="Play">▶</button>
+    <button class="next" aria-label="Next track">▶▶</button>
+  </div>
+  <audio preload="none"></audio>
+</aside>
+<div class="ps1 ipod3d" data-model="ipod" aria-hidden="true"></div>
+
+<script src="assets/js/main.js" defer></script>
+<script src="assets/js/fx.js" defer></script>
+<script src="assets/js/pixel.js" defer></script>
+<script src="assets/js/desktop.js" defer></script>
+<script type="module" src="assets/js/ps1.js"></script>
+</body>
+</html>

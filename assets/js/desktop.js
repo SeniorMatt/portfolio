@@ -13,9 +13,10 @@
   const still = SHOT || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const IO = "IntersectionObserver" in window;
   const anim = !still && IO && "animate" in root && !!(window.CSS && CSS.supports("translate", "1px"));
+  // the desktop lives on linux.html and contributions.html; about.html only has the paper part
   const desk = document.getElementById("opensource");
-  if (!desk) return;
-  root.classList.add("dk");
+  if (!desk && !document.querySelector(".about")) return;
+  if (desk) root.classList.add("dk");
 
   const here = document.currentScript ? document.currentScript.src : location.href;
   const ICON = (n) => new URL(`../img/icons/${n}${n.includes(".") ? "" : ".svg"}`, here).href;
@@ -156,6 +157,8 @@
       }, 0.3);
     }
   }
+
+  if (!desk) return;
 
   // =================================================================== the desktop edge: paper dissolves into teal
   const bg = $(".desk-bg", desk);
