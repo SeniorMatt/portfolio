@@ -46,6 +46,146 @@
       <div><dt>Feel</dt><dd>3D platforming</dd></div>
     </dl>
   </section>
+
+  <section class="pf-build" aria-labelledby="pf-build-h">
+    <div class="pf-col">
+      <p class="pf-kind">Notes</p>
+      <h2 id="pf-build-h" class="pf-h2">How I built it</h2>
+      <p class="pf-lede">On 11 October 2026 I gave myself two days to remake all the little Celeste movement tricks. The two days became a month, and the test grew into this: a small 3D platformer in Godot 4 with C#, with Mario 64’s moves on top.</p>
+      <p>I had been reading the open-source C# code of <b>Celeste 64</b>, the 3D game the Celeste team made. In my words from that week: “it feels so great to just read the way the game’s built in the language you already understand.”</p>
+    </div>
+
+    <div class="pf-col">
+      <h3 class="pf-h3">The state machine</h3>
+      <p>A platformer character is always doing exactly one thing: standing, walking, jumping, falling, hanging on a wall. So each of those is a <b>state</b>, its own small C# class, and one <code>StateMachine</code> node runs only the current one.</p>
+      <p>Every state has the same hooks: <code>Enter()</code> when it starts, <code>PhysicsProcess()</code> every physics frame, <code>Exit()</code> when it ends. The state machine finds its states by looking at its child nodes when the game starts. Adding a new move means writing one class and dropping one node into the scene.</p>
+      <p>Each state decides its own way out. Idle asks, in order: am I moving? crouching? dashing? jumping? did I walk off a ledge? The first yes wins.</p>
+    </div>
+
+    <figure class="pf-diagram">
+      <svg viewBox="0 0 960 520" role="img" aria-labelledby="pf-dg-t">
+        <title id="pf-dg-t">The nine states. On the grass: Crouch, Idle and Walk. In the sky: Jump, Double jump, Fall, Wall, Strike and Dash. Idle jumps into Jump; Crouch jumps into a long jump or backflip. Jump goes to Double jump or Fall. Fall lands back in Idle, grabs a Wall, or slams into a Strike. From the Wall you wall-jump. Dash works from anywhere and ends in Fall.</title>
+        <defs>
+          <marker id="pf-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#fff"/></marker>
+          <linearGradient id="pf-sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fd0"/><stop offset=".75" stop-color="#a7cff4"/></linearGradient>
+        </defs>
+        <rect width="960" height="520" rx="14" fill="url(#pf-sky-g)"/>
+        <path d="M0 404C180 386 330 380 480 392S790 404 960 384V506a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" fill="#4f8f2c"/>
+        <text class="pf-dg-zone" x="24" y="40">sky</text>
+        <text class="pf-dg-zone" x="24" y="508">grass</text>
+        <g class="pf-dg-arrows" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#pf-ah)">
+          <path d="M370 418V306"/>
+          <path d="M178 418L298 306"/>
+          <path d="M462 270H514"/>
+          <path d="M370 238V126"/>
+          <path d="M452 124L556 234"/>
+          <path d="M610 238V126"/>
+          <path d="M582 304L446 414"/>
+          <path d="M702 270H754"/>
+          <path d="M850 302C850 400 420 400 396 308"/>
+          <path d="M798 124L670 234"/>
+          <path d="M464 450H516" marker-start="url(#pf-ah)"/>
+          <path d="M224 450H276" marker-start="url(#pf-ah)"/>
+        </g>
+        <g class="pf-dg-edge">
+          <text class="end" x="360" y="372">jump</text>
+          <text class="mid" x="130" y="328">long jump,</text>
+          <text class="mid" x="130" y="348">backflip</text>
+          <text x="382" y="186">again</text>
+          <text x="512" y="168">ends</text>
+          <text x="622" y="186">slam</text>
+          <text x="742" y="202">ends</text>
+          <text class="mid" x="729" y="258">wall</text>
+          <text x="560" y="346">land</text>
+          <text x="862" y="346">wall jump</text>
+          <text class="mid" x="850" y="46">from anywhere</text>
+        </g>
+        <g class="pf-dg-node">
+          <rect x="280" y="60" width="180" height="60" rx="30"/><text x="370" y="100">Double jump</text>
+          <rect x="520" y="60" width="180" height="60" rx="30"/><text x="610" y="100">Strike</text>
+          <rect x="760" y="60" width="180" height="60" rx="30"/><text x="850" y="100">Dash</text>
+          <rect x="280" y="240" width="180" height="60" rx="30"/><text x="370" y="280">Jump</text>
+          <rect x="520" y="240" width="180" height="60" rx="30"/><text x="610" y="280">Fall</text>
+          <rect x="760" y="240" width="180" height="60" rx="30"/><text x="850" y="280">Wall</text>
+          <rect x="40" y="420" width="180" height="60" rx="30" class="gr"/><text x="130" y="460">Crouch</text>
+          <rect x="280" y="420" width="180" height="60" rx="30" class="gr"/><text x="370" y="460">Idle</text>
+          <rect x="520" y="420" width="180" height="60" rx="30" class="gr"/><text x="610" y="460">Walk</text>
+        </g>
+      </svg>
+      <figcaption>All nine states. Clouds are in the air, the rest are on the grass.</figcaption>
+    </figure>
+
+    <figure class="pf-code">
+      <figcaption>StateMachine.cs <span>· from my code, one debug line cut</span></figcaption>
+<pre><code><span class="k">public void</span> ChangeState(<span class="t">string</span> name)
+{
+    <span class="k">if</span> (name == _currentState?.Name) <span class="k">return</span>;
+    <span class="k">foreach</span> (<span class="t">State</span> state <span class="k">in</span> _states)
+    {
+        <span class="k">if</span> (state.Name == name)
+        {
+            <span class="t">State</span> _oldState = _currentState;
+            _oldState?.Exit();
+            _currentState = state;
+            _currentState.Enter();
+            _oldState?.LateExit();
+            <span class="k">return</span>;
+        }
+    }
+}</code></pre>
+      <p class="pf-code-note">Look at the order: the old state exits, the new one enters, and only then the old one gets <code>LateExit()</code>. Crouch uses that. When you jump from a crouch, the jump’s <code>Enter()</code> can still see “I was crouching”, and only after that does Crouch clear its flag. That’s how crouch + jump becomes a long jump, or a backflip if you hold no direction.</p>
+    </figure>
+
+    <figure class="pf-code pf-code-b">
+      <figcaption>PlayerState.cs + PlayerFallState.cs <span>· from my code, one long line wrapped</span></figcaption>
+<pre><code><span class="k">protected bool</span> CanJump(<span class="k">bool</span> skipFloor = <span class="k">false</span>)
+{
+    <span class="k">if</span> (!skipFloor &amp;&amp; !_player.IsOnFloor()
+        &amp;&amp; GetState&lt;<span class="t">PlayerFallState</span>&gt;().CoyoteTime &lt;= 0) <span class="k">return false</span>;
+    <span class="k">if</span> (GetState&lt;<span class="t">PlayerJumpState</span>&gt;().InputTime &lt;= 0) <span class="k">return false</span>;
+    <span class="k">return true</span>;
+}
+
+<span class="c">// in PlayerFallState</span>
+<span class="k">public override void</span> _PhysicsProcess(<span class="k">double</span> delta)
+{
+    <span class="k">base</span>._PhysicsProcess(delta);
+    <span class="k">if</span> (_player.IsOnFloor()) CoyoteTime = _player.CoyoteTime;
+    <span class="k">if</span> (CoyoteTime &gt; 0) CoyoteTime -= (<span class="k">float</span>)delta;
+}</code></pre>
+      <p class="pf-code-note"><b>Coyote time</b>: for 0.25 s after you walk off a ledge you can still jump, like a cartoon coyote. <b>Jump buffer</b>: <code>InputTime</code> remembers a jump press for 0.25 s, so pressing a moment before you land still counts. <code>skipFloor</code> is for the wall, where you jump without standing on anything.</p>
+    </figure>
+
+    <div class="pf-col pf-tech">
+      <h3 class="pf-h3">What’s in it</h3>
+      <ul>
+        <li><b>Hold to jump higher.</b> Holding jump keeps pushing you up for 0.15 s. Let go early and your upward speed is halved.</li>
+        <li><b>Triple jump.</b> Jump again right as you land and the next jump is higher, up to three in a row, each with its own animation.</li>
+        <li><b>Double jump</b> on its own button, once per time in the air.</li>
+        <li><b>Wall slide and wall jump.</b> On a wall you slide down slowly. Jumping pushes you away from it.</li>
+        <li><b>Long jump and backflip</b> from a crouch.</li>
+        <li><b>Dash.</b> One per time in the air. The character is red when the dash is ready and turns yellow when it’s used, like Madeline’s hair in Celeste. Dash on the ground and press jump during it for a long, fast “super” jump.</li>
+        <li><b>Ground pound.</b> Hang in the air for 0.4 s, then slam down. Jump right after for an extra-high jump.</li>
+        <li><b>Freeze frames.</b> The whole game stops for 0.05 s when you dash, so it hits harder.</li>
+        <li><b>Camera shake</b> from a “trauma” value: hits add trauma, the shake is trauma squared, and noise on each axis makes it wobble instead of jitter.</li>
+        <li><b>Blob shadow.</b> A ray points straight down from the player and puts a round shadow where it hits, so you always know where you’ll land.</li>
+        <li><b>Squash and lean.</b> The body squashes and tilts with your vertical speed.</li>
+        <li><b>Falling platforms.</b> They shake when you land, shrink away after 2.5 s and come back after 5 s. The script also runs in the editor, so the collision box resizes with the block while I build levels.</li>
+      </ul>
+    </div>
+
+    <div class="pf-col pf-next">
+      <h3 class="pf-h3">What I’d change next time</h3>
+      <p>Most of these I already fixed in the <a href="movement.html">Movement</a> project a month later.</p>
+      <ul>
+        <li>States are picked by name, <code>ChangeState("Idle")</code>. A typo like <code>"idle"</code> does nothing and gives no error. Picking them by type lets the compiler catch it.</li>
+        <li>The base <code>PlayerState</code> grew to 276 lines, with the math for every move inside. Each state should own its own math.</li>
+        <li>States change each other’s fields. <code>ResetVariables()</code> reaches into four other states.</li>
+        <li>Every state reads the input in its own <code>_PhysicsProcess</code>. Godot runs that on all nine nodes, even the inactive ones. The timers only work because of that. It works, but by accident.</li>
+        <li>Numbers like the 0.4 s slam wait and the shake amounts are typed inline instead of sitting with the other settings. And I wrote <code>Multiplayer</code> when I meant <code>Multiplier</code>.</li>
+      </ul>
+    </div>
+  </section>
 </main>
 
 <nav class="proj-next" aria-label="More work">

@@ -18,6 +18,143 @@
     <p class="mv-rec" aria-hidden="true">● REC — PROTOTYPE FOOTAGE</p>
   </section>
 
+  <section class="mv-build" aria-labelledby="mv-build-h">
+    <h2 id="mv-build-h" class="mv-h2"><span>How I</span> <span>built it</span></h2>
+    <div class="mv-lede">
+      <p>After the platformer I wanted speed. This is first-person movement in the spirit of ULTRAKILL, made in November 2026 in Godot 4 with C#.</p>
+      <p>I didn’t start from zero. I copied my platformer project (the C# project inside is still called <code>mario-rip-off</code>), kept the state machine, and rebuilt it better.</p>
+    </div>
+
+    <div class="mv-sm">
+      <h3 class="mv-h3">The state machine</h3>
+      <p>The player is always doing exactly one thing: standing, running, jumping, falling, dashing, sliding or slamming. Each of those is a <b>state</b>: its own small C# class. A <code>StateMachine</code> node runs only the current one.</p>
+      <p>Every state has the same hooks. <code>Enter()</code> runs once when it starts, <code>PhysicsUpdate()</code> every physics frame, <code>Exit()</code> when it ends. Inside <code>PhysicsUpdate()</code> the state checks its ways out, one per line, top to bottom. The first one that says yes wins.</p>
+    </div>
+
+    <figure class="mv-diagram">
+      <svg viewBox="0 0 940 470" role="img" aria-labelledby="mv-dg-t">
+        <title id="mv-dg-t">The seven states. Idle and Move switch between each other. Holding slam while moving starts a Slide. Jump goes up from Idle, then Fall when you let go, then Strike if you slam in the air. Dash works from the ground or the air and ends in Fall. Jumping out of Slide, Dash or Strike gives a boost.</title>
+        <defs>
+          <marker id="mv-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#e3141b"/></marker>
+        </defs>
+        <g class="mv-dg-lbl">
+          <text x="150" y="30">GROUND</text>
+          <text x="750" y="30">AIR</text>
+        </g>
+        <g class="mv-dg-arrows" stroke="#e3141b" stroke-width="5" fill="none" marker-end="url(#mv-ah)">
+          <path d="M150 124V196" marker-start="url(#mv-ah)"/>
+          <path d="M150 264V336"/>
+          <path d="M248 90H650"/>
+          <path d="M750 124V196"/>
+          <path d="M750 264V336"/>
+          <path d="M248 230H350"/>
+          <path d="M550 230H650"/>
+        </g>
+        <g class="mv-dg-edge">
+          <text x="166" y="166">no keys / keys</text>
+          <text x="166" y="306">hold slam</text>
+          <text class="mid" x="450" y="78">jump</text>
+          <text x="766" y="166">let go</text>
+          <text x="766" y="306">slam</text>
+          <text class="mid" x="300" y="218">dash</text>
+          <text class="mid" x="600" y="218">time’s up</text>
+        </g>
+        <g class="mv-dg-node">
+          <rect x="52" y="58" width="196" height="64"/><text x="150" y="102">IDLE</text>
+          <rect x="52" y="198" width="196" height="64"/><text x="150" y="242">MOVE</text>
+          <rect x="52" y="338" width="196" height="64" class="hot"/><text x="150" y="382" class="hot">SLIDE</text>
+          <rect x="352" y="198" width="196" height="64" class="hot"/><text x="450" y="242" class="hot">DASH</text>
+          <rect x="652" y="58" width="196" height="64"/><text x="750" y="102">JUMP</text>
+          <rect x="652" y="198" width="196" height="64"/><text x="750" y="242">FALL</text>
+          <rect x="652" y="338" width="196" height="64" class="hot"/><text x="750" y="382" class="hot">STRIKE</text>
+        </g>
+        <g class="mv-dg-note">
+          <text x="470" y="440">Red = press jump inside it for a boost. Touch the floor = back to IDLE.</text>
+        </g>
+      </svg>
+      <figcaption>All seven states. Each arrow is one line of code.</figcaption>
+    </figure>
+
+    <figure class="mv-code">
+      <figcaption><span>From my code</span> MoveState.cs</figcaption>
+<pre><code><span class="k">public override void</span> PhysicsUpdate(<span class="k">float</span> delta)
+{
+    <span class="k">if</span> (_player.WantsToDash()) { ChangeState&lt;<span class="t">DashState</span>&gt;(); <span class="k">return</span>; }
+    <span class="k">if</span> (_player.WantsToSlide()) { ChangeState&lt;<span class="t">SlideState</span>&gt;(); <span class="k">return</span>; }
+    <span class="k">if</span> (_player.WantsToJump()) { ChangeState&lt;<span class="t">JumpState</span>&gt;(); <span class="k">return</span>; }
+    <span class="k">if</span> (!_player.IsOnFloor()) { ChangeState&lt;<span class="t">FallState</span>&gt;(); <span class="k">return</span>; }
+    <span class="k">if</span> (_player.Direction == Vector3.Zero) { ChangeState&lt;<span class="t">IdleState</span>&gt;(); <span class="k">return</span>; }
+    _player.Velocity = Accelerate(delta);
+}</code></pre>
+      <p class="mv-code-note">The order is the priority: dash beats slide, slide beats jump. Each line leaves right away with <code>return</code>, so there are no nested ifs and the state can only change once per frame.</p>
+    </figure>
+
+    <figure class="mv-code mv-code-b">
+      <figcaption><span>From my code</span> Player.cs</figcaption>
+<pre><code><span class="k">public bool</span> IsKindaOnFloor()
+{
+    <span class="k">if</span> (StateMachine.GetState&lt;<span class="t">JumpState</span>&gt;().CoyoteBuffer &lt;= 0) <span class="k">return false</span>;
+    <span class="k">return true</span>;
+}
+
+<span class="k">public bool</span> WantsToJump()
+{
+    <span class="k">if</span> (StateMachine.GetState&lt;<span class="t">JumpState</span>&gt;().InputBuffer &lt;= 0 || !IsKindaOnFloor()) <span class="k">return false</span>;
+    <span class="k">return true</span>;
+}</code></pre>
+      <p class="mv-code-note">Two small timers make jumping feel fair. <b>Coyote time</b>: for 0.125 s after you run off a ledge you still count as “kinda on the floor”. <b>Jump buffer</b>: press jump up to 0.125 s before you land and it still happens.</p>
+    </figure>
+
+    <div class="mv-tech">
+      <h3 class="mv-h3">What’s in it</h3>
+      <ol>
+        <li><b>Short hop.</b> Let go of jump early and the upward speed is cut in half. A full jump lasts at most 0.15 s.</li>
+        <li><b>Dash.</b> Two charges, 0.125 s each, in the direction you were holding. They refill when you land. During a dash you can run up slopes as steep as 65°.</li>
+        <li><b>Dash jump.</b> Jump in the middle of a dash and your sideways speed doubles.</li>
+        <li><b>Slide.</b> Hold slam on the ground. The camera drops and the view widens from 90° to 100°, so it feels faster. Jumping out of it gives a bigger jump.</li>
+        <li><b>Ground slam.</b> In the air, sideways speed stops and you drop hard. Jump right after landing and you take off with twice the normal jump speed.</li>
+        <li><b>Keep your speed.</b> After a dash or a slide the speed limit goes from 6 to 12 and you slow down gently, until you land normally.</li>
+        <li><b>Stairs without ramps.</b> When you bump into something low, the code test-moves a “ghost” of the body up, forward and down. If the ghost lands on something you can stand on, you pop up onto it.</li>
+        <li><b>Camera.</b> It tilts a little with your speed, shakes on hits (the shake grows with the square of a “trauma” value and fades out), and tweens its field of view and height.</li>
+        <li><b>Grass.</b> Every frame the player’s position goes to the grass shader, which bends the blades away around you.</li>
+        <li><b>Chunky pixels.</b> The game renders at 640×360 and scales up in whole steps.</li>
+      </ol>
+    </div>
+
+    <div class="mv-vs">
+      <h3 class="mv-h3">Platformer → Movement: what changed</h3>
+      <p>Same idea, one month apart. These are the changes I made on purpose.</p>
+      <table>
+        <caption class="pj-vh">How the state machine changed from the platformer to this project</caption>
+        <thead><tr><th scope="col"></th><th scope="col">Platformer (Oct)</th><th scope="col">Movement (Nov)</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Switching state</th><td><code>ChangeState("Idle")</code>, by name. A typo fails silently.</td><td><code>ChangeState&lt;IdleState&gt;()</code>, by type. A typo won’t compile.</td></tr>
+          <tr><th scope="row">Base state class</th><td>276 lines. Every move’s math lived in it.</td><td>32 lines. Each state keeps its own math.</td></tr>
+          <tr><th scope="row">Finding nodes</th><td>Every state looked up 9 nodes by itself.</td><td>The player hands itself to every state once, in <code>Init()</code>.</td></tr>
+          <tr><th scope="row">Input</th><td>Read inside every state.</td><td>Move keys read once per frame by the player.</td></tr>
+          <tr><th scope="row">Exits</th><td>if / else chains. Sometimes the state changed twice in one frame.</td><td>One check per line, then <code>return</code>.</td></tr>
+          <tr><th scope="row">Camera</th><td>Shake only.</td><td>Shake, tilt, field of view and height, in one camera class.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mv-next">
+      <h3 class="mv-h3">What I’d change next time</h3>
+      <ul>
+        <li>States still reach into each other. The “after a trick” flag lives in <code>FallState</code>, but Dash, Slide, Move and Idle all read or set it. It should live in one place, on the player.</li>
+        <li>I named two methods <code>BadReset()</code> and <code>GoodReset()</code>. I know what they do. Nobody else would. <code>ResetTricks()</code> and <code>RefillDashes()</code> say it.</li>
+        <li>Leftovers: <code>SlideVelocity</code> and <code>SprintSpeed</code> are settings no code uses, the slide borrows <code>DashSpeed</code>, and there’s commented-out head bob. Delete it or use it.</li>
+        <li>A few numbers are still written inline, like the shake amounts. They belong with the other settings, where I can tune them in the editor.</li>
+      </ul>
+    </div>
+
+    <aside class="mv-learn" aria-label="Where I learn">
+      <p class="mv-learn-tag">Where I learn</p>
+      <p>Clean code: <a href="https://www.youtube.com/@CodeAesthetic">Code Aesthetic</a> on YouTube. Its “never nester” video is why my states leave early with <code>return</code> instead of stacking ifs.</p>
+      <p>Game feel: reading the open-source C# code of <b>Celeste 64</b>.</p>
+    </aside>
+  </section>
+
   <section class="mv-facts" aria-label="Facts">
     <dl>
       <div><dt>Kind</dt><dd>prototype</dd></div>

@@ -53,6 +53,23 @@
     </div>
   </section>
 
+  <section class="bi-make" aria-labelledby="bi-make-h">
+    <h2 id="bi-make-h" class="bi-h2">How it’s made</h2>
+    <p class="bi-make-lede">Godot 4 and C#. The whole game renders at 640×360 and scales up in whole steps, so every pixel stays sharp. The log below is from my devlog.</p>
+    <ol class="bi-log">
+      <li><b>Jun 2025</b><p>First commit.</p></li>
+      <li><b>Mar 2026</b><p>100 wishlists. Locking the game to 640×360 made a simple resolution setting surprisingly hard. I learned shaders: the shockwave effect alone took me about three days. Hits now slow time, shake the camera and knock back based on how strong the shot is. For that I had to rewrite the whole player, because I hadn’t used deltaTime from the start.</p></li>
+      <li><b>Jun 2026</b><p>The demo came out on Steam on 6 June. Steam Next Fest took it to 200 wishlists.</p></li>
+      <li><b>Jul 2026</b><p>The grappling hook. Its rope wraps around objects, and that was a lot harder than I expected.</p></li>
+      <li><b>Sep 2026</b><p>A player from Reddit wrote an 18-page essay about the demo, plus a 20-minute commentary. I fixed a lot because of it. “I guess now I see how important playtest can be.” Steam multiplayer started working, across Windows and Linux. 300 wishlists.</p></li>
+      <li><b>Oct 2026</b><p>Emotes with a picking wheel for controllers, smear frames, and Steam achievements with hand-drawn icons.</p></li>
+    </ol>
+    <div class="bi-box bi-make-code">
+      <h3 class="bi-h2">Under the hood</h3>
+      <p>The player is a state machine for the body (idle, walk, jump, fall, sleep) plus one ability slot for the level’s power: hook, jetpack, shoot, scale or upside-down. Input, sound, camera, particles and emotes each live in their own small controller, so the player script doesn’t grow into one giant file.</p>
+    </div>
+  </section>
+
   <section class="bi-shots" aria-label="Screenshots">
     <figure class="bi-frame"><img src="../assets/img/bitit-2.webp" alt="Bit It level with ladders and towers in the rain" width="900" height="506" loading="lazy"></figure>
     <figure class="bi-frame"><img src="../assets/img/bitit-3.webp" alt="Bit It cutscene: a character says Hey… Dudes" width="900" height="506" loading="lazy"></figure>

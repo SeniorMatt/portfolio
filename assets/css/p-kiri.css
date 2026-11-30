@@ -89,6 +89,7 @@
 .p-kiri .ki-konsole-body p + p { margin-top: .35em; }
 .p-kiri .ki-ps { color: #9fd36a; }
 .p-kiri .ki-out { color: #fff1d6; padding-left: 2.2ch; }
+.p-kiri .ki-konsole-body code { font: inherit; color: #b5e8a0; }
 .p-kiri .ki-dim { color: var(--amber-dim); }
 .p-kiri .ki-konsole-body a { color: #8fc4ff; }
 .p-kiri .ki-konsole-body a:hover { color: #fff; }

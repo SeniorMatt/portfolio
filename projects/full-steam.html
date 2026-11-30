@@ -67,6 +67,20 @@
     </div>
   </section>
 
+  <section class="fs-make" aria-labelledby="fs-make-h">
+    <p class="fs-kind">Behind the scenes</p>
+    <h2 id="fs-make-h" class="fs-make-h">How it was made</h2>
+    <p class="fs-make-deck">My first game jam, with a team that never saw daylight at the same time.</p>
+    <div class="fs-make-body">
+      <p class="fs-drop">This was my first jam ever. The team was me, two developers from Hungary and one from the USA, twelve hours apart. One of the Hungarians speaks Russian, so he translated when my English ran out.</p>
+      <p>I wrote the code, in C#. On day one the level loaded and the player could walk and jump. All the scripts took about a day and a half.</p>
+      <p>The code is split into managers: one each for the level, the interface, the stats, the sound and the mini-games. Every job on the train is a mini-game: feeding the furnace, scanning tickets, and a bar you fill by mashing a button.</p>
+      <p>All three are built on one small base class, <code>Game</code>. It has <code>StartGame()</code>, <code>EndGame()</code> and a signal that says “I’m finished”. The manager starts a game and waits for that signal, without knowing which game it is.</p>
+      <p>The train burns fuel the whole time, and only moves forward while there is some left. At 5000 metres of track the ending plays. Passengers sit down on random free seats on a timer.</p>
+    </div>
+    <p class="fs-make-foot">From the itch.io page: no generative AI was used.</p>
+  </section>
+
   <figure class="fs-photo">
     <!-- Photo: "Duluth & Northern Minnesota Steam Locomotive No. 14, 2-8-2 Mikado, Baldwin, 1913" by Gary Lee Todd, CC0,
          https://commons.wikimedia.org/w/index.php?curid=107876127 (greyscale crop; see assets/img/CREDITS.txt) -->

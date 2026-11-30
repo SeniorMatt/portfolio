@@ -67,6 +67,9 @@
 }
 .langs i:last-child { background: var(--lime); color: var(--ink); }
 .ab-notes .n-lang { grid-column: 1 / -1; }
+.ab-notes .n-learn { grid-column: 1 / -1; }
+.ab-notes .n-learn a { color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+.ab-notes .braces { flex: none; padding: 6px 7px; background: var(--ink); color: var(--lime); font: 700 1rem/1 var(--mono); }
 
 .ab-top .guitar-wrap { margin-top: -1rem; }
 

@@ -65,6 +65,15 @@
 .p-full-steam .fs-ticket dt { font: 600 .75rem/1.6 "PJ Jost", sans-serif; text-transform: uppercase; letter-spacing: .14em; }
 .p-full-steam .fs-ticket dd { font: 700 1.2rem/1.2 "Newsreader", serif; }
 
+/* ---------- how it was made: a feature page, three columns with rules ---------- */
+.p-full-steam .fs-make { padding: clamp(3rem, 6vw, 5rem) clamp(1rem, 4vw, 3.5rem) 0; }
+.p-full-steam .fs-make-h { margin: .8rem 0 .4rem; font: 800 clamp(2.6rem, 6vw, 5.4rem)/.9 "Newsreader", serif; letter-spacing: -.04em; }
+.p-full-steam .fs-make-deck { font: italic 400 clamp(1.2rem, 2vw, 1.6rem)/1.25 "Newsreader", serif; max-width: 30em; padding-bottom: 1rem; border-bottom: 3px double var(--rule); margin-bottom: 1.4rem; }
+.p-full-steam .fs-make-body { columns: 3 16rem; column-gap: 2rem; column-rule: 1px solid rgba(27, 42, 29, .3); hyphens: auto; text-align: justify; }
+.p-full-steam .fs-make-body p + p { margin-top: .8em; text-indent: 1.4em; }
+.p-full-steam .fs-make-body code { font: .85em/1 "Mono", monospace; color: var(--red); }
+.p-full-steam .fs-make-foot { margin-top: 1.4rem; padding-top: .6rem; border-top: 1px solid var(--rule); font: 600 .78rem/1.4 "PJ Jost", sans-serif; text-transform: uppercase; letter-spacing: .12em; }
+
 /* ---------- the real locomotive, printed b/w ---------- */
 .p-full-steam .fs-photo { margin: clamp(3rem, 6vw, 5rem) clamp(1rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3rem); }
 .p-full-steam .fs-photo img { width: 100%; height: auto; filter: contrast(1.08); }

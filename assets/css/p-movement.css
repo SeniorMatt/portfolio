@@ -67,6 +67,113 @@
 .p-movement .mv-pad .pad3d > img { width: 90%; margin: 5% auto; }
 .p-movement .mv-pad p { display: inline-block; margin-top: .4rem; padding: .3em .8em; background: var(--red); font: 800 1.2rem/1 "Bricolage", sans-serif; text-transform: uppercase; transform: skewX(-12deg); }
 
+/* ---------- how I built it: a loud poster spread. Code is printed on white paper slabs, not a dark card ---------- */
+.p-movement .mv-build {
+  position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 3.5rem) clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 4vw, 3rem) clamp(3rem, 6vw, 5rem); border-top: 6px solid var(--red);
+  font: 500 clamp(1rem, 1.25vw, 1.12rem)/1.5 "Bricolage", sans-serif;
+}
+.p-movement .mv-build > * { grid-column: 1 / -1; min-width: 0; }
+.p-movement .mv-build p + p { margin-top: .8em; }
+.p-movement .mv-build b { color: var(--white); background: var(--red); padding: 0 .2em; font-weight: 800; }
+.p-movement .mv-build code { font: 400 .88em/1 "Mono", monospace; color: var(--red); }
+.p-movement .mv-build a { color: var(--white); text-decoration: underline 3px var(--red); text-underline-offset: 3px; }
+.p-movement .mv-h2 {
+  display: flex; flex-wrap: wrap; gap: 0 .25em; font: 800 clamp(3.4rem, 10vw, 9rem)/.82 "Bricolage", sans-serif; font-variation-settings: "wdth" 75;
+  text-transform: uppercase; letter-spacing: -.03em; transform: skewX(-12deg); transform-origin: 0 100%;
+}
+.p-movement .mv-h2 span:last-child { color: var(--red); }
+.p-movement .mv-h3 {
+  display: inline-block; margin-bottom: .9rem; padding: .25em .55em; background: var(--white); color: var(--black);
+  font: 800 clamp(1.3rem, 2.4vw, 2rem)/1 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; text-transform: uppercase; transform: skewX(-12deg);
+}
+.p-movement .mv-lede { grid-column: 1 / 8; font: 700 clamp(1.25rem, 2vw, 1.7rem)/1.25 "Bricolage", sans-serif; }
+.p-movement .mv-sm { grid-column: 1 / 8; }
+
+/* the diagram */
+.p-movement .mv-diagram { margin: 0; }
+.p-movement .mv-diagram svg { display: block; width: 100%; max-width: 1060px; height: auto; margin: 0 auto; overflow: visible; }
+.p-movement .mv-dg-node rect { fill: var(--black); stroke: var(--white); stroke-width: 5; transform-box: fill-box; transform-origin: center; transform: skewX(-12deg); }
+.p-movement .mv-dg-node rect.hot { fill: var(--red); stroke: var(--red); }
+.p-movement .mv-dg-node text { fill: var(--white); font: 800 34px/1 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; text-anchor: middle; }
+.p-movement .mv-dg-lbl text { fill: rgba(255, 255, 255, .45); font: 400 18px/1 "Mono", monospace; letter-spacing: .3em; text-anchor: middle; }
+.p-movement .mv-dg-edge text { fill: var(--white); font: 400 17px/1 "Mono", monospace; }
+.p-movement .mv-dg-edge text.mid { text-anchor: middle; }
+.p-movement .mv-dg-note text { fill: var(--red); font: 400 17px/1 "Mono", monospace; text-anchor: middle; }
+.p-movement .mv-diagram figcaption { max-width: 1060px; margin: 1rem auto 0; font: 400 .9rem/1.3 "Mono", monospace; color: rgba(255, 255, 255, .7); }
+
+/* code, printed on paper slabs */
+.p-movement .mv-code { grid-column: 1 / 9; margin: 0; }
+.p-movement .mv-code-b { grid-column: 5 / -1; }
+.p-movement .mv-code figcaption {
+  display: inline-block; position: relative; z-index: 1; margin: 0 0 -.6rem 1rem; padding: .35em .7em; background: var(--red); color: var(--white);
+  font: 400 .85rem/1 "Mono", monospace; transform: rotate(-2deg);
+}
+.p-movement .mv-code figcaption span { font-weight: 700; text-transform: uppercase; letter-spacing: .12em; margin-right: .6em; }
+.p-movement .mv-code pre {
+  margin: 0; padding: clamp(1.1rem, 2.4vw, 1.6rem); overflow-x: auto; background: var(--white); color: var(--black);
+  box-shadow: 12px 12px 0 var(--red); transform: rotate(-.8deg);
+  font: 400 clamp(.74rem, 1.05vw, .9rem)/1.55 "Mono", monospace; tab-size: 4;
+}
+.p-movement .mv-code-b pre { transform: rotate(.8deg); box-shadow: -12px 12px 0 var(--red); }
+.p-movement .mv-code pre code { color: inherit; font: inherit; }
+.p-movement .mv-code .k { color: var(--red); font-weight: 700; }
+.p-movement .mv-code .t { background: var(--black); color: var(--white); padding: 0 .15em; }
+.p-movement .mv-code-note { margin-top: 1.6rem; max-width: 40em; }
+
+/* techniques: a numbered list with huge red numbers */
+.p-movement .mv-tech ol { counter-reset: mv; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem clamp(1.5rem, 4vw, 3.5rem); }
+.p-movement .mv-tech li { counter-increment: mv; position: relative; padding: .2rem 0 0 4.2rem; min-height: 3.6rem; }
+.p-movement .mv-tech li::before {
+  content: counter(mv, decimal-leading-zero); position: absolute; left: 0; top: -.1rem; color: var(--red);
+  font: 800 3.4rem/.85 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; transform: skewX(-12deg);
+}
+.p-movement .mv-tech li b { background: none; color: var(--white); text-transform: uppercase; padding: 0; }
+
+/* before / after table */
+.p-movement .mv-vs table { width: 100%; margin-top: 1.2rem; border-collapse: collapse; }
+.p-movement .mv-vs th, .p-movement .mv-vs td { padding: .7rem .8rem; text-align: left; vertical-align: top; border-bottom: 2px solid rgba(255, 255, 255, .22); }
+.p-movement .mv-vs thead th { font: 800 1.15rem/1 "Bricolage", sans-serif; text-transform: uppercase; border-bottom: 6px solid var(--red); }
+.p-movement .mv-vs thead th:last-child { color: var(--red); }
+.p-movement .mv-vs tbody th { width: 16%; font: 400 .8rem/1.3 "Mono", monospace; text-transform: uppercase; letter-spacing: .08em; color: rgba(255, 255, 255, .7); }
+.p-movement .mv-vs td { width: 42%; }
+.p-movement .mv-vs td:last-child { background: rgba(227, 20, 27, .14); }
+
+/* what I'd change */
+.p-movement .mv-next { grid-column: 1 / 8; }
+.p-movement .mv-next li { position: relative; padding-left: 1.8rem; }
+.p-movement .mv-next li + li { margin-top: .9rem; }
+.p-movement .mv-next li::before { content: "×"; position: absolute; left: 0; top: -.15em; color: var(--red); font: 800 1.6rem/1 "Bricolage", sans-serif; }
+
+/* where I learn: a white sticker slapped on the side */
+.p-movement .mv-learn {
+  grid-column: 9 / -1; align-self: start; margin-top: 3rem; padding: 1.2rem 1.3rem 1.3rem; background: var(--white); color: var(--black);
+  transform: rotate(2.5deg); box-shadow: 10px 10px 0 var(--red); font-size: 1rem;
+}
+.p-movement .mv-learn a { color: var(--black); text-decoration-color: var(--red); font-weight: 800; }
+.p-movement .mv-learn b { background: none; color: var(--black); padding: 0; }
+.p-movement .mv-learn code { color: var(--red); }
+.p-movement .mv-learn-tag { display: inline-block; margin-bottom: .6rem; padding: .2em .5em; background: var(--black); color: var(--white); font: 400 .78rem/1 "Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
+
+@media (max-width: 900px) {
+  .p-movement .mv-lede, .p-movement .mv-sm, .p-movement .mv-code, .p-movement .mv-code-b, .p-movement .mv-next, .p-movement .mv-learn { grid-column: 1 / -1; }
+  .p-movement .mv-learn { margin-top: 0; max-width: 28rem; }
+  .p-movement .mv-tech ol { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .p-movement .mv-vs thead { display: none; }
+  .p-movement .mv-vs tr { display: block; padding: .8rem 0; border-bottom: 2px solid rgba(255, 255, 255, .22); }
+  .p-movement .mv-vs th, .p-movement .mv-vs td { display: block; width: auto; border: 0; padding: .3rem 0; }
+  .p-movement .mv-vs td:last-child { padding: .4rem .6rem; }
+  .p-movement .mv-vs td::before { display: block; font: 800 .8rem/1.4 "Bricolage", sans-serif; text-transform: uppercase; }
+  .p-movement .mv-vs td:nth-child(2)::before { content: "Platformer (Oct)"; }
+  .p-movement .mv-vs td:nth-child(3)::before { content: "Movement (Nov)"; color: var(--red); }
+  .p-movement .mv-code pre { box-shadow: 7px 7px 0 var(--red); }
+  .p-movement .mv-code-b pre { box-shadow: -7px 7px 0 var(--red); }
+  .p-movement .mv-diagram { overflow-x: auto; margin-inline: -1rem; padding: 0 1rem 1rem; }
+  .p-movement .mv-diagram svg { width: 640px; max-width: none; }
+}
+
 @media (max-width: 760px) {
   .p-movement .mv-pitch { text-align: left; margin-left: 1rem; }
   .p-movement .mv-strips { height: 130px; margin-top: -1rem; }
