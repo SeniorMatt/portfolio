@@ -1,22 +1,30 @@
 /* caseview.js: a game case opens right here instead of leaving the page.
    ps1.js calls CaseView.open(link, { rect, hide }) on the second click (and CaseView.prefetch(link) on the
    first one). A real 3D case (assets/3d/models/xbox_one_case.glb, "Xbox Game case" by Tonino, CC BY 4.0)
-   with the game's own cover printed on its paper insert and on its disc starts exactly where the shelf
-   case is, flies to the middle turning to its front, the cover swings open on its spine, the disc lifts
-   out of the hub, spins and comes at you until it fills the screen, and the project page is uncovered
-   from the disc's hole outwards in 3 px pixels with a torn green edge. "B Back", Esc or the browser's
-   back plays it all in reverse into the shelf.
-   Drawing: one WebGL renderer for the overlay, a third of the CSS size (3 px pixels, like the shelf's
-   reflections and the Work background), copied to a 2D canvas that is scaled up with hard edges.
-   The page itself never animates: it sits still under the canvas, which gets holes punched into it.
+   with the game's own cover printed on its paper insert and on its disc opens; until the case turns
+   edge-on, what flies is a copy of the shelf's own case (its model, materials and cover), started exactly
+   where the shelf draws it (same pose, size, light, view and pixel; a 3-frame cross-fade there). It flies
+   to the middle over the live site turning to its front, the cover swings open on
+   its spine, the disc lifts out of the hub, spins and comes at you until it fills the screen. Then it
+   all goes stop-motion (12 fps): the spinning disc drops to 3 px PS1 pixels and the project page loads
+   over it like an old interlaced picture, in chunky passes (24, 12, 6, 3 px) that fill in from the top
+   in bands, then the page itself. "B Back", Esc or the browser's back plays it all in reverse into the shelf.
+   Drawing: one WebGL canvas, shown directly and scaled up with hard edges: at the shelf's own pixel
+   during the flight (ps1.js PIXEL mode: 0.8 rendered px per CSS px), at 3 px during the reveal.
+   The passes are a low-res drawing of the real page as it is laid out (its colours, pictures and text
+   lines), made in a 2D canvas when the reveal starts; the page itself never animates.
    Clicks on the plain card links (keyboard, no WebGL) open it too, from the middle of the screen. */
 (() => {
   const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ME = document.currentScript ? new URL(".", document.currentScript.src) : new URL("assets/js/", document.baseURI);
   const U = (p) => new URL(p, ME).href;
-  const PX = 3;                                  // one rendered pixel = 3 CSS px
+  const PX = 3;                                  // the reveal's pixel: 3 CSS px (the shelf's reflections, the Work background)
+  const FINE = 0.8;                              // the shelf's pixel when ps1.js can't say (SCALE.shelf: 0.8 rendered px per CSS px)
   const FOV = 30, CAMZ = 10;
-  const BG = 0x06120a;                           // the overlay's backdrop: near-black Xbox green
+  const FPS = 12;                                // the reveal steps at the site's stop-motion rate
+  const PASSES = [24, 12, 6, PX], BANDS = [3, 2, 2, 2];   // block size of each pass, and in how many bands it fills in
+  const NSTEP = 1 + BANDS.reduce((a, b) => a + b, 0) + 1; // the disc in PS1 pixels, the passes, the page itself
+  const FADE = 3;                                // frames the overlay's case and the shelf's cross-fade over
   const HINGE_X = -0.4176;                       // the spine hinge in model units (tools/build_caseview_glb.mjs)
   const OPEN_W = 1.66;                           // the open case is 1.66 x as wide as it is tall
   // the cover wraps (assets/img/covers/<slug>.webp): 1536 x 1024, stored upside down, back | spine | front,
@@ -25,8 +33,10 @@
   // the model's paper insert, measured from its mesh: UV ranges (u: back | spine | front, v: top..bottom) and size in m
   const INLAY = { back: [0.079, 0.4705], backFit: [0.088, 0.4705], spine: [0.4705, 0.512], front: [0.512, 0.903], v: [0.222, 0.845], wBack: 0.1322, h: 0.1406 };
   // the open timeline, in seconds: [start, length]
-  const T = { fly: [0, 0.72], open: [0.56, 0.62], lift: [1.08, 0.3], spin: [1.1, 0.95], come: [1.26, 0.74], page: 1.45, reveal: [1.78, 0.5], end: 2.28 };
-  const CLOSE_SPEED = 1.3;
+  const T = { fly: [0, 0.72], open: [0.56, 0.62], lift: [1.08, 0.3], spin: [1.1, 0.4], come: [1.22, 0.62], reveal: [1.9, NSTEP / FPS] };
+  T.end = T.reveal[0] + T.reveal[1];
+  const SPIN = 2 * Math.PI * 1.1;                // the disc's turn once it is up to speed, rad/s (about 33 degrees a step at 12 fps)
+  const CLOSE_SPEED = 1.3;                       // the flight back is a little quicker (the stepped part keeps 12 fps)
 
   const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
   const ph = (t, [a, d]) => clamp01((t - a) / d);
@@ -127,7 +137,7 @@
     const THREE = await import(U("vendor/three.module.min.js"));
     const { GLTFLoader } = await import(U("vendor/addons/loaders/GLTFLoader.js"));
     const glc = document.createElement("canvas");
-    const gl = glc.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: false });
+    const gl = glc.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: !!window.CV_SHOT });   // CV_SHOT: test screenshots only
     if (!gl) return null;
     const renderer = new THREE.WebGLRenderer({ canvas: glc, context: gl, alpha: true, antialias: false });
     renderer.setPixelRatio(1);
@@ -136,17 +146,20 @@
     const gltf = await new GLTFLoader().loadAsync(U("../3d/models/xbox_one_case.glb"));
 
     const scene = new THREE.Scene();
-    // the shelf's light (ps1.js createMount + makeShelf): soft daylight, a little calmer
-    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-    scene.add(new THREE.HemisphereLight(0xcfe6ff, 0xb9cf9a, 1.1));
-    const key = new THREE.DirectionalLight(0xfff3dc, 1.8); key.position.set(-3, 5, 6); scene.add(key);
-    const fill = new THREE.DirectionalLight(0xa8ccff, 0.7); fill.position.set(5, 1, 4); scene.add(fill);
-    const rim = new THREE.DirectionalLight(0xdfeeff, 1.1); rim.position.set(2, 3, -6); scene.add(rim);
+    // the shelf's light (ps1.js createMount, calmed down by makeShelf); open() copies the live values over
+    // and turns the rig with the shelf camera's view, so the case is lit the same as on the shelf
+    const lg = new THREE.Group(); scene.add(lg);
+    const lights = [new THREE.AmbientLight(0xffffff, 0.75), new THREE.HemisphereLight(0xcfe6ff, 0xb9cf9a, 1.0),
+      new THREE.DirectionalLight(0xfff3dc, 2.1 * 0.8), new THREE.DirectionalLight(0xa8ccff, 0.8 * 0.8), new THREE.DirectionalLight(0xdfeeff, 1.4 * 0.8)];
+    lights[2].position.set(-3, 5, 6); lights[3].position.set(5, 1, 4); lights[4].position.set(2, 3, -6);
+    lg.add(...lights);
     const cam = new THREE.PerspectiveCamera(FOV, 1, 0.3, 40);
-    cam.position.set(0, 0, CAMZ);
+    cam.position.set(0, 0, CAMZ); cam.updateMatrixWorld();
 
     const root = new THREE.Group(); scene.add(root);
     const model = gltf.scene; root.add(model);
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(model);   // the closed case, in the root's own units
     const upper = model.getObjectByName("upper"), inlay = model.getObjectByName("inlay"), disc = model.getObjectByName("disc");
     const mats = {};
     model.traverse((o) => {
@@ -180,47 +193,25 @@
     const discR = (dbox.max.x - dbox.min.x) / 2;
     const cdBase = mats.CD_label.map && mats.CD_label.map.image;   // the original disc print: its hub is kept
 
-    // the hole puncher: a full-screen pass that cuts the canvas open (alpha) from a centre outwards,
-    // in whole 3 px pixels, with a ragged two-tone green edge
-    const fxCommon = {
-      uniforms: { uP: { value: 0 }, uC: { value: new THREE.Vector2() }, uR: { value: 1 } },
-      vertexShader: "void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }",
-      depthTest: false, depthWrite: false, transparent: true,
-    };
-    const FS = `uniform float uP; uniform vec2 uC; uniform float uR;
-      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + 1.0), f.x), f.y); }
-      void main(){
-        vec2 q = floor(gl_FragCoord.xy);
-        float r = length(q - uC) / uR;
-        float thr = r * 0.8 + vn(q / 12.0) * 0.13 + vn(q / 3.0) * 0.03 + h(floor(q / 2.0)) * 0.012;
-        float p = uP * 1.12 - 0.04;
-        #ifdef EDGE
-          float d = p - thr;
-          if (d < 0.0 || d > 0.032 || uP <= 0.0 || uP >= 1.0) discard;
-          gl_FragColor = d < 0.014 ? vec4(0.608, 0.941, 0.043, 1.0) : vec4(0.063, 0.486, 0.063, 1.0);
-        #else
-          gl_FragColor = vec4(0.0, 0.0, 0.0, step(thr, p - 0.032));
-        #endif
-      }`;
-    const punchM = new THREE.ShaderMaterial({ ...fxCommon, fragmentShader: FS,
-      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
-      blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-      blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor });
-    const edgeM = new THREE.ShaderMaterial({ ...fxCommon, uniforms: punchM.uniforms, fragmentShader: FS, defines: { EDGE: 1 }, blending: THREE.NormalBlending });
-    const fx = new THREE.Scene();
-    const quad = new THREE.PlaneGeometry(2, 2);
-    for (const [m, o] of [[punchM, 0], [edgeM, 1]]) { const q = new THREE.Mesh(quad, m); q.frustumCulled = false; q.renderOrder = o; fx.add(q); }
+    // the reveal's passes: one full-screen picture of the page at a time, hard pixels
+    const none = new THREE.CanvasTexture(Object.assign(document.createElement("canvas"), { width: 2, height: 2 }));
+    const quadM = new THREE.MeshBasicMaterial({ map: none, depthTest: false, depthWrite: false, toneMapped: false });
+    const qScene = new THREE.Scene(), qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const qm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), quadM); qm.position.z = -0.5; qm.frustumCulled = false; qScene.add(qm);
 
-    G = { THREE, renderer, glc, scene, cam, root, model, upper, inlay, disc, paper, mats, P0, N0, front, discRest, discR, cdBase, fx, punchU: punchM.uniforms,
+    const c = box.getCenter(new THREE.Vector3()), hs = box.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+    G = { THREE, renderer, glc, scene, cam, root, model, upper, inlay, disc, paper, mats, P0, N0, front, discRest, discR, cdBase,
+      lg, lights, quadM, qScene, qCam, box: { c, hs }, Pov: new THREE.Matrix4(),
       qFace: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI),
-      zAxis: new THREE.Vector3(0, 0, 1), m4: new THREE.Matrix4(), v: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), s: new THREE.Vector3(),
-      covers: new Map(), w: 0, h: 0 };
+      qBackInv: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI), qI: new THREE.Quaternion(),
+      zAxis: new THREE.Vector3(0, 0, 1), m4: new THREE.Matrix4(), m5: new THREE.Matrix4(), m6: new THREE.Matrix4(),
+      v: new THREE.Vector3(), v2: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), q3: new THREE.Quaternion(),
+      s: new THREE.Vector3(), e: new THREE.Euler(), boxes: new WeakMap(),
+      covers: new Map(), w: 0, h: 0, aw: 0, ah: 0 };
     // compile every shader and upload the meshes now, so the first real frame doesn't stall
     renderer.setSize(64, 40, false);
-    renderer.compile(scene, cam); renderer.compile(fx, cam);
-    renderer.setClearColor(BG, 1); renderer.clear(); renderer.render(scene, cam); renderer.render(fx, cam);
+    renderer.compile(scene, cam); renderer.compile(qScene, qCam);
+    renderer.setClearColor(0, 0); renderer.clear(); renderer.render(scene, cam); renderer.render(qScene, qCam);
     return G;
   }
 
@@ -267,9 +258,10 @@
     g.drawImage(im, x0 * kx, (1024 - y1) * ky, (x1 - x0) * kx, (y1 - y0) * ky, dx, 0, dw, dh);
     g.restore();
   }
-  // the insert's texture (1024 x 512, the model's own UV layout): back | spine | front of the wrap
+  // the insert's texture (2048 x 1024, the model's own UV layout): back | spine | front of the wrap.
+  // Big enough that the front gets every pixel of the cover file (726 px of it over 800), as sharp as on the shelf
   function labelCanvas(im) {
-    const W = 1024, H = 512, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const W = 2048, H = 1024, c = document.createElement("canvas"); c.width = W; c.height = H;
     const g = c.getContext("2d");
     g.imageSmoothingQuality = "high";
     g.fillStyle = WRAP.ink; g.fillRect(0, 0, W, H);
@@ -302,7 +294,7 @@
   }
   // the disc: the front art printed on it, a silver rim, the model's own hub and clear middle
   function discCanvas(im, base) {
-    const S = 512, c = document.createElement("canvas"); c.width = c.height = S;
+    const S = 1024, c = document.createElement("canvas"); c.width = c.height = S;
     const g = c.getContext("2d"), m = S / 2, r = 0.427 * S;
     g.imageSmoothingQuality = "high";
     g.fillStyle = "#0b0d0b"; g.fillRect(0, 0, S, S);
@@ -312,31 +304,126 @@
     const fw = 726, fh = 1024 - WRAP.top, w = 2 * r * 1.02, h = w * fh / fw;
     blit(g, im, WRAP.front, [WRAP.top, 1024], m - w / 2, m - h / 2 - r * 0.04, w, h);
     g.restore();
-    g.lineWidth = 5; g.strokeStyle = "#c9d0d4";
-    g.beginPath(); g.arc(m, m, r - 2.5, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 10; g.strokeStyle = "#c9d0d4";
+    g.beginPath(); g.arc(m, m, r - 5, 0, Math.PI * 2); g.stroke();
     // the hub: copied from the model's own disc print
     const hr = 0.098 * S;
     g.save(); g.beginPath(); g.arc(m, m, hr, 0, Math.PI * 2); g.clip();
     if (base && (base.width || base.naturalWidth)) g.drawImage(base, 0, 0, S, S);
     else { g.fillStyle = "#b9c0c6"; g.fillRect(0, 0, S, S); }
     g.restore();
-    g.lineWidth = 4; g.strokeStyle = "#0b0d0b";
+    g.lineWidth = 8; g.strokeStyle = "#0b0d0b";
     g.beginPath(); g.arc(m, m, hr, 0, Math.PI * 2); g.stroke();
     return c;
   }
 
-  /* ------------------------------------------------------------------ overlay */
-  function sizes() {
-    const cw = Math.ceil(innerWidth / PX), ch = Math.ceil(innerHeight / PX);
-    const el = cur.el, cv = el.querySelector(".cv-gl");
-    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; cur.g2 = cv.getContext("2d"); }
-    cv.style.width = cw * PX + "px"; cv.style.height = ch * PX + "px";
-    if (G && (G.w !== cw || G.h !== ch)) { G.renderer.setSize(cw, ch, false); G.cam.aspect = cw / ch; G.cam.updateProjectionMatrix(); G.w = cw; G.h = ch; }
-    return { cw, ch };
+  /* ------------------------------------------------------------------ the shelf case, as ps1.js draws it */
+  // its mount and its case's parts (ps1.js keeps them on window.PS1.mounts[].model.debug.cases)
+  function shelfOf(a, opts) {
+    if (opts.pose) return opts.pose();             // a direct hook from ps1.js, when it has one
+    const ms = window.PS1 && window.PS1.mounts;
+    const m = ms && ms.find((x) => x.type === "shelf" && x.el.contains(a));
+    const cases = m && m.model && m.model.debug && m.model.debug.cases;
+    if (!cases || !m.camera) return null;
+    const i = [...m.el.querySelectorAll(".cards a")].indexOf(a);
+    const part = cases[i] && cases[i].parts && cases[i].parts[0];
+    return part && part.scaleG ? { m, obj: part.scaleG } : null;
   }
-  // where things go, in world units: the start (the shelf case), the middle, the disc filling the screen
+  // the box of the shelf's model in the frame of its scale group (once per case)
+  function shelfBox(obj) {
+    if (G.boxes.has(obj)) return G.boxes.get(obj);
+    const { THREE } = G, inv = obj.matrixWorld.clone().invert(), b = new THREE.Box3(), bb = new THREE.Box3(), mm = new THREE.Matrix4();
+    obj.traverse((o) => {
+      if (!o.isMesh || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      bb.copy(o.geometry.boundingBox).applyMatrix4(mm.multiplyMatrices(inv, o.matrixWorld)); b.union(bb);
+    });
+    // our case is a different model (an Xbox One case, a little wider and with a green band): it is
+    // stretched to the shelf case's box at the start, and the stretch eases out on the way
+    const hs = b.getSize(new THREE.Vector3()).multiplyScalar(0.5), c = b.getCenter(new THREE.Vector3());
+    const k = new THREE.Vector3(hs.x / G.box.hs.x, hs.y / G.box.hs.y, hs.z / G.box.hs.z);
+    const r = { k, t: c.clone().sub(G.box.c.clone().multiply(k)) };
+    G.boxes.set(obj, r);
+    return r;
+  }
+  // the start: where the shelf case is right now, in front of our camera, and the projection that puts
+  // it on exactly the same window pixels as the shelf camera does (its fov, its mount's place on the page)
+  function start() {
+    const S = cur.S, sh = cur.shelf;
+    if (sh) {
+      const { m, obj } = sh, r = m.el.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+      if (r.width > 4 && r.height > 4) {
+        G.m5.set(r.width / W, 0, 0, (2 * r.left + r.width) / W - 1, 0, r.height / H, 0, 1 - (2 * r.top + r.height) / H, 0, 0, 1, 0, 0, 0, 0, 1);
+        S.P.multiplyMatrices(G.m5, m.camera.projectionMatrix);
+        const e = S.P.elements, o = G.Pov.elements;
+        e[2] = o[2]; e[6] = o[6]; e[10] = o[10]; e[14] = o[14];   // our near / far
+        const bx = shelfBox(obj);
+        G.m6.compose(bx.t, G.qI, bx.k);
+        S.M.multiplyMatrices(m.camera.matrixWorldInverse, obj.matrixWorld).multiply(G.m6).premultiply(G.cam.matrixWorld);
+        S.M.decompose(S.p, S.q, S.s);
+        S.c.copy(S.q).multiply(G.qBackInv);         // what the shelf adds to our "facing away" start (its camera's tilt, the case's turn)
+        return S;
+      }
+    }
+    // no shelf case (a plain card link, the keyboard): small, from the bottom middle, facing away
+    const A = cur.A;
+    S.P.copy(G.Pov); S.p.set(A.x0, A.y0, 0); S.s.setScalar(A.s0); S.c.identity();
+    return S;
+  }
+  // the shelf's light, turned with its camera into our view
+  function lightsFrom(sh) {
+    G.lg.quaternion.identity();
+    if (!sh) return;
+    const src = [];
+    sh.m.scene && sh.m.scene.traverse((o) => { if (o.isLight) src.push(o); });
+    if (src.length === G.lights.length && src.every((o, i) => o.type === G.lights[i].type)) {
+      src.forEach((o, i) => {
+        const d = G.lights[i]; d.color.copy(o.color); d.intensity = o.intensity; d.position.copy(o.position);
+        if (o.groundColor) d.groundColor.copy(o.groundColor);
+      });
+    }
+    G.m4.multiplyMatrices(G.cam.matrixWorld, sh.m.camera.matrixWorldInverse).decompose(G.v, G.lg.quaternion, G.s);
+  }
+
+  // the shelf's own case, copied (same model, same materials and cover): it is what flies until the case
+  // turns edge-on, where our Xbox One case (the one that opens) takes over
+  function ghost(sh) {
+    if (G.ghost) { G.root.remove(G.ghost); G.ghost = null; }
+    if (!sh) return;
+    const g = new G.THREE.Group();
+    for (const ch of sh.obj.children) g.add(ch.clone(true));
+    g.traverse((o) => { o.visible = true; o.layers.set(0); });
+    G.ghost = g; G.ghostBox = shelfBox(sh.obj);
+    G.root.add(g);
+  }
+  // which of the two cases shows, and the copy's own stretch: none at the start (it is the shelf case),
+  // and it keeps its shape while the box eases from the shelf's proportions to ours
+  function ghostAt(e1) {
+    const on = !!G.ghost && e1 < 0.5;
+    G.model.visible = !on; G.disc.visible = !on;
+    if (!G.ghost) return;
+    G.ghost.visible = on;
+    const { k, t } = G.ghostBox, f = G.v2;
+    f.set(lerp(1, k.x, e1) / k.x, lerp(1, k.y, e1) / k.y, lerp(1, k.z, e1) / k.z);
+    G.ghost.scale.copy(f);
+    G.ghost.position.copy(t).multiply(f).negate();
+  }
+
+  /* ------------------------------------------------------------------ overlay */
+  // the canvas: at the shelf's pixel while things fly (step = false), at 3 px while the reveal steps
+  function setMode(step) {
+    const W = innerWidth, H = innerHeight, c = G.glc;
+    const w = step ? Math.ceil(W / PX) : Math.max(16, Math.round(W * cur.fine));
+    const h = step ? Math.ceil(H / PX) : Math.max(16, Math.round(H * cur.fine));
+    if (G.w !== w || G.h !== h) { G.renderer.setSize(w, h, false); G.w = w; G.h = h; }
+    const cw = (step ? w * PX : W) + "px", ch = (step ? h * PX : H) + "px";
+    if (c.style.width !== cw) c.style.width = cw;
+    if (c.style.height !== ch) c.style.height = ch;
+    if (G.aw !== W || G.ah !== H) { G.cam.aspect = W / H; G.cam.updateProjectionMatrix(); G.Pov.copy(G.cam.projectionMatrix); G.aw = W; G.ah = H; }
+  }
+  // where things go, in world units: the fallback start, the middle, the disc filling the screen
   function params(rect) {
-    const { cw, ch } = sizes(), W = cw * PX, H = ch * PX;
+    const W = innerWidth, H = innerHeight;
     const k = (2 * CAMZ * Math.tan(FOV * Math.PI / 360)) / H;   // world units per CSS px at the case
     const sC = Math.min(H * 0.62, W * 0.8 / 0.79) * k;          // closed: as big as fits
     const sO = Math.min(H * 0.62, W * 0.9 / OPEN_W) * k;         // open: both halves fit
@@ -346,47 +433,161 @@
     } else { A.s0 = sC * 0.3; A.x0 = 0; A.y0 = -H * 0.28 * k; }
     const Rw = G.discR * sO;
     A.dFill = Rw / (Math.tan(FOV * Math.PI / 360) * Math.hypot(1, W / H)) * 0.9;
-    A.uR = Math.hypot(cw, ch) / 2;
     return A;
   }
+  // everything that depends on where it opens from (again on close: the window may have changed)
+  function setup() {
+    const { THREE } = G;
+    cur.shelf = shelfOf(cur.a, cur.opts);
+    const fine = cur.shelf && cur.shelf.m.lw / cur.shelf.m.w;
+    cur.fine = fine > 0.2 && fine < 4 ? fine : FINE;
+    cur.S = cur.S || { P: new THREE.Matrix4(), M: new THREE.Matrix4(), p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3(), c: new THREE.Quaternion() };
+    lightsFrom(cur.shelf);
+    ghost(cur.shelf);
+    G.aw = 0; setMode(false);
+    cur.A = params(cur.opts.rect ? cur.opts.rect() : null);
+    const c = G.glc;
+    c.className = "cv-gl"; c.setAttribute("aria-hidden", "true");
+    if (c.parentNode !== cur.el) cur.el.append(c);
+  }
 
+  // the disc's turn: it speeds up out of the hub, then keeps going (it never stops while it is on screen)
+  function spinAt(t) {
+    const x = t - T.spin[0], r = T.spin[1];
+    return x <= 0 ? 0 : x < r ? SPIN * x * x / (2 * r) : SPIN * (x - r / 2);
+  }
   // set every moving part for timeline time t (seconds); the whole open is a pure function of t
   function pose(t) {
     const { root, upper, disc, m4, v, q, q2, s, zAxis } = G, A = cur.A;
     const e1 = io3(ph(t, T.fly)), e2 = io3(ph(t, T.open));
-    const sc = lerp(A.s0, lerp(A.sC, A.sO, e2), e1);
-    root.scale.setScalar(sc);
-    root.position.set(lerp(A.x0, 0, e1) - HINGE_X * sc * e2, lerp(A.y0, 0, e1), Math.sin(Math.PI * e1) * 0.9);
-    root.rotation.set(Math.sin(Math.PI * e1) * 0.28 - 0.08 * e2, Math.PI + Math.PI * e1 + 0.12 * e2, 0);
+    const S = start(), sc = lerp(A.sC, A.sO, e2);
+    root.scale.copy(S.s).lerp(G.v2.set(sc, sc, sc), e1);
+    root.position.copy(S.p).lerp(G.v2.set(-HINGE_X * sc * e2, 0, 0), e1);
+    root.position.z += Math.sin(Math.PI * e1) * 0.9;
+    G.e.set(Math.sin(Math.PI * e1) * 0.28 - 0.08 * e2, Math.PI + Math.PI * e1 + 0.12 * e2, 0);
+    root.quaternion.setFromEuler(G.e).premultiply(G.q3.copy(S.c).slerp(G.qI, e1));
+    // the view: the shelf's at the start, ours in the middle
+    const pm = G.cam.projectionMatrix.elements, a0 = S.P.elements, a1 = G.Pov.elements;
+    for (let i = 0; i < 16; i++) pm[i] = a0[i] + (a1[i] - a0[i]) * e1;
+    G.cam.projectionMatrixInverse.copy(G.cam.projectionMatrix).invert();
     upper.rotation.y = -Math.PI * e2;
     bend(Math.PI * e2);
+    ghostAt(e1);
     root.updateMatrixWorld(true);
     // the disc: rest place on the cover -> lifted out of the hub -> right in front of the camera
     m4.multiplyMatrices(upper.matrixWorld, G.discRest).decompose(v, q, s);
     const e3 = o3(ph(t, T.lift)), e4 = io3(ph(t, T.come)), pr = ph(t, T.reveal);
     v.z += e3 * 0.17 * s.x; v.y += e3 * 0.03 * s.x;
-    // come closer evenly in apparent size (interpolate 1/distance), and keep coming while the page opens
+    // come closer evenly in apparent size (interpolate 1/distance), and keep coming while the page loads
     const d0 = CAMZ - v.z, d1 = A.dFill;
     const d = 1 / lerp(1 / d0, 1 / d1, e4) * (1 - 0.3 * o3(pr));
     disc.position.set(v.x / d0 * (1 - e4) * d, v.y / d0 * (1 - e4) * d, CAMZ - d);
-    q2.setFromAxisAngle(zAxis, io3(ph(t, T.spin)) * 4 * Math.PI);
+    q2.setFromAxisAngle(zAxis, spinAt(t));
     disc.quaternion.copy(q).slerp(G.qFace, e4).multiply(q2);
     disc.scale.copy(s);
   }
-  // one frame: the 3D (optional), the backdrop, the holes, then the copy onto the page
-  function draw(t, o = {}) {
+
+  /* ------------------------------------------------------------------ the page, low-res, for the passes */
+  const sameOrigin = (u) => { try { return new URL(u, location.href).origin === location.origin; } catch (e) { return false; } };
+  const clear = (c) => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
+  function fit(g, src, iw, ih, r, mode) {
+    if (iw && ih && (mode === "cover" || mode === "contain")) {
+      const k = (mode === "cover" ? Math.max : Math.min)(r.width / iw, r.height / ih), w = iw * k, h = ih * k;
+      g.drawImage(src, r.left + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h);
+    } else g.drawImage(src, r.left, r.top, r.width, r.height);
+  }
+  // a quick drawing of what is on screen of the page: backgrounds, pictures, videos, canvases, and its
+  // text as lines in the text's colour (all a 24 / 12 / 6 / 3 px block needs)
+  function paint(g, root, W, H, pics) {
+    const range = document.createRange();
+    const visit = (el) => {
+      for (const ch of el.children) {
+        const s = getComputedStyle(ch);
+        if (s.display === "none" || +s.opacity < 0.05) continue;
+        const r = ch.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > H || r.right < 0 || r.left > W) { if (s.position !== "fixed" && s.position !== "sticky") continue; }
+        g.save();
+        if (+s.opacity < 1) g.globalAlpha = +s.opacity;
+        if (!clear(s.backgroundColor) && r.width && r.height) { g.fillStyle = s.backgroundColor; g.fillRect(r.left, r.top, r.width, r.height); }
+        const tag = ch.tagName.toUpperCase();
+        if (pics) try {
+          if (tag === "IMG" && ch.complete && ch.naturalWidth && sameOrigin(ch.currentSrc || ch.src)) fit(g, ch, ch.naturalWidth, ch.naturalHeight, r, s.objectFit);
+          else if (tag === "VIDEO" && ch.readyState >= 2 && sameOrigin(ch.currentSrc)) fit(g, ch, ch.videoWidth, ch.videoHeight, r, s.objectFit);
+          else if (tag === "CANVAS" && ch.width && ch.height) g.drawImage(ch, r.left, r.top, r.width, r.height);
+        } catch (e) {}
+        for (const n of ch.childNodes) {
+          if (n.nodeType !== 3 || !/\S/.test(n.data)) continue;
+          range.selectNodeContents(n);
+          g.globalAlpha *= 0.55; g.fillStyle = s.color;
+          for (const q of range.getClientRects()) g.fillRect(q.left, q.top + q.height * 0.2, q.width, q.height * 0.6);
+          g.globalAlpha /= 0.55;
+        }
+        g.restore();
+        if (tag !== "SVG" && tag !== "VIDEO" && tag !== "CANVAS") visit(ch);
+      }
+    };
+    visit(root);
+  }
+  // the page as it is on screen right now, and one picture of it per pass (each averaged down to its block size)
+  function makeSnap() {
+    const { THREE, renderer } = G, W = innerWidth, H = innerHeight, pw = Math.ceil(W / PX), ph = Math.ceil(H / PX);
+    const pe = pageEl(), c = document.createElement("canvas"), t0 = performance.now(); c.width = pw; c.height = ph;
+    const draw = (pics) => {
+      const g = c.getContext("2d");
+      g.setTransform(1 / PX, 0, 0, 1 / PX, 0, 0);
+      const bg = getComputedStyle(pe).backgroundColor;
+      g.fillStyle = clear(bg) ? "#111" : bg; g.fillRect(0, 0, W, H);
+      paint(g, pe, W, H, pics);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+    };
+    draw(true);
+    try { c.getContext("2d").getImageData(0, 0, 1, 1); } catch (e) { draw(false); }   // a picture from elsewhere got in: without pictures
+    if (cur.snap) cur.snap.forEach((t) => t.dispose());
+    cur.snap = PASSES.map((B) => {
+      let src = c;
+      if (B !== PX) {
+        src = document.createElement("canvas"); src.width = Math.ceil(W / B); src.height = Math.ceil(H / B);
+        const g = src.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+        g.drawImage(c, 0, 0, pw * PX / B, ph * PX / B);
+      }
+      const t = new THREE.CanvasTexture(src);
+      t.colorSpace = THREE.SRGBColorSpace; t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false;
+      t.repeat.set(pw * PX / (src.width * B), ph * PX / (src.height * B)); t.offset.set(0, 1 - t.repeat.y);   // block (0, 0) at the top left
+      renderer.initTexture(t);
+      return t;
+    });
+    cur.k = null;
+    stats.snapMs = Math.max(stats.snapMs || 0, Math.round(performance.now() - t0));
+  }
+  // step k of the reveal: the pass coming in fills the screen down to its band, over the pass before it (or the disc)
+  function passes(k) {
     const { renderer } = G;
-    const bg = o.bg ?? cur.bgFrom + (1 - cur.bgFrom) * o3(clamp01(t / 0.45));
-    const p = o.p ?? ph(t, T.reveal);
-    renderer.setClearColor(BG, bg); renderer.clear();
-    if (o.show3d !== false) { pose(t); G.root.visible = G.disc.visible = true; renderer.render(G.scene, G.cam); }
-    if (p > 0) {
-      G.punchU.uP.value = p; G.punchU.uC.value.set(G.w / 2, G.h / 2); G.punchU.uR.value = cur.A.uR;
-      renderer.render(G.fx, G.cam);
-    }
-    const g2 = cur.g2;
-    g2.clearRect(0, 0, G.w, G.h); g2.drawImage(G.glc, 0, 0);
+    let i = 0, j = k - 1;
+    while (i < BANDS.length - 1 && j >= BANDS[i]) { j -= BANDS[i]; i++; }
+    const quad = (t) => { G.quadM.map = t; renderer.render(G.qScene, G.qCam); };
+    if (i > 0) quad(cur.snap[i - 1]);
+    const cell = PASSES[i] / PX, rows = Math.ceil(G.h / cell);
+    const top = Math.min(G.h, Math.round(rows * (j + 1) / BANDS[i]) * cell);   // GL px from the top
+    renderer.setScissorTest(true); renderer.setScissor(0, G.h - top, G.w, top);
+    quad(cur.snap[i]);
+    renderer.setScissorTest(false);
+  }
+
+  // one frame. Before the reveal: the 3D at the shelf's pixel. From it on, a step every 1/12 s: 3D at 3 px
+  // (k = 0), the passes over it (1 ..), the page itself (the last one, the canvas off)
+  function draw(t, o = {}) {
+    const { renderer } = G, R0 = T.reveal[0];
+    const k = t >= R0 - 1e-9 ? Math.min(NSTEP - 1, Math.floor((t - R0) * FPS + 1e-6)) : -1;
     cur.t = t;
+    if (k >= 0 && k === cur.k && !o.force) return;   // still the same step
+    cur.k = k;
+    if (k === NSTEP - 1 && cur.page) { showPage(true); showGl(false); return; }
+    showGl(true);
+    if (cur.shown) showPage(false);
+    setMode(k >= 0);
+    renderer.setScissorTest(false); renderer.setClearColor(0, 0); renderer.clear();
+    if (o.show3d !== false) { pose(k >= 0 ? R0 + k / FPS : t); renderer.render(G.scene, G.cam); }
+    if (k >= 1 && cur.snap) passes(k);
   }
 
   // play timeline time from -> to (to < from plays it backwards), fn(t) per frame; frame times go to stats[name]
@@ -436,8 +637,7 @@
     const el = document.createElement("div");
     el.className = "cv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.tabIndex = -1;
     el.setAttribute("aria-label", a.querySelector(".card-title")?.textContent.trim() || slug);
-    el.innerHTML = `<div class="cv-page" tabindex="-1"><div class="cv-body"></div></div><button type="button" class="cv-close"><i>B</i>Back</button>
-      <canvas class="cv-gl" aria-hidden="true" width="2" height="2"></canvas>`;
+    el.innerHTML = `<div class="cv-page" tabindex="-1"><div class="cv-body"></div></div><button type="button" class="cv-close" aria-label="Back"><i>B</i><span>Back</span></button>`;
     document.body.append(el);
     document.documentElement.classList.add("cv-open");
     return el;
@@ -452,7 +652,6 @@
   addEventListener("touchmove", noScroll, { passive: false });
 
   const pageEl = () => cur.el.querySelector(".cv-page");
-  const glEl = () => cur.el.querySelector(".cv-gl");
   function errorPage(href) {
     const main = document.createElement("main");
     main.className = "cv-err";
@@ -473,7 +672,7 @@
     if (!page.err && window.ProjectPage?.mount) try { window.ProjectPage.mount(page.main); } catch (e) {}
   }
   const showPage = (on) => { cur.shown = on; pageEl().style.visibility = on ? "visible" : "hidden"; };
-  const showGl = (on) => { glEl().style.visibility = on ? "" : "hidden"; };   // no layout either way
+  const showGl = (on) => { if (G) G.glc.style.visibility = on ? "" : "hidden"; };   // no layout either way
   // the page is up: the rest of the site sleeps, except the music player
   const KEEP = ".ipod3d, .ipod, .ipod-dim";
   function settle() {
@@ -487,13 +686,35 @@
     busy = false;
   }
   const pause = (on) => dispatchEvent(new CustomEvent("cv:pause", { detail: on }));
+  // the hand-over at the shelf: the overlay's case and the shelf's sit at the same pose; ours fades in or out over a few frames
+  async function crossfade(a, b) {
+    const el = cur.el;
+    for (let i = 1; i <= FADE; i++) {
+      G.glc.style.opacity = String(a + (b - a) * i / FADE);
+      draw(0, { force: true });
+      await nextFrame();
+      if (!cur || cur.el !== el) return;
+    }
+  }
+  const held = (name) => { const f = window.CaseView.freeze; return f && f[name]; };   // tests: stop on a hand-over frame
 
   /* ------------------------------------------------------------------ open / close */
+  // the first click: the page, the 3D, the cover, and one frame drawn at the real size so nothing is
+  // uploaded or compiled on the second click
   function prefetch(a) {
     const href = a && a.getAttribute("href");
     if (!slugOf(href || "")) return;
     getPage(href);
-    warm().then((g) => g && coverFor(a));
+    warm().then((g) => g && coverFor(a)).then((c) => {
+      if (!c || cur) return;
+      use(c);
+      const { renderer } = G, W = innerWidth, H = innerHeight;
+      G.root.visible = true;
+      ghost(shelfOf(a, {}));                     // the shelf case's materials get compiled here too
+      if (G.ghost) G.ghost.visible = true;
+      renderer.setSize(Math.round(W * FINE), Math.round(H * FINE), false); G.w = G.h = 0;
+      renderer.setClearColor(0, 0); renderer.clear(); renderer.render(G.scene, G.cam);
+    });
   }
 
   async function open(a, opts = {}) {
@@ -504,7 +725,7 @@
     for (const k of Object.keys(stats)) delete stats[k];
     const pageP = getPage(href);
     const el = overlay(a, slug);
-    cur = { a, opts, el, slug, from: slug, href, bgFrom: 0, t: 0 };
+    cur = { a, opts, el, slug, from: slug, href, t: 0, k: null };
     if (!history.state || history.state.cv !== slug) history.pushState({ cv: slug }, "", "#" + slug);
     el.focus({ preventScroll: true });
     const g = await waiting(warm().then(async (g) => { if (g) await coverFor(a).then((c) => c && use(c)); return g; }));
@@ -512,30 +733,31 @@
     if (!g) {                                      // reduced motion or no WebGL: just the page
       const page = await waiting(pageP);
       if (!cur || cur.el !== el) return;
-      showGl(false); fill(page || errorPage(href)); showPage(true); settle(); return;
+      fill(page || errorPage(href)); showPage(true); settle(); return;
     }
-    if (cur.waited) cur.bgFrom = 1;                // the loading screen was already dark: no fade back from clear
-    cur.A = params(opts.rect ? opts.rect() : null);
+    setup();
     pageP.then((p) => { if (p && cur && cur.el === el && !cur.page) fill(p); });
     await nextFrame();                             // let a page that is already fetched be laid out first
     if (!cur || cur.el !== el) return;
-    draw(0);
+    G.glc.style.opacity = "0";
+    await crossfade(0, 1);
+    if (!cur || cur.el !== el) return;
     if (opts.hide) opts.hide(true);
     let paused = false;
     await run("open", 0, T.reveal[0], (t) => {
       draw(t);
-      if (!paused && t > 0.3) { paused = true; pause(true); }   // the backdrop hides the site by now
-      if (cur.page && !cur.shown && t >= T.page) showPage(true);
+      if (!paused && t > 0.3) { paused = true; pause(true); }   // the shelf has drawn its empty place by now: it can sleep
     });
     if (!cur.page) {
       const page = await waiting(pageP);
       if (!cur || cur.el !== el) return;
       if (!cur.page) fill(page || errorPage(href));
-      showPage(true); await nextFrame();
+      await nextFrame();
     }
-    if (!cur.shown) showPage(true);
     if (!paused) pause(true);
+    makeSnap();
     await run("open", T.reveal[0], T.end, draw);
+    if (!cur || cur.el !== el) return;
     cur.stats = report("open");
     settle();
   }
@@ -549,46 +771,55 @@
     el.classList.remove("cv-on");
     for (const v of el.querySelectorAll("video, audio")) v.pause();   // the page's clips only
     el.focus({ preventScroll: true });
-    const same = cur.slug === cur.from && opts.rect && G && cur.A;
-    if (G && !RM) {
-      showGl(true);
+    const same = cur.slug === cur.from && G && cur.A && (opts.rect || cur.shelf);
+    const unInert = () => { for (const x of document.querySelectorAll("[data-cv-inert]")) { x.inert = false; delete x.dataset.cvInert; } };
+    if (G && !RM && cur.A) {
       if (same) {
-        cur.A = params(opts.rect());                // back to where the shelf case is now
-        cur.bgFrom = 0;
+        setup();                                  // back to where the shelf case is now
+        makeSnap();
         draw(T.end);
+        await run("close", T.end, T.reveal[0], draw);
         let woke = false;
-        await run("close", T.end, 0, (t) => {
+        await run("close", T.reveal[0], 0, (t) => {
           draw(t);
-          if (cur.shown && t < T.page) showPage(false);
           if (!woke && t < 0.6) { woke = true; pause(false); }   // the shelf and the aurora draw again just before they show
         }, CLOSE_SPEED);
         if (!woke) pause(false);
-      } else {                                    // another page by now, or no shelf case: the pixels close over it and open on the site
-        if (!cur.A) cur.A = params(null);
-        await run("close", 1, 0, (p) => draw(T.end, { show3d: false, bg: 1, p }), 1 / 0.32);
-        showPage(false); pause(false);
-        await run("close", 0, 1, (p) => draw(T.end, { show3d: false, bg: 1, p }), 1 / 0.36);
+        // the hand-back: our last frame holds where the shelf case is, the shelf draws its case under it,
+        // the site wakes up (a restyle, while nothing moves), then ours fades out
+        if (opts.hide) opts.hide(false);
+        draw(0, { force: true }); await nextFrame();
+        unInert();
+        draw(0, { force: true }); await nextFrame();
+        if (held("hand")) return;
+        await crossfade(1, 0);
+      } else {                                    // another page by now, or no shelf case: the page goes back to blocks and they clear off the site
+        pause(false);
+        makeSnap();
+        draw(T.end);
+        await run("close", T.end, T.reveal[0], (t) => draw(t, { show3d: false }));
       }
     } else pause(false);
     if (opts.hide) opts.hide(false);
     if (cur.main && window.ProjectPage?.unmount) try { window.ProjectPage.unmount(cur.main); } catch (e) {}
-    if (G && !RM) { await nextFrame(); await nextFrame(); }   // the shelf draws its case again before ours goes
-    for (const x of document.querySelectorAll("[data-cv-inert]")) { x.inert = false; delete x.dataset.cvInert; }   // after the motion: it restyles the whole site
-    window.CaseView.lastStats = { open: cur.stats, close: report("close"), swap: report("swap") };
+    unInert();
+    window.CaseView.lastStats = { open: cur.stats, close: report("close"), swap: report("swap"), snapMs: stats.snapMs };
     el.remove();
+    if (G) G.glc.style.opacity = "";
     document.documentElement.classList.remove("cv-open");
     const a = cur.a; cur = null; busy = false;
     if (!opts.rect) a.focus?.({ preventScroll: true });
   }
 
-  async function swap(href, slug) {               // "Next: ..." inside the page: pixels close over it, the new page opens out
+  async function swap(href, slug) {               // "Next: ..." inside the page: it goes back to 24 px blocks, the new one loads from them
     busy = true;
     cur.el.classList.remove("cv-on");
     const pageP = getPage(href);
     const fx = G && !RM && cur.A;
+    const mid = T.reveal[0] + BANDS[0] / FPS;     // the 24 px pass covers the whole screen from here
     if (fx) {
-      showGl(true);
-      await run("swap", 1, 0, (p) => draw(T.end, { show3d: false, bg: 1, p }), 1 / 0.3);
+      makeSnap(); draw(T.end);
+      await run("swap", T.end, mid, (t) => draw(t, { show3d: false }));
     }
     const page = (await waiting(pageP)) || errorPage(href);
     if (!cur) return;
@@ -596,9 +827,10 @@
     history.replaceState({ cv: slug }, "", "#" + slug);
     if (fx) {
       await nextFrame();
-      await run("swap", 0, 1, (p) => draw(T.end, { show3d: false, bg: 1, p }), 1 / 0.4);
+      makeSnap(); draw(mid, { show3d: false });
+      await run("swap", mid, T.end, (t) => draw(t, { show3d: false }));
       showGl(false);
-    }
+    } else showPage(true);
     cur.el.classList.add("cv-on");
     cur.el.querySelector(".cv-close").focus({ preventScroll: true });
     busy = false;
@@ -628,7 +860,8 @@
   addEventListener("resize", () => {
     if (!cur || !cur.A || !G) return;
     cur.A = params(cur.opts.rect && cur.slug === cur.from ? cur.opts.rect() : null);
-    if (busy && !raf) draw(cur.t);
+    if (busy && cur.snap && cur.k >= 1) makeSnap();   // the passes are drawn for the window's size
+    if (busy && !raf) draw(cur.t, { force: true });
   });
 
   document.addEventListener("click", (e) => {
