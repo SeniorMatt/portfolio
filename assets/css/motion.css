@@ -1,0 +1,32 @@
+/* motion.js helpers. Everything here hangs on classes that motion.js adds, so the page is
+   complete without JS and with prefers-reduced-motion (motion.js then adds nothing). */
+
+/* before the intro takes over: hide the hero's pieces. Safety net: the hold only lasts 3 s. */
+@keyframes mo-hold { from, to { opacity: 0; } }
+.mo-pre .hero > .piece, .mo-pre .headline, .mo-pre .laptop-wrap, .mo-pre .owl, .mo-pre .dream, .mo-pre .hero-note,
+.mo-pre header.top, .mo-pre .comic .tl, .mo-pre .comic .tr, .mo-pre .ipod3d { animation: mo-hold 3s linear; }
+
+/* waiting to be revealed when scrolled to (motion.js removes the class and plays the reveal) */
+.mo .mo-wait { opacity: 0; }
+
+/* stamped letters */
+.mo-word { display: inline-block; white-space: nowrap; }
+.mo-ch { display: inline-block; transform-origin: 50% 80%; }
+
+/* the pinned hero: a wrapper gives it room to stay while the ThinkPad travels */
+.mo-pinned .mo-pin::after { content: ""; display: block; height: var(--mo-pin, 0px); } /* sticky needs the room inside the content box */
+.mo-pinned .mo-pin > .hero { position: sticky; top: var(--mo-stick, 0px); }
+.mo-pinned .laptop-wrap { will-change: translate, scale; }
+
+/* a hair of layout change so ps1.js re-measures a 3D canvas after a scale change */
+.mo-refit { padding-right: .05px !important; }
+
+/* comic burst behind "Work" */
+.mo .work > h2 { position: relative; }
+.mo-burst {
+  position: absolute; z-index: -1; left: -.35em; top: 50%; width: 2.6em; aspect-ratio: 1; margin-top: -1.3em;
+  background:
+    radial-gradient(circle, var(--ink) 30%, transparent 33%) 0 0 / 9px 9px,
+    var(--lime);
+  pointer-events: none;
+}

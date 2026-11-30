@@ -9,6 +9,9 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/ps1.css">
 <link rel="stylesheet" href="assets/css/shelf.css">
+<link rel="stylesheet" href="assets/css/motion.css">
+<script src="assets/js/motion.js"></script>
+<link rel="stylesheet" href="assets/css/about.css">
 </head>
 <body>
 
@@ -17,6 +20,7 @@
   <nav aria-label="Main">
     <a href="#work">Work</a>
     <a href="#about">About</a>
+    <a href="#opensource">Linux</a>
     <a href="#contact">Contact</a>
   </nav>
 </header>
@@ -127,23 +131,120 @@
 </section>
 
 <!-- ABOUT -->
-<section id="about" class="spread about">
-  <figure class="print polaroid foil">
-    <span class="tape"></span>
-    <img src="assets/img/me-drawing.webp" alt="A drawing of me at my ThinkPad" width="800" height="800" loading="lazy">
-    <figcaption>me, at my ThinkPad</figcaption>
-  </figure>
+<section id="about" class="spread about" aria-labelledby="about-h">
+  <div class="ab-top">
+    <figure class="print polaroid foil">
+      <span class="tape"></span>
+      <img src="assets/img/me-drawing.webp" alt="A drawing of me at my ThinkPad" width="800" height="800" loading="lazy">
+      <figcaption>me, at my ThinkPad</figcaption>
+    </figure>
 
-  <div class="facts">
-    <h2>About <em>me</em></h2>
-    <p class="lead">I’m Matthew, 17. I grew up in Moscow and live in Almaty. I make games in Godot with C#, and in C for the Playdate.</p>
+    <div class="facts">
+      <h2 id="about-h">About <em>me</em></h2>
+      <p class="lead">I’m Matthew, 17. I make games in Godot with C#, and in C for the Playdate.</p>
+
+      <ul class="ab-notes">
+        <li class="n-city"><img src="assets/img/icons/almaty.png" alt="" width="96" height="56"><p>I grew up in Moscow. I’ve lived in <b>Almaty</b> since 2022.</p></li>
+        <li class="n-school"><img src="assets/img/icons/school.png" alt="" width="96" height="54"><p>I studied at Wunder school and finished all 11 grades.</p></li>
+        <li class="n-pc"><img src="assets/img/icons/thinkpad.png" alt="" width="76" height="80"><p>I run Linux on a ThinkPad T61.</p></li>
+        <li class="n-music"><span class="ic2"><img src="assets/img/icons/guitar.png" alt="" width="96" height="106"><img src="assets/img/icons/piano.png" alt="" width="96" height="52"></span><p>I taught myself <b>guitar</b>. Then I taught myself <b>piano</b>.</p></li>
+        <li class="n-lang"><span class="langs" aria-hidden="true"><i>RU</i><i>EN</i><i>DE</i></span><p>I speak Russian and English, and I’m learning German. I’ve also taught English at a school.</p></li>
+      </ul>
+    </div>
+
+    <div class="guitar-wrap">
+      <div class="ps1" data-model="guitar" data-src="assets/3d/models/strat_sf.glb" data-rot-x="90" data-rot-y="166" aria-label="An electric guitar like mine, in 3D">
+        <img src="assets/img/guitar.webp" alt="My electric guitar with doodles on the pickguard" width="500" height="1100" loading="lazy">
+      </div>
+      <p class="hand">my guitar, drawn on by me</p>
+    </div>
   </div>
 
-  <div class="guitar-wrap">
-    <div class="ps1" data-model="guitar" data-src="assets/3d/models/strat_sf.glb" data-rot-x="90" data-rot-y="166" aria-label="An electric guitar like mine, in 3D">
-      <img src="assets/img/guitar.webp" alt="My electric guitar with doodles on the pickguard" width="500" height="1100" loading="lazy">
+  <div class="win ab-path">
+    <div class="win-bar" aria-hidden="true"><span>path.sav</span><i>_</i><i>□</i><i>×</i></div>
+    <div class="win-body">
+      <h3 id="path-h">How I got to Godot</h3>
+      <ol class="path" aria-labelledby="path-h">
+        <li class="step"><span class="tile"><img src="assets/img/icons/scratch.png" alt="" width="60" height="64"></span>
+          <span class="lv">Level 1</span><strong>Scratch</strong><span class="what">Where it started. Blocks, a cat, and my first little games.</span></li>
+        <li class="step"><span class="tile"><img src="assets/img/icons/minecraft.png" alt="" width="52" height="62"></span>
+          <span class="lv">Level 2</span><strong>Minecraft mods</strong><span class="what">My first time changing a real game.</span></li>
+        <li class="step"><span class="tile"><img src="assets/img/icons/unity.png" alt="" width="52" height="58"></span>
+          <span class="lv">Level 3</span><strong>Unity</strong><span class="what">My first real engine. This is where I learned C#.</span></li>
+        <li class="step now"><span class="tile"><img src="assets/img/icons/godot.png" alt="" width="60" height="56"></span>
+          <span class="lv">Level 4</span><strong>Godot + C#</strong><span class="what">I taught myself Godot with C# (Mono). I’m still here.</span>
+          <span class="here">you are here</span></li>
+      </ol>
     </div>
-    <p class="hand">my guitar, drawn on by me</p>
+  </div>
+</section>
+
+<!-- OPEN SOURCE -->
+<section id="opensource" class="spread oss" aria-labelledby="oss-h">
+  <header class="oss-head">
+    <img class="tux" src="assets/img/icons/tux.png" alt="" width="204" height="228">
+    <h2 id="oss-h">Open <em>source</em></h2>
+    <p class="kicker">My open source journey.</p>
+    <p class="oss-intro">I use <a href="https://en.wikipedia.org/wiki/Linux">Linux</a> every day. Almost every tool I like is <a href="https://en.wikipedia.org/wiki/Open-source_software">open source</a>, so anyone can read the code and change it. I moved from Unity to <a href="https://godotengine.org/">Godot</a>, which is open source too. When something on my computer bugs me, I try to fix it and send the fix back.</p>
+  </header>
+
+  <div class="oss-grid">
+    <div class="win term oss-setup">
+      <div class="win-bar" aria-hidden="true"><span>matthew@thinkpad: ~</span><i>_</i><i>□</i><i>×</i></div>
+      <div class="win-body">
+        <h3 class="prompt">my setup</h3>
+        <dl class="setup">
+          <div><dt>desktop</dt><dd><img src="assets/img/icons/kde.png" alt="" width="48" height="48"><span><a href="https://kde.org/plasma-desktop/">KDE Plasma</a></span></dd></div>
+          <div><dt>before</dt><dd><span><a href="https://github.com/YaLTeR/niri">niri</a>, a scrolling tiling window manager</span></dd></div>
+          <div><dt>editor</dt><dd><img src="assets/img/icons/neovim.png" alt="" width="48" height="58"><span><a href="https://neovim.io/">Neovim</a>, set up for Godot C# (<a href="https://github.com/SeniorMatt/Matthew-s-Neovim">my config</a>)</span></dd></div>
+          <div><dt>laptops</dt><dd><img src="assets/img/icons/thinkpad.png" alt="" width="76" height="80"><span>ThinkPad T61 and T480</span></dd></div>
+        </dl>
+        <h3 class="prompt">distros I’ve used</h3>
+        <ul class="distros">
+          <li><a href="https://linuxmint.com/"><img src="assets/img/icons/mint.png" alt="" width="48" height="48">Linux Mint</a></li>
+          <li><a href="https://fedoraproject.org/"><img src="assets/img/icons/fedora.png" alt="" width="48" height="48">Fedora</a></li>
+          <li><a href="https://nixos.org/"><img src="assets/img/icons/nixos.png" alt="" width="52" height="46">NixOS</a></li>
+          <li><a href="https://cachyos.org/"><img src="assets/img/icons/cachyos.png" alt="" width="52" height="40">CachyOS</a></li>
+          <li><a href="https://archlinux.org/"><img src="assets/img/icons/arch.png" alt="" width="48" height="46">Arch Linux</a></li>
+          <li><a href="https://voidlinux.org/"><img src="assets/img/icons/void.png" alt="" width="48" height="48">Void Linux</a></li>
+        </ul>
+        <p class="os-note">A “<a href="https://en.wikipedia.org/wiki/Linux_distribution">distro</a>” is one version of Linux. Trying many of them is called distro-hopping.</p>
+      </div>
+    </div>
+
+    <div class="win oss-prs">
+      <div class="win-bar" aria-hidden="true"><span>patches.log</span><i>_</i><i>□</i><i>×</i></div>
+      <div class="win-body">
+        <h3><img src="assets/img/icons/mint.png" alt="" width="48" height="48"> Fixes I sent to Linux Mint</h3>
+        <p class="os-note">Linux Mint is a popular Linux for beginners. Its desktop is called <a href="https://en.wikipedia.org/wiki/Cinnamon_(desktop_environment)">Cinnamon</a>. A <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests">pull request</a> is a fix I offer; “merged” means they took it.</p>
+        <ul class="prs">
+          <li class="merged"><span class="st">merged</span><a href="https://github.com/linuxmint/cinnamon/pull/14161">The app menu no longer flashes all its buttons after it’s closed</a><span class="repo">cinnamon · 2026</span></li>
+          <li class="merged"><span class="st">merged</span><a href="https://github.com/linuxmint/mint-themes/pull/523">Fixed the app menu animation, so it can be on by default</a><span class="repo">mint-themes · 2025</span></li>
+          <li><span class="st">open</span><a href="https://github.com/linuxmint/cinnamon/pull/14160">Blur window shadows on the GPU</a><span class="repo">cinnamon</span></li>
+          <li><span class="st">open</span><a href="https://github.com/linuxmint/cinnamon/pull/14157">Only reload an icon when something it needs has changed</a><span class="repo">cinnamon</span></li>
+          <li><span class="st">open</span><a href="https://github.com/linuxmint/muffin/pull/897">Let the Super key end a window move</a><span class="repo">muffin</span></li>
+          <li><span class="st">open</span><a href="https://github.com/linuxmint/muffin/pull/896">Switch keyboard layouts correctly on Wayland</a><span class="repo">muffin</span></li>
+          <li><span class="st">open</span><a href="https://github.com/linuxmint/folder-color-switcher/pull/39">Stop redrawing the folder colour buttons on every right-click</a><span class="repo">folder-color-switcher</span></li>
+        </ul>
+        <h3><img src="assets/img/icons/kde.png" alt="" width="48" height="48"> And KDE</h3>
+        <p><a href="https://kde.org/">KDE</a> makes the Plasma desktop I use. I’ve contributed there too. I also wrote a <a href="https://github.com/SeniorMatt/kde-settings-redesign-ci">CI setup</a> that builds and tests patches for a System Settings redesign.</p>
+      </div>
+    </div>
+
+    <div class="oss-repos">
+      <h3><img src="assets/img/icons/github.png" alt="" width="48" height="46"> Things I made</h3>
+      <ul class="repos">
+        <li class="big"><a href="https://github.com/SeniorMatt/kinoklip"><strong>Kinoklip</strong><span class="stars">★ 232</span><span class="d">A fast video editor for Linux. It uses the GPU. Qt 6 + FFmpeg.</span></a></li>
+        <li class="big"><a href="https://github.com/SeniorMatt/kiri"><strong>Kiri</strong><span class="stars">★ 160</span><span class="d">niri-style scrolling tiling for KWin, the KDE window manager.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/matthew-s-dotfiles"><strong>dotfiles</strong><span class="stars">★ 135</span><span class="d">My Linux config files.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/My-NixOS-old"><strong>My NixOS</strong><span class="stars">★ 53</span><span class="d">My old NixOS config.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/qt-libadwaita"><strong>qt-libadwaita</strong><span class="d">Makes Qt apps look like GNOME apps.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/karry"><strong>karry</strong><span class="d">Back up and sync your KDE Plasma setup.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/kettle"><strong>kettle</strong><span class="d">A native Steam client, written in Rust.</span></a></li>
+        <li><a href="https://github.com/SeniorMatt/How-to-enable-fingerprint-in-Linux-Mint-for-T480"><strong>T480 guides</strong><span class="d">How I got the fingerprint reader and DaVinci Resolve working.</span></a></li>
+        <li class="big more"><a href="https://github.com/SeniorMatt"><strong>More on GitHub →</strong><span class="d">Game jam games, configs, and small experiments.</span></a></li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -152,7 +253,7 @@
   <div class="end-text">
     <p class="big">Thanks for scrolling.</p>
     <p><a href="https://github.com/SeniorMatt">GitHub</a> · <a href="https://matthewo-0.itch.io">itch.io</a> · <a href="https://store.steampowered.com/app/4069270/">Steam</a></p>
-    <p class="small">Photos of sky and grass: public domain. 3D models from Sketchfab (CC BY 4.0): &ldquo;Lenovo ThinkPad Laptop&rdquo; by masanimations, &ldquo;iPod Classic&rdquo; by Timothy Ahene, &ldquo;XBOX 360 Controller&rdquo; by joshuagoldenburgh, &ldquo;Original Xbox Case Battlefront II&rdquo; by quentin.cdt. The 3D owl was made from my photo with Tencent Hunyuan3D-2.1. Keyboard photo: Josh Carlson (CC BY 2.0), Wikimedia Commons. <a href="assets/3d/models/CREDITS.md">All credits</a>. Everything else: mine.</p>
+    <p class="small">Photos of sky and grass: public domain. 3D models from Sketchfab (CC BY 4.0): &ldquo;Lenovo ThinkPad Laptop&rdquo; by masanimations, &ldquo;iPod Classic&rdquo; by Timothy Ahene, &ldquo;XBOX 360 Controller&rdquo; by joshuagoldenburgh, &ldquo;Xbox 360 Game Box&rdquo; by PepinoCosmico. The 3D owl was made from my photo with Tencent Hunyuan3D-2.1. Keyboard photo: Josh Carlson (CC BY 2.0), Wikimedia Commons. <a href="assets/3d/models/CREDITS.md">All credits</a>. Everything else: mine.</p>
   </div>
 </footer>
 

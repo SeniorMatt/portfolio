@@ -798,7 +798,8 @@ function makeGlb(ctx, gltf, opt = {}) {
     } : {}),
   };
 }
-/* ---- SHELF: a cover-flow row of Xbox game cases (CC BY "Original Xbox Case Battlefront II" by quentin.cdt) ----
+/* ---- SHELF: a cover-flow row of Xbox 360 game cases (CC BY "Xbox 360 Game Box" by PepinoCosmico) ----
+   Covers: assets/img/covers/<slug>.webp from tools/make_covers.py (1536x1024, the model's label UV layout).
    One case per <li class="card"> in the mount. Click a side case: it moves to the centre. Click the centre case:
    it turns to show its back. Click it again: the link is followed. Drag, shift+wheel, buttons and focus move the selection. */
 const CASE_H = 2.4, FLOOR_Y = -CASE_H / 2 - 0.02;
@@ -823,7 +824,7 @@ async function makeShelf(ctx, el) {
   const { m } = ctx;
   const links = [...el.querySelectorAll('.cards a')];
   if (!links.length) return null;
-  const gltf = await loadGlb(asset('3d/models/xbox_case.glb'));
+  const gltf = await loadGlb(asset('3d/models/xbox360_case.glb'));
   if (!gltf) return null;
   const raw = gltf.scene;
   const box = new THREE.Box3().setFromObject(raw);
@@ -851,9 +852,10 @@ async function makeShelf(ctx, el) {
         if (!o.isMesh) return;
         let mm = o.material.clone();
         if ('metalness' in mm) { mm.metalness = 0; mm.roughness = Math.max(mm.roughness ?? 0.6, 0.55); }
-        if (mm.name === 'cover') st.mats.push(mm);
+        const isCover = mm.name === 'label';   // the paper wrap (back | spine | front); 'material' = green plastic
+        if (isCover) { mm.polygonOffset = true; mm.polygonOffsetFactor = -1; mm.polygonOffsetUnits = -2; st.mats.push(mm); }
         o.material = refl ? reflectMat(mm) : mm;
-        if (refl && mm.name === 'cover') { o.material.map = mm.map; st.mats.push(o.material); }
+        if (refl && isCover) { o.material.map = mm.map; st.mats.push(o.material); }
       });
       const inner = new THREE.Group(); inner.add(body); inner.scale.setScalar(S);
       const scaleG = new THREE.Group(); scaleG.add(inner);
@@ -1035,7 +1037,7 @@ function initRenderer() {
 }
 
 const SCALE = RETRO ? { laptop: 0.7, ipod: 0.8, guitar: 0.45, gamepad: 0.45, owl: 0.55, glb: 0.5, shelf: 0.6 }
-  : PIXEL ? { laptop: 0.8, ipod: 0.5, guitar: 0.4, gamepad: 0.4, owl: 0.45, glb: 0.4, shelf: 0.6 }
+  : PIXEL ? { laptop: 0.8, ipod: 0.5, guitar: 0.4, gamepad: 0.4, owl: 0.45, glb: 0.4, shelf: 0.8 }
   : { laptop: 1, ipod: 1, guitar: 1, gamepad: 1, owl: 1, glb: 1, shelf: 1 };
 const DPR = PIXEL ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 

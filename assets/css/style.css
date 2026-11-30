@@ -442,10 +442,24 @@ body { overflow-x: clip; }
     repeating-linear-gradient(90deg, rgba(22, 33, 63, .07) 0 1px, transparent 1px 3px); }
 @media print { .pixgrid { display: none; } }
 
-/* the dream note, top right of the hero */
-.dream { position: absolute; z-index: 6; top: clamp(4.5rem, 8vw, 6.5rem); right: clamp(1rem, 5vw, 5rem); max-width: 19rem; margin: 0;
-  padding: .9rem 1rem .8rem; background: var(--paper-2); color: var(--ink); transform: rotate(2.2deg);
-  font: italic 400 clamp(1.05rem, 1.6vw, 1.3rem)/1.25 var(--serif); box-shadow: 0 10px 18px -10px rgba(0,0,0,.6); }
-.dream b { font: 700 .8rem/1 var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: .35rem; }
-.dream .tape { top: -.8rem; rotate: -4deg; }
+/* the dream note, top right of the hero: a real torn notebook scrap (assets/img/craft, tools/make_craft.py) */
+.dream { position: absolute; z-index: 6; top: clamp(4.5rem, 8vw, 6.5rem); right: clamp(1rem, 5vw, 5rem); width: min(21rem, 80vw); margin: 0;
+  padding: 2.1rem 1.4rem 1.1rem 2.2rem; color: #1d2f6b; transform: rotate(2.2deg);
+  background: url(../img/craft/note-lined.webp) center / 100% 100% no-repeat;
+  font: italic 400 clamp(1.1rem, 1.6vw, 1.32rem)/1.42 var(--serif); filter: drop-shadow(0 8px 9px rgba(0,0,0,.35)); }
+.dream b { font: 700 .78rem/1 var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: .3rem; color: #a3352b; }
+.dream .tape { top: -.55rem; left: auto; right: 22%; rotate: -5deg; }
 @media (max-width: 700px) { .dream { position: relative; top: auto; right: auto; margin: 1rem auto 0; } }
+
+/* ---------- real craft materials (photos, tools/make_craft.py) replace the CSS-drawn paper ---------- */
+.tape { background: url(../img/craft/tape-1.webp) center / 100% 100% no-repeat; clip-path: none; box-shadow: none;
+  width: 120px; height: 28px; left: calc(50% - 60px); filter: drop-shadow(0 1px 1px rgba(0,0,0,.18)); }
+.tape:nth-of-type(2n) { background-image: url(../img/craft/tape-2.webp); }
+.headline .l3, .hero-note, .work .shelf-group h3 {
+  background: none; box-shadow: none; border: 0 solid transparent; border-width: 0 22px;
+  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch;
+  filter: drop-shadow(0 5px 5px rgba(0,0,0,.35)); }
+.headline .l3 { padding: .55rem .4rem; }
+.hero-note { border-image-source: url(../img/craft/strip-1.webp); padding: .75rem .3rem; color: var(--ink); }
+.work .shelf-group h3 { padding: .5rem .3rem; }
+.hl { background: linear-gradient(100deg, transparent 0 2%, rgba(214, 245, 80, .92) 4% 96%, transparent 98%); mix-blend-mode: normal; }
