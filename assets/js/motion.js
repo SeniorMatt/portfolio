@@ -196,7 +196,7 @@ window.AsciiRing = (host, opt = {}) => {
     let pin = null;
     const S = { on: false, startStick: 0, travel: 1, pinLen: 0, heroH: 0, tx: 0, ty: 0, lastY: scrollY, turning: false };
     function measure() {
-      S.on = wide.matches && !!wrap;
+      S.on = false;   // owner (2026-12-01): no pinned, scroll-scrubbed laptop at the top; the hero just scrolls
       if (S.on && !pin) {
         pin = document.createElement("div");
         pin.className = "mo-pin";
