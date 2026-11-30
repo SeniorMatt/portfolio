@@ -1,0 +1,123 @@
+/* Blend'a Maniac — vibe C: a scrapbook collage (refs 1, 2, 3, 5, 6, 4).
+   Cut-out letters on real paper scans (assets/img/craft), taped screenshots, stickers, fruit-juice colours.
+   Everything is scoped under .p-blenda-maniac. */
+.p-blenda-maniac {
+  --red: #d7262f; --orange: #ff7a1a; --yellow: #ffd23a; --green: #5fae2e; --ink: #1d1310; --cream: #f2ebd9;
+  background: var(--cream) url(../img/craft/grain.webp) center top / 820px auto; background-blend-mode: multiply;
+  color: var(--ink); font: 400 1.15rem/1.4 "Newsreader", Georgia, serif;
+}
+
+/* real paper scans, tinted where needed */
+.p-blenda-maniac .bm-paper-kraft, .p-blenda-maniac .l1 { background: url(../img/craft/kraft-card.webp) center / cover; }
+.p-blenda-maniac .l2 { background: url(../img/craft/note-lined.webp) center / cover; }
+.p-blenda-maniac .l3 { background: var(--red) url(../img/craft/grain.webp) center / 300px auto; background-blend-mode: multiply; }
+.p-blenda-maniac .l4 { background: var(--yellow) url(../img/craft/grain.webp) 30% 40% / 300px auto; background-blend-mode: multiply; }
+.p-blenda-maniac .l5 { background: url(../img/craft/card-tab.webp) center / 100% 100%; }
+.p-blenda-maniac .l6 { background: #fff url(../img/craft/grain.webp) 70% 20% / 260px auto; background-blend-mode: multiply; }
+.p-blenda-maniac .l7 { background: var(--green) url(../img/craft/grain.webp) 10% 60% / 300px auto; background-blend-mode: multiply; }
+
+/* ---------- hero ---------- */
+.p-blenda-maniac .bm-hero {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3.5rem) clamp(4rem, 8vw, 7rem); align-items: start;
+}
+.p-blenda-maniac .bm-kind { grid-column: 1 / -1; }
+.p-blenda-maniac .bm-kind span {
+  display: inline-block; padding: .35em 1.4em; background: url(../img/craft/strip-1.webp) center / 100% 100%;
+  font: 600 1rem/1 "Mono", monospace; text-transform: uppercase; letter-spacing: .04em; transform: rotate(-1.5deg);
+}
+.p-blenda-maniac .bm-title { grid-column: 1; display: grid; gap: .2em; font-size: clamp(2.6rem, 6.4vw, 6.6rem); line-height: 1; }
+.p-blenda-maniac .bm-word { display: flex; flex-wrap: nowrap; gap: .06em; }
+.p-blenda-maniac .bm-word-2 { padding-left: .35em; }
+.p-blenda-maniac .bm-title i {
+  display: inline-block; font-style: normal; padding: .04em .14em .08em; box-shadow: 2px 3px 0 rgba(29, 19, 16, .28);
+}
+.p-blenda-maniac .l1 { font: 800 1em/1 "Bricolage", sans-serif; color: var(--ink); transform: rotate(-6deg); }
+.p-blenda-maniac .l2 { font: italic 1.05em/1 "Instrument", serif; color: var(--red); transform: rotate(4deg) translateY(.08em); }
+.p-blenda-maniac .l3 { font: 800 .92em/1 "PJ Jost", sans-serif; color: #fff6e0; transform: rotate(-2deg); }
+.p-blenda-maniac .l4 { font: 800 1em/1 "Newsreader", serif; color: var(--ink); transform: rotate(7deg) translateY(-.05em); }
+.p-blenda-maniac .l5 { font: 400 .9em/1 "Mono", monospace; color: var(--ink); transform: rotate(-4deg) translateY(.1em); }
+.p-blenda-maniac .l6 { font: 800 .95em/1 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; color: var(--orange); transform: rotate(3deg); }
+.p-blenda-maniac .l7 { font: 800 1.08em/1 "PJ Jost", sans-serif; color: #fff; transform: rotate(-5deg); }
+
+.p-blenda-maniac .bm-pitch { grid-column: 1; font: 600 clamp(1.4rem, 2.4vw, 2rem)/1.25 "Newsreader", serif; max-width: 22em; }
+.p-blenda-maniac .bm-tape-strip {
+  display: inline-block; padding: .15em .6em .2em; margin-right: .2em; background: url(../img/craft/tape-1.webp) center / 100% 100%;
+  font: 800 1.1em/1.1 "Bricolage", sans-serif; transform: rotate(-2deg);
+}
+
+.p-blenda-maniac .bm-photo { position: relative; background: #fff; padding: 12px 12px 14px; box-shadow: 0 14px 22px -12px rgba(29, 19, 16, .5); }
+.p-blenda-maniac .bm-photo figcaption { font: italic 1.4rem/1 "Instrument", serif; padding: .5rem .2rem 0; }
+.p-blenda-maniac .bm-tape { position: absolute; width: 150px; height: 34px; background: url(../img/craft/tape-0.webp) center / 100% 100%; opacity: .92; }
+.p-blenda-maniac .bm-tape-a { left: -34px; top: 14px; transform: rotate(-38deg); }
+.p-blenda-maniac .bm-tape-b { right: -30px; top: -8px; transform: rotate(24deg); background-image: url(../img/craft/tape-2.webp); }
+.p-blenda-maniac .bm-tape-c { left: 40%; top: -16px; transform: rotate(-4deg); background-image: url(../img/craft/tape-1.webp); }
+
+.p-blenda-maniac .bm-cover { grid-column: 2; grid-row: 2 / span 3; transform: rotate(2.5deg); margin-top: 1rem; }
+
+.p-blenda-maniac .bm-sticker {
+  position: absolute; z-index: 2; display: grid; place-content: center; text-align: center; width: clamp(96px, 10vw, 140px); aspect-ratio: 1; border-radius: 50%;
+  font: 800 clamp(2.6rem, 4.4vw, 4rem)/.8 "Bricolage", sans-serif; border: 5px solid #fff; box-shadow: 0 6px 10px -4px rgba(29, 19, 16, .45);
+}
+.p-blenda-maniac .bm-sticker small { display: block; font-size: .3em; text-transform: uppercase; margin-top: .25em; }
+.p-blenda-maniac .bm-st-days { right: clamp(1rem, 3vw, 3rem); bottom: clamp(1rem, 3vw, 3rem); background: var(--red); color: #fff; transform: rotate(12deg); }
+.p-blenda-maniac .bm-st-team { left: 47%; top: 52%; background: var(--yellow); color: var(--ink); transform: rotate(-10deg); }
+
+.p-blenda-maniac .bm-play { grid-column: 1; }
+.p-blenda-maniac .bm-btn {
+  display: inline-block; padding: .55em 1.1em .6em; background: var(--red) url(../img/craft/grain.webp) center / 300px auto; background-blend-mode: multiply;
+  color: #fff6e0; text-decoration: none; font: 800 clamp(1.3rem, 2.2vw, 1.8rem)/1 "Bricolage", sans-serif; text-transform: uppercase;
+  font-variation-settings: "wdth" 75; transform: rotate(-2deg); box-shadow: 3px 4px 0 var(--ink); transition: transform .15s;
+}
+.p-blenda-maniac .bm-btn:hover { transform: rotate(1deg) scale(1.04); }
+
+/* ---------- how it plays: a lined note + taped shots ---------- */
+.p-blenda-maniac .bm-how {
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 3.5rem) clamp(4rem, 8vw, 6rem);
+  background: url(../img/craft/kraft-card.webp) center / cover;
+}
+.p-blenda-maniac .bm-note {
+  grid-column: 1 / span 5; align-self: start; padding: 2.4rem 2rem 2rem 3.2rem; background: url(../img/craft/note-lined.webp) center / 100% 100%;
+  transform: rotate(-2deg); filter: drop-shadow(0 10px 10px rgba(29, 19, 16, .35));
+}
+.p-blenda-maniac .bm-note-h { font: 800 clamp(1.5rem, 2.4vw, 2.1rem)/1.05 "Bricolage", sans-serif; color: var(--red); margin-bottom: .8rem; }
+.p-blenda-maniac .bm-note li { font: italic 1.45rem/1.45 "Instrument", serif; }
+.p-blenda-maniac .bm-note li::before { content: "— "; color: var(--red); }
+.p-blenda-maniac .bm-note b { font: 800 1.05rem/1 "Bricolage", sans-serif; font-style: normal; text-transform: uppercase; }
+.p-blenda-maniac .bm-juice { background: var(--orange); color: #fff; padding: 0 .25em; }
+.p-blenda-maniac .bm-shot-1 { grid-column: 6 / span 7; transform: rotate(2deg); }
+.p-blenda-maniac .bm-shot-2 { grid-column: 2 / span 6; transform: rotate(-3deg); margin-top: -1rem; }
+.p-blenda-maniac .bm-shot-3 { grid-column: 8 / span 5; transform: rotate(4deg); margin-top: 2.5rem; }
+
+/* ---------- the crew ---------- */
+.p-blenda-maniac .bm-crew {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 5rem); align-items: center;
+  padding: clamp(3rem, 7vw, 5rem) clamp(1rem, 4vw, 3.5rem) clamp(3rem, 6vw, 4rem);
+}
+.p-blenda-maniac .bm-card { padding: 2rem clamp(1rem, 3vw, 2.5rem) 2.4rem; background: url(../img/craft/kraft-card.webp) center / 100% 100%; transform: rotate(1.5deg); filter: drop-shadow(0 10px 12px rgba(29, 19, 16, .35)); }
+.p-blenda-maniac .bm-card-h { font: 800 clamp(2.4rem, 5vw, 4.4rem)/.9 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; text-transform: uppercase; margin-bottom: 1.2rem; }
+.p-blenda-maniac .bm-names { display: flex; flex-wrap: wrap; gap: .8rem 1rem; }
+.p-blenda-maniac .bm-names li {
+  padding: .35em .9em .4em; background: url(../img/craft/strip-0.webp) center / 100% 100%;
+  font: 600 clamp(1.1rem, 1.8vw, 1.45rem)/1 "Mono", monospace;
+}
+.p-blenda-maniac .bm-names li:nth-child(2) { transform: rotate(-3deg); background-image: url(../img/craft/strip-1.webp); }
+.p-blenda-maniac .bm-names li:nth-child(3) { transform: rotate(2deg); }
+.p-blenda-maniac .bm-names li:nth-child(4) { transform: rotate(-1deg); background-image: url(../img/craft/strip-1.webp); }
+.p-blenda-maniac .bm-facts div { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; padding: .55rem 0; border-bottom: 2px dashed var(--ink); }
+.p-blenda-maniac .bm-facts dt { font: 600 .95rem/1 "Mono", monospace; text-transform: uppercase; }
+.p-blenda-maniac .bm-facts dd { font: 800 clamp(1.3rem, 2.4vw, 2rem)/1 "Bricolage", sans-serif; color: var(--red); text-align: right; }
+.p-blenda-maniac .bm-play-end { grid-column: 1 / -1; justify-self: center; margin-top: 1rem; }
+
+@media (max-width: 820px) {
+  .p-blenda-maniac .bm-hero { grid-template-columns: minmax(0, 1fr); }
+  .p-blenda-maniac .bm-cover { grid-column: 1; grid-row: auto; }
+  .p-blenda-maniac .bm-st-team { left: auto; right: 1rem; top: 9rem; }
+  .p-blenda-maniac .bm-st-days { bottom: 1rem; }
+  .p-blenda-maniac .bm-word-2 { padding-left: 0; }
+  .p-blenda-maniac .bm-how { grid-template-columns: minmax(0, 1fr); }
+  .p-blenda-maniac .bm-how > * { grid-column: 1 !important; margin-top: 0; }
+  .p-blenda-maniac .bm-note { padding: 2rem 1.2rem 1.6rem 2rem; }
+  .p-blenda-maniac .bm-crew { grid-template-columns: minmax(0, 1fr); }
+}

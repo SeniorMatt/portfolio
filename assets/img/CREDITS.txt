@@ -1,0 +1,32 @@
+Photo credits for images that are not Matthew's own (assets/img/proj/, used on the project pages).
+Each file was cropped / resized / colour-graded by tools/make_project_art.py or a one-off PIL convert.
+
+proj/kiri-night.webp
+  "ThinkPad X200 with ThinkLight" by Robert (Jemimus on Flickr), CC BY 2.0
+  https://commons.wikimedia.org/w/index.php?curid=105508287
+  https://creativecommons.org/licenses/by/2.0/   (changes: resized)
+
+proj/steam-loco.webp
+  "Duluth & Northern Minnesota Steam Locomotive No. 14, 2-8-2 Mikado, Baldwin, 1913" by Gary Lee Todd, CC0
+  https://commons.wikimedia.org/w/index.php?curid=107876127   (changes: greyscale, contrast, cropped)
+
+proj/plat-sky.webp
+  "impressive clouds 3" by lisafree54, CC0 (via Openverse)
+  Flickr photo id 27796294712, https://live.staticflickr.com/7494/27796294712_5963101d66_b.jpg
+
+proj/plat-hill.webp
+  Grass field photo, CC0 (via Openverse), Flickr photo id 2369385977
+  https://live.staticflickr.com/3004/2369385977_6ea39e539c_b.jpg   (cut out along the skyline)
+
+proj/scroll-sky.webp
+  Cloud photo, CC0 (via Openverse), Flickr photo id 18072340719
+  https://live.staticflickr.com/8763/18072340719_c832b655c0_b.jpg
+
+proj/scroll-grass.webp
+  Meadow and mountain photo, CC0 (via Openverse), Flickr photo id 18320861278
+  https://live.staticflickr.com/536/18320861278_a7fe9e12dc_b.jpg
+
+All other images in proj/ (bitit-*, blenda-*, scroll-2..5, steam-art, kk-*) are crops of Matthew's own games and tools.
+
+Fonts added for the project pages (assets/fonts, SIL Open Font License 1.1): VT323 (OFL-vt323.txt), Jost (OFL-jost.txt),
+Silkscreen Bold (OFL-silkscreen.txt).

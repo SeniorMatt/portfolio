@@ -1,0 +1,106 @@
+/* Bit It — vibe H: the game's own one-bit look. Two colours only (cream + charcoal), pixel frames in 3px steps,
+   chunky pixel buttons, the two-player idea in the middle. Everything is scoped under .p-bit-it. */
+.p-bit-it {
+  --c: #2a2927; --w: #e9e4d4; --mid: #8d8877;
+  --px: polygon(0 6px, 3px 6px, 3px 3px, 6px 3px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 3px, calc(100% - 3px) 3px, calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px), calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px), calc(100% - 6px) 100%,
+    6px 100%, 6px calc(100% - 3px), 3px calc(100% - 3px), 3px calc(100% - 6px), 0 calc(100% - 6px));
+  background: var(--c); color: var(--w);
+  font: 400 1rem/1.5 "PJ Silkscreen", "Courier New", monospace;
+  -webkit-font-smoothing: none; font-smooth: never;
+}
+.p-bit-it a { text-decoration: none; }
+
+/* ---------- hero ---------- */
+.p-bit-it .bi-hero {
+  position: relative; padding: clamp(1.2rem, 3vw, 2rem) clamp(1rem, 4vw, 3rem) clamp(3rem, 7vw, 5rem);
+  text-align: center; background: var(--c);
+}
+.p-bit-it .bi-hud {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  font: 700 clamp(.8rem, 1.6vw, 1.1rem)/1 "PJ Silkscreen", monospace; text-transform: uppercase; letter-spacing: .04em;
+}
+.p-bit-it .bi-hud span:first-child, .p-bit-it .bi-hud span:last-child {
+  background: var(--w); color: var(--c); padding: .5em .7em; clip-path: var(--px); font-size: 1.4em;
+}
+.p-bit-it .bi-logo { margin: clamp(1.5rem, 5vw, 3.5rem) auto 0; max-width: 1100px; }
+.p-bit-it .bi-logo img { width: 100%; margin: 0 auto; clip-path: var(--px); }
+.p-bit-it .bi-pitch {
+  margin: clamp(1.5rem, 4vw, 2.5rem) auto 0; max-width: 22ch;
+  font: 700 clamp(1.4rem, 3.6vw, 2.6rem)/1.15 "PJ Silkscreen", monospace; text-transform: uppercase;
+}
+.p-bit-it .bi-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 1.5rem; margin-top: clamp(2rem, 4vw, 3rem); }
+
+/* chunky pixel buttons: they press down 3px */
+.p-bit-it .bi-btn {
+  display: inline-block; position: relative; padding: .9em 1.3em calc(.9em + 6px);
+  background: var(--w); color: var(--c); clip-path: var(--px);
+  font: 700 clamp(1rem, 2vw, 1.35rem)/1 "PJ Silkscreen", monospace; text-transform: uppercase;
+  box-shadow: inset 0 -6px 0 var(--mid);
+  transition: transform .08s steps(1), box-shadow .08s steps(1);
+}
+.p-bit-it .bi-btn-alt { background: var(--c); color: var(--w); box-shadow: inset 0 0 0 3px var(--w), inset 0 -9px 0 var(--mid); }
+.p-bit-it .bi-btn:hover, .p-bit-it .bi-btn:focus-visible { transform: translateY(3px); box-shadow: inset 0 -3px 0 var(--mid); outline: none; }
+.p-bit-it .bi-btn-alt:hover, .p-bit-it .bi-btn-alt:focus-visible { box-shadow: inset 0 0 0 3px var(--w), inset 0 -6px 0 var(--mid); }
+.p-bit-it .bi-btn:active { transform: translateY(6px); box-shadow: none; }
+.p-bit-it .bi-btn:focus-visible::after { content: ">"; position: absolute; left: .3em; }
+
+/* ---------- pixel frames ---------- */
+.p-bit-it .bi-frame { margin: 0; padding: 9px; background: var(--w); clip-path: var(--px); }
+.p-bit-it .bi-frame img, .p-bit-it .bi-frame video { width: 100%; background: var(--c); box-shadow: 0 0 0 3px var(--c); }
+
+/* ---------- the two players: one half in each colour ---------- */
+.p-bit-it .bi-split { position: relative; display: grid; grid-template-columns: 1fr 1fr; }
+.p-bit-it .bi-half { padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem) clamp(7rem, 12vw, 10rem); }
+.p-bit-it .bi-p1 { background: var(--c); color: var(--w); }
+.p-bit-it .bi-p2 { background: var(--w); color: var(--c); }
+.p-bit-it .bi-p2 .bi-frame { background: var(--c); }
+.p-bit-it .bi-p2 .bi-frame img { filter: invert(1) sepia(.18); box-shadow: 0 0 0 3px var(--w); }
+.p-bit-it .bi-big { font: 700 clamp(5rem, 16vw, 13rem)/.8 "PJ Silkscreen", monospace; margin: 0 0 clamp(1rem, 3vw, 2rem) -.05em; }
+.p-bit-it .bi-p2 .bi-big { text-align: right; }
+.p-bit-it .bi-say { margin-top: 1.2rem; font: 700 clamp(1.1rem, 2.4vw, 1.8rem)/1.1 "PJ Silkscreen", monospace; text-transform: uppercase; }
+.p-bit-it .bi-p2 .bi-say { text-align: right; }
+.p-bit-it .bi-together {
+  position: absolute; left: 0; right: 0; bottom: clamp(1.5rem, 4vw, 3rem); padding: 0 1rem; text-align: center;
+  font: 700 clamp(1.25rem, 4.4vw, 3.6rem)/1.05 "PJ Silkscreen", monospace; text-transform: uppercase;
+  color: var(--w);
+}
+.p-bit-it .bi-together > span:first-child { display: block; clip-path: inset(-1em 50% -1em -1em); }
+/* the inverted copy shows only on the cream half */
+.p-bit-it .bi-together-inv { position: absolute; inset: 0; padding: 0 1rem; color: var(--c); }
+.p-bit-it .bi-together-inv { clip-path: inset(-1em -1em -1em 50%); }
+
+/* ---------- trailer + cards ---------- */
+.p-bit-it .bi-trailer, .p-bit-it .bi-cards, .p-bit-it .bi-stats, .p-bit-it .bi-shots { padding: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 4vw, 3rem) 0; max-width: 1240px; margin: 0 auto; }
+.p-bit-it .bi-h2 {
+  display: inline-block; margin-bottom: 1.4rem; padding: .45em .7em .35em; background: var(--w); color: var(--c); clip-path: var(--px);
+  font: 700 clamp(1rem, 2vw, 1.3rem)/1 "PJ Silkscreen", monospace; text-transform: uppercase;
+}
+.p-bit-it .bi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2rem); counter-reset: none; }
+.p-bit-it .bi-grid li > span { display: block; margin-top: .7rem; font: 700 clamp(.9rem, 1.6vw, 1.15rem)/1.2 "PJ Silkscreen", monospace; text-transform: uppercase; }
+
+/* ---------- status box, like a game menu ---------- */
+.p-bit-it .bi-box .bi-h2 { background: var(--c); color: var(--w); }
+.p-bit-it .bi-box { background: var(--w); clip-path: var(--px); max-width: 760px; color: var(--c); padding: clamp(1rem, 3vw, 2rem); box-shadow: inset 0 0 0 3px var(--w), inset 0 0 0 6px var(--c); }
+.p-bit-it .bi-box dl div { display: flex; gap: .6rem; align-items: baseline; padding: .55rem 0; font-size: clamp(.9rem, 2vw, 1.25rem); text-transform: uppercase; }
+.p-bit-it .bi-box dt { font-weight: 700; white-space: nowrap; }
+.p-bit-it .bi-box dl div::before { content: ">"; font-weight: 700; }
+.p-bit-it .bi-box dd { flex: 1; text-align: right; border-bottom: 3px dotted var(--c); padding-bottom: 2px; }
+
+/* ---------- screenshots ---------- */
+.p-bit-it .bi-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 1.8rem); padding-bottom: clamp(3rem, 7vw, 5rem); }
+.p-bit-it .bi-shots .bi-frame:nth-child(2) { transform: translateY(24px); }
+.p-bit-it .bi-links-end { grid-column: 1 / -1; margin-top: clamp(2.5rem, 5vw, 4rem); }
+
+@media (max-width: 720px) {
+  .p-bit-it .bi-split { grid-template-columns: 1fr; }
+  .p-bit-it .bi-half { padding-bottom: 2.5rem; }
+  .p-bit-it .bi-p2 { padding-bottom: 7rem; }
+  .p-bit-it .bi-together { bottom: 1.6rem; }
+  .p-bit-it .bi-together > span:first-child { clip-path: inset(100% 0 0 0); }
+  .p-bit-it .bi-together-inv { clip-path: none; }
+  .p-bit-it .bi-grid { grid-template-columns: 1fr; }
+  .p-bit-it .bi-shots { grid-template-columns: 1fr; }
+  .p-bit-it .bi-shots .bi-frame:nth-child(2) { transform: none; }
+  .p-bit-it .bi-hud > span:nth-child(2) { font-size: .7rem; }
+}

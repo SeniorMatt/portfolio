@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bit It · Matthew O.</title>
 <meta name="description" content="Bit It: A two-player platformer in a one-bit world. You only get through together.">
-<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/project.css">
+<link rel="stylesheet" href="../assets/css/p-bit-it.css">
 <link rel="stylesheet" href="../assets/css/ps1.css">
 </head>
-<body class="dark">
+<body class="pp" data-page="bit-it">
 
 <header class="top">
   <a class="name" href="../index.html">Matthew O.</a>
@@ -19,25 +20,76 @@
   </nav>
 </header>
 
-<main class="proj">
-  <p class="proj-kind">Steam game · in development</p>
-  <h1><img class="logo" src="../assets/img/bitit-logo.webp" alt="Bit It" width="616" height="353"></h1>
-  <p class="pitch">A two-player platformer in a one-bit world. You only get through together.</p>
+<main class="projpage p-bit-it" data-vibe="H">
+  <section class="bi-hero" aria-labelledby="bi-title">
+    <div class="bi-hud" aria-hidden="true"><span>1P</span><span>Steam game · in development</span><span>2P</span></div>
+    <p class="bi-kind pj-vh">Steam game · in development</p>
+    <h1 id="bi-title" class="bi-logo"><img src="../assets/img/bitit-logo.webp" alt="Bit It" width="900" height="515"></h1>
+    <p class="bi-pitch">A two-player platformer in a one-bit world.</p>
+    <p class="bi-links">
+      <a class="bi-btn" href="https://store.steampowered.com/app/4069270/">Wishlist on Steam</a>
+      <a class="bi-btn bi-btn-alt" href="https://store.steampowered.com/app/4672550/">Demo on Steam</a>
+    </p>
+  </section>
 
-  <div class="proj-media"><video controls preload="none" poster="../assets/video/bit-it-poster.jpg" width="1280" height="720"><source src="../assets/video/bit-it-trailer.mp4" type="video/mp4"></video></div>
+  <section class="bi-split" aria-label="Two players">
+    <div class="bi-half bi-p1">
+      <p class="bi-big" aria-hidden="true">1P</p>
+      <figure class="bi-frame"><img src="../assets/img/bitit-1.webp" alt="Bit It: a staircase of blocks in the rain" width="900" height="506" loading="lazy"></figure>
+      <p class="bi-say">Grab a friend</p>
+    </div>
+    <div class="bi-half bi-p2">
+      <p class="bi-big" aria-hidden="true">2P</p>
+      <figure class="bi-frame"><img src="../assets/img/bitit-6.webp" alt="A Bit It level of block towers, colours swapped" width="900" height="506" loading="lazy"></figure>
+      <p class="bi-say">Work as a team</p>
+    </div>
+    <p class="bi-together"><span>You only get through together.</span><span class="bi-together-inv" aria-hidden="true">You only get through together.</span></p>
+  </section>
 
-  <div class="proj-info">
-    <div class="proj-text"><p class="links"><a class="btn" href="https://store.steampowered.com/app/4069270/">Wishlist on Steam</a><a class="btn" href="https://store.steampowered.com/app/4672550/">Demo on Steam</a></p></div>
-    <dl class="spec"><div><dt>Genre</dt><dd>co-op platformer</dd></div><div><dt>Players</dt><dd>2</dd></div><div><dt>Engine</dt><dd>Godot 4 · C#</dd></div><div><dt>Status</dt><dd>coming soon on Steam</dd></div></dl>
-  </div>
-  
-  <div class="proj-shots"><figure class="print"><img src="../assets/img/bitit-2.webp" alt="Bit It level with ladders and towers in the rain" width="900" height="506" loading="lazy"></figure><figure class="print"><img src="../assets/img/bitit-3.webp" alt="Bit It cutscene: a character says Hey… Dudes" width="900" height="506" loading="lazy"></figure><figure class="print"><img src="../assets/img/bitit-5.webp" alt="Bit It co-op puzzle room" width="900" height="506" loading="lazy"></figure></div>
+  <section class="bi-trailer" aria-labelledby="bi-trailer-h">
+    <h2 id="bi-trailer-h" class="bi-h2">Trailer</h2>
+    <div class="bi-frame bi-frame-lg">
+      <video controls preload="none" poster="../assets/video/bit-it-poster.jpg" width="1280" height="720"><source src="../assets/video/bit-it-trailer.mp4" type="video/mp4"></video>
+    </div>
+  </section>
 
-  <nav class="proj-next" aria-label="More work">
-    <a href="../index.html#work">← All work</a>
-    <a href="kinoklip.html">Next: Kinoklip →</a>
-  </nav>
+  <section class="bi-cards" aria-labelledby="bi-cards-h">
+    <h2 id="bi-cards-h" class="bi-h2">From the trailer</h2>
+    <ol class="bi-grid">
+      <li><figure class="bi-frame"><img src="../assets/img/proj/bitit-t01.webp" alt="Grab a friend" width="960" height="540" loading="lazy"></figure><span>01 Grab a friend</span></li>
+      <li><figure class="bi-frame"><img src="../assets/img/proj/bitit-t07.webp" alt="Fly around" width="960" height="540" loading="lazy"></figure><span>02 Fly around</span></li>
+      <li><figure class="bi-frame"><img src="../assets/img/proj/bitit-t13.webp" alt="Work as a team" width="960" height="540" loading="lazy"></figure><span>03 Work as a team</span></li>
+      <li><figure class="bi-frame"><img src="../assets/img/proj/bitit-t20.webp" alt="Get ready for challenges" width="960" height="540" loading="lazy"></figure><span>04 Get ready for challenges</span></li>
+    </ol>
+  </section>
+
+  <section class="bi-stats" aria-labelledby="bi-stats-h">
+    <div class="bi-box">
+      <h2 id="bi-stats-h" class="bi-h2">Status</h2>
+      <dl>
+        <div><dt>Genre</dt><dd>co-op platformer</dd></div>
+        <div><dt>Players</dt><dd>2</dd></div>
+        <div><dt>Engine</dt><dd>Godot 4 · C#</dd></div>
+        <div><dt>Status</dt><dd>coming soon on Steam</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="bi-shots" aria-label="Screenshots">
+    <figure class="bi-frame"><img src="../assets/img/bitit-2.webp" alt="Bit It level with ladders and towers in the rain" width="900" height="506" loading="lazy"></figure>
+    <figure class="bi-frame"><img src="../assets/img/bitit-3.webp" alt="Bit It cutscene: a character says Hey… Dudes" width="900" height="506" loading="lazy"></figure>
+    <figure class="bi-frame"><img src="../assets/img/bitit-5.webp" alt="Bit It co-op puzzle room" width="900" height="506" loading="lazy"></figure>
+    <p class="bi-links bi-links-end">
+      <a class="bi-btn" href="https://store.steampowered.com/app/4069270/">Wishlist on Steam</a>
+      <a class="bi-btn bi-btn-alt" href="https://store.steampowered.com/app/4672550/">Demo on Steam</a>
+    </p>
+  </section>
 </main>
+
+<nav class="proj-next" aria-label="More work">
+  <a href="../index.html#work">← All work</a>
+  <a href="kinoklip.html">Next: Kinoklip →</a>
+</nav>
 
 <aside class="ipod" aria-label="Music player">
   <div class="screen">
@@ -55,6 +107,7 @@
 <div class="ps1 ipod3d" data-model="ipod" aria-hidden="true"></div>
 
 <script src="../assets/js/main.js" defer></script>
+<script src="../assets/js/project.js" defer></script>
 <script type="module" src="../assets/js/ps1.js"></script>
 </body>
 </html>

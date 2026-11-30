@@ -1,0 +1,114 @@
+/* Scroll past your life — vibe B: a "touch grass" poster (refs 15, 10, 14, 12, 9, 11).
+   Huge chunky lowercase type over a sky photo, lime + blue, round sticker badges, tilted strips.
+   Photos: cloud-f (Flickr 18072340719) and grass-d (Flickr 18320861278), CC0 via Openverse.
+   Everything is scoped under .p-scroll-past-your-life. */
+.p-scroll-past-your-life {
+  --lime: #c9ef4b; --blue: #1460d8; --deep: #0d3b1f; --ink: #0b1a10;
+  background: var(--blue); color: var(--lime);
+  font: 500 1.1rem/1.35 "Bricolage", "Arial Black", sans-serif;
+}
+.p-scroll-past-your-life .sp-btn {
+  display: inline-block; padding: .55em 1.2em .6em; border-radius: 999px; background: var(--lime); color: var(--deep);
+  font: 800 clamp(1.2rem, 2vw, 1.6rem)/1 "Bricolage", sans-serif; text-decoration: none; transform: rotate(-3deg);
+  box-shadow: 0 6px 0 var(--deep); transition: transform .15s, box-shadow .15s;
+}
+.p-scroll-past-your-life .sp-btn:hover { transform: rotate(-3deg) translateY(3px); box-shadow: 0 3px 0 var(--deep); }
+.p-scroll-past-your-life .sp-btn-blue { background: var(--blue); color: var(--lime); box-shadow: 0 6px 0 var(--ink); }
+
+/* ---------- hero: sky, huge green type, sticker badges ---------- */
+.p-scroll-past-your-life .sp-hero {
+  position: relative; min-height: clamp(640px, 64vw, 960px); padding: 1.2rem clamp(1rem, 3vw, 2.4rem) 3rem;
+  color: var(--deep); overflow: hidden; background: #a9cdf0; isolation: isolate;
+}
+.p-scroll-past-your-life .sp-sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; z-index: -1; }
+.p-scroll-past-your-life .sp-cols {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; font: 700 .95rem/1.15 "Bricolage", sans-serif;
+  text-transform: uppercase; letter-spacing: .02em;
+}
+.p-scroll-past-your-life .sp-cols p { border-top: 2px solid var(--deep); padding-top: .4rem; }
+.p-scroll-past-your-life .sp-kind { position: absolute; left: -9999px; }
+.p-scroll-past-your-life .sp-title {
+  position: relative; z-index: 2; margin-top: clamp(1.5rem, 4vw, 3rem);
+  font: 800 clamp(4.6rem, 15.5vw, 15rem)/.78 "Bricolage", sans-serif; letter-spacing: -.055em; color: var(--deep);
+}
+.p-scroll-past-your-life .sp-title span { display: block; }
+.p-scroll-past-your-life .sp-title span:nth-child(2) { padding-left: .55em; }
+
+.p-scroll-past-your-life .sp-boy {
+  position: absolute; z-index: 1; right: clamp(1rem, 4vw, 4rem); bottom: clamp(2rem, 6vw, 5rem); width: clamp(240px, 40vw, 560px);
+  transform: rotate(5deg); background: #fff; padding: 10px; border-radius: 14px; box-shadow: 0 18px 30px -14px rgba(0, 0, 0, .45);
+}
+.p-scroll-past-your-life .sp-boy img { border-radius: 6px; }
+
+.p-scroll-past-your-life .sp-badge {
+  position: absolute; z-index: 3; display: grid; place-content: center; text-align: center; width: clamp(110px, 12vw, 170px); aspect-ratio: 1;
+  border-radius: 50%; background: var(--lime); color: var(--deep); font: 800 clamp(2.6rem, 5vw, 4.4rem)/.85 "Bricolage", sans-serif; letter-spacing: -.04em;
+  box-shadow: 0 4px 0 var(--deep);
+}
+.p-scroll-past-your-life .sp-badge small { display: block; font-size: .26em; letter-spacing: 0; text-transform: uppercase; margin-top: .3em; }
+.p-scroll-past-your-life .sp-badge-1 { right: clamp(30%, 36vw, 40%); top: 22%; transform: rotate(-12deg); }
+.p-scroll-past-your-life .sp-badge-2 { right: clamp(1rem, 3vw, 2.5rem); top: 18%; transform: rotate(9deg); background: #fff; }
+
+/* ---------- tilted lime strip ---------- */
+.p-scroll-past-your-life .sp-strip {
+  position: relative; z-index: 4; margin: -2.4rem -2rem 0; padding: .5rem 0; background: var(--lime); color: var(--deep);
+  transform: rotate(-2.2deg); overflow: hidden; white-space: nowrap; font: 800 clamp(1.4rem, 3vw, 2.4rem)/1 "Bricolage", sans-serif;
+  text-transform: uppercase; letter-spacing: -.02em; border-block: 3px solid var(--deep);
+}
+.p-scroll-past-your-life .sp-strip span { display: inline-block; animation: sp-run 26s linear infinite; }
+@keyframes sp-run { to { transform: translateX(-50%); } }
+
+/* ---------- blue part: chunky lime type, phones on tilted strips ---------- */
+.p-scroll-past-your-life .sp-blue { padding: clamp(4rem, 9vw, 7rem) clamp(1rem, 4vw, 3rem) clamp(3rem, 7vw, 6rem); display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
+.p-scroll-past-your-life .sp-pitch {
+  font: 800 clamp(2.8rem, 7.4vw, 7.4rem)/.88 "Bricolage", sans-serif; letter-spacing: -.045em; max-width: 13em;
+}
+.p-scroll-past-your-life .sp-pitch em { font-style: normal; color: #fff; }
+.p-scroll-past-your-life .sp-phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(.6rem, 2vw, 1.6rem); padding: 1rem 0; }
+.p-scroll-past-your-life .sp-ph { background: var(--lime); padding: 8px; border-radius: 10px; }
+.p-scroll-past-your-life .sp-ph img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 4px; }
+.p-scroll-past-your-life .sp-ph-1 { transform: rotate(-4deg) translateY(10px); }
+.p-scroll-past-your-life .sp-ph-2 { transform: rotate(3deg) translateY(-18px); background: #fff; }
+.p-scroll-past-your-life .sp-ph-3 { transform: rotate(-2deg) translateY(16px); }
+.p-scroll-past-your-life .sp-ph-4 { transform: rotate(5deg) translateY(-8px); background: #fff; }
+
+.p-scroll-past-your-life .sp-how { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 3rem; align-items: center; }
+.p-scroll-past-your-life .sp-how-h { font: 700 clamp(1.3rem, 2.2vw, 1.9rem)/1.15 "Bricolage", sans-serif; color: #fff; max-width: 26em; }
+.p-scroll-past-your-life .sp-meters { display: flex; flex-wrap: wrap; gap: .6rem; }
+.p-scroll-past-your-life .sp-meters li {
+  padding: .35em .9em .4em; border-radius: 999px; border: 3px solid var(--lime); font: 800 clamp(1.2rem, 2vw, 1.6rem)/1 "Bricolage", sans-serif;
+}
+.p-scroll-past-your-life .sp-meters li:nth-child(odd) { background: var(--lime); color: var(--deep); transform: rotate(-3deg); }
+.p-scroll-past-your-life .sp-meters li:nth-child(even) { transform: rotate(2deg); }
+
+.p-scroll-past-your-life .sp-room { justify-self: center; width: min(100%, 900px); background: #fff; padding: 10px; border-radius: 12px; transform: rotate(-1.5deg); }
+.p-scroll-past-your-life .sp-room img { border-radius: 4px; }
+
+.p-scroll-past-your-life .sp-facts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 3px solid var(--lime); }
+.p-scroll-past-your-life .sp-facts div { padding: 1rem 1rem 0 0; }
+.p-scroll-past-your-life .sp-facts div + div { border-left: 3px solid var(--lime); padding-left: 1rem; }
+.p-scroll-past-your-life .sp-facts dt { font: 700 .95rem/1 "Bricolage", sans-serif; text-transform: uppercase; color: #fff; margin-bottom: .4rem; }
+.p-scroll-past-your-life .sp-facts dd { font: 800 clamp(1.8rem, 4vw, 3.6rem)/.9 "Bricolage", sans-serif; letter-spacing: -.04em; }
+
+/* ---------- touch grass ---------- */
+.p-scroll-past-your-life .sp-grass { position: relative; isolation: isolate; min-height: clamp(420px, 50vw, 720px); display: grid; align-content: end; padding: 2rem clamp(1rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem); overflow: hidden; }
+.p-scroll-past-your-life .sp-grass > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+.p-scroll-past-your-life .sp-touch {
+  font: 800 clamp(5rem, 19vw, 18rem)/.76 "Bricolage", sans-serif; letter-spacing: -.06em; color: var(--lime);
+  text-shadow: 0 6px 0 var(--deep);
+}
+.p-scroll-past-your-life .sp-end { margin-top: 1.4rem; }
+
+@media (max-width: 720px) {
+  .p-scroll-past-your-life .sp-cols { grid-template-columns: repeat(2, 1fr); }
+  .p-scroll-past-your-life .sp-hero { min-height: 0; padding-bottom: 2rem; }
+  .p-scroll-past-your-life .sp-title span:nth-child(2) { padding-left: 0; }
+  .p-scroll-past-your-life .sp-boy { position: relative; right: auto; bottom: auto; width: 86%; margin: 1.6rem 0 0 auto; }
+  .p-scroll-past-your-life .sp-badge { width: 96px; }
+  .p-scroll-past-your-life .sp-badge-1 { right: auto; left: 1rem; top: auto; bottom: 1.6rem; }
+  .p-scroll-past-your-life .sp-badge-2 { top: auto; bottom: 34%; }
+  .p-scroll-past-your-life .sp-phones { grid-template-columns: repeat(2, 1fr); gap: 1.4rem 1rem; }
+  .p-scroll-past-your-life .sp-how { grid-template-columns: 1fr; }
+  .p-scroll-past-your-life .sp-facts { grid-template-columns: 1fr; }
+  .p-scroll-past-your-life .sp-facts div + div { border-left: 0; padding-left: 0; border-top: 3px solid var(--lime); margin-top: 1rem; }
+}
