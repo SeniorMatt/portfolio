@@ -157,9 +157,11 @@
       if (m.map) { m.map.anisotropy = 4; }
       mats[m.name] = m;
     });
-    // the insert: its outside shows the cover, its inside plain paper (no mirrored print through the plastic)
+    // the insert: its outside shows the cover, its inside the back's art printed the right way round (seen from inside)
     mats.Label.side = THREE.FrontSide;
-    const paper = new THREE.Mesh(inlay.geometry, new THREE.MeshStandardMaterial({ color: 0xe3e6da, roughness: 0.9, metalness: 0, side: THREE.BackSide }));
+    const blank = new THREE.CanvasTexture(Object.assign(document.createElement("canvas"), { width: 4, height: 4 }));
+    blank.flipY = false; blank.colorSpace = THREE.SRGBColorSpace;
+    const paper = new THREE.Mesh(inlay.geometry, new THREE.MeshStandardMaterial({ map: blank, roughness: 0.9, metalness: 0, side: THREE.BackSide }));
     inlay.add(paper);
     // the insert bends at the spine: its front half turns with the cover (43 vertices, moved on the CPU)
     const geo = inlay.geometry, pa = geo.attributes.position, na = geo.attributes.normal, n = pa.count;
@@ -192,14 +194,14 @@
       void main(){
         vec2 q = floor(gl_FragCoord.xy);
         float r = length(q - uC) / uR;
-        float thr = r * 0.74 + vn(q / 7.0) * 0.18 + h(q) * 0.08;
-        float p = uP * 1.08 - 0.04;
+        float thr = r * 0.8 + vn(q / 12.0) * 0.13 + vn(q / 3.0) * 0.03 + h(floor(q / 2.0)) * 0.012;
+        float p = uP * 1.12 - 0.04;
         #ifdef EDGE
           float d = p - thr;
-          if (d < 0.0 || d > 0.05 || uP <= 0.0 || uP >= 1.0) discard;
-          gl_FragColor = d < 0.022 ? vec4(0.608, 0.941, 0.043, 1.0) : vec4(0.063, 0.486, 0.063, 1.0);
+          if (d < 0.0 || d > 0.032 || uP <= 0.0 || uP >= 1.0) discard;
+          gl_FragColor = d < 0.014 ? vec4(0.608, 0.941, 0.043, 1.0) : vec4(0.063, 0.486, 0.063, 1.0);
         #else
-          gl_FragColor = vec4(0.0, 0.0, 0.0, step(thr, p - 0.05));
+          gl_FragColor = vec4(0.0, 0.0, 0.0, step(thr, p - 0.032));
         #endif
       }`;
     const punchM = new THREE.ShaderMaterial({ ...fxCommon, fragmentShader: FS,
@@ -253,7 +255,7 @@
       if (!im) return null;
       const { THREE, renderer } = G;
       const tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; renderer.initTexture(t); return t; };
-      return { label: tex(labelCanvas(im)), cd: tex(discCanvas(im, G.cdBase)) };
+      return { label: tex(labelCanvas(im)), inner: tex(innerCanvas(im)), cd: tex(discCanvas(im, G.cdBase)) };
     });
     G.covers.set(url, p);
     return p;
@@ -282,6 +284,22 @@
     blit(g, im, WRAP.front, [WRAP.top, 1024], INLAY.front[0] * W, dy, (INLAY.front[1] - INLAY.front[0]) * W, dh);
     return c;
   }
+  // the inside of the insert (seen when the case is open, through the green plastic): the back's art, mirrored so it reads right
+  function innerCanvas(im) {
+    const W = 1024, H = 512, c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d");
+    g.imageSmoothingQuality = "high";
+    g.fillStyle = WRAP.ink; g.fillRect(0, 0, W, H);
+    const dy = INLAY.v[0] * H, dh = (INLAY.v[1] - INLAY.v[0]) * H;
+    const pxPerM = (INLAY.backFit[1] - INLAY.backFit[0]) * W / INLAY.wBack;
+    const bw = INLAY.h * (725 / 1024) * pxPerM, bc = (INLAY.backFit[0] + INLAY.backFit[1]) / 2 * W;
+    // without the "click again to open" strip at its foot: that is for the outside
+    const keep = 850, kh = dh * keep / 1024;
+    g.save(); g.translate(2 * bc, 0); g.scale(-1, 1);
+    blit(g, im, WRAP.back, [0, keep], bc - bw / 2, dy + (dh - kh) / 2, bw, kh);
+    g.restore();
+    return c;
+  }
   // the disc: the front art printed on it, a silver rim, the model's own hub and clear middle
   function discCanvas(im, base) {
     const S = 512, c = document.createElement("canvas"); c.width = c.height = S;
@@ -297,11 +315,13 @@
     g.lineWidth = 5; g.strokeStyle = "#c9d0d4";
     g.beginPath(); g.arc(m, m, r - 2.5, 0, Math.PI * 2); g.stroke();
     // the hub: copied from the model's own disc print
-    const hr = 0.15 * S;
+    const hr = 0.098 * S;
     g.save(); g.beginPath(); g.arc(m, m, hr, 0, Math.PI * 2); g.clip();
     if (base && (base.width || base.naturalWidth)) g.drawImage(base, 0, 0, S, S);
     else { g.fillStyle = "#b9c0c6"; g.fillRect(0, 0, S, S); }
     g.restore();
+    g.lineWidth = 4; g.strokeStyle = "#0b0d0b";
+    g.beginPath(); g.arc(m, m, hr, 0, Math.PI * 2); g.stroke();
     return c;
   }
 
@@ -373,10 +393,10 @@
   function run(name, from, to, fn, speed = 1) {
     return new Promise((res) => {
       const dur = Math.abs(to - from) / speed, fz = window.CaseView.freeze && window.CaseView.freeze[name];
-      const dts = (stats[name] = stats[name] || []);
+      const dts = (stats[name] = stats[name] || []), at = (stats[name + "@"] = stats[name + "@"] || []);
       let start = 0, last = 0;
       const step = (now) => {
-        if (!start) start = last = now; else { dts.push(now - last); last = now; }
+        if (!start) start = last = now; else { dts.push(now - last); at.push(cur ? +cur.t.toFixed(2) : 0); last = now; }
         const k = dur ? Math.min(1, (now - start) / 1000 / dur) : 1;
         let t = from + (to - from) * k;
         if (fz != null && (to > from ? t >= fz && fz >= from : t <= fz && fz <= from)) { fn(fz); raf = 0; return; }   // held for a screenshot
@@ -390,7 +410,8 @@
     const d = stats[name] || [];
     if (!d.length) return null;
     const sum = d.reduce((a, b) => a + b, 0);
-    return { frames: d.length, avg: +(sum / d.length).toFixed(2), worst: +Math.max(...d).toFixed(2), over20: d.filter((x) => x > 20).length };
+    const at = stats[name + "@"] || [], top = d.map((x, i) => [x, at[i]]).sort((p, q) => q[0] - p[0]).slice(0, 3).map(([x, t]) => Math.round(x) + "ms@" + t);
+    return { frames: d.length, avg: +(sum / d.length).toFixed(2), worst: +Math.max(...d).toFixed(2), over20: d.filter((x) => x > 20).length, top };
   }
 
   // "loading" ring while something isn't there yet (only shows after 200 ms)
@@ -415,7 +436,7 @@
     const el = document.createElement("div");
     el.className = "cv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.tabIndex = -1;
     el.setAttribute("aria-label", a.querySelector(".card-title")?.textContent.trim() || slug);
-    el.innerHTML = `<div class="cv-page" tabindex="-1"><div class="cv-bar"><button type="button" class="cv-close"><i>B</i>Back</button></div><div class="cv-body"></div></div>
+    el.innerHTML = `<div class="cv-page" tabindex="-1"><div class="cv-body"></div></div><button type="button" class="cv-close"><i>B</i>Back</button>
       <canvas class="cv-gl" aria-hidden="true" width="2" height="2"></canvas>`;
     document.body.append(el);
     document.documentElement.classList.add("cv-open");
@@ -452,7 +473,7 @@
     if (!page.err && window.ProjectPage?.mount) try { window.ProjectPage.mount(page.main); } catch (e) {}
   }
   const showPage = (on) => { cur.shown = on; pageEl().style.visibility = on ? "visible" : "hidden"; };
-  const showGl = (on) => { glEl().style.display = on ? "" : "none"; };
+  const showGl = (on) => { glEl().style.visibility = on ? "" : "hidden"; };   // no layout either way
   // the page is up: the rest of the site sleeps, except the music player
   const KEEP = ".ipod3d, .ipod, .ipod-dim";
   function settle() {
@@ -461,6 +482,7 @@
       if (el === cur.el || el.inert || el.matches(KEEP)) continue;
       el.inert = true; el.dataset.cvInert = "";
     }
+    cur.el.classList.add("cv-on");
     cur.el.querySelector(".cv-close").focus({ preventScroll: true });
     busy = false;
   }
@@ -502,7 +524,7 @@
     let paused = false;
     await run("open", 0, T.reveal[0], (t) => {
       draw(t);
-      if (!paused && t > 0.5) { paused = true; pause(true); }
+      if (!paused && t > 0.3) { paused = true; pause(true); }   // the backdrop hides the site by now
       if (cur.page && !cur.shown && t >= T.page) showPage(true);
     });
     if (!cur.page) {
@@ -517,35 +539,41 @@
     cur.stats = report("open");
     settle();
   }
-  function use(c) { G.mats.Label.map = c.label; G.mats.CD_label.map = c.cd; }
+  function use(c) { G.mats.Label.map = c.label; G.mats.CD_label.map = c.cd; G.paper.material.map = c.inner; }
 
   async function close() {
     if (!cur || busy) return;
     busy = true;
     delete stats.close;
     const { el, opts } = cur;
+    el.classList.remove("cv-on");
     for (const v of el.querySelectorAll("video, audio")) v.pause();   // the page's clips only
-    for (const x of document.querySelectorAll("[data-cv-inert]")) { x.inert = false; delete x.dataset.cvInert; }
     el.focus({ preventScroll: true });
     const same = cur.slug === cur.from && opts.rect && G && cur.A;
     if (G && !RM) {
       showGl(true);
-      pause(false);
       if (same) {
         cur.A = params(opts.rect());                // back to where the shelf case is now
         cur.bgFrom = 0;
         draw(T.end);
-        await run("close", T.end, 0, (t) => { draw(t); if (cur.shown && t < T.page) showPage(false); }, CLOSE_SPEED);
+        let woke = false;
+        await run("close", T.end, 0, (t) => {
+          draw(t);
+          if (cur.shown && t < T.page) showPage(false);
+          if (!woke && t < 0.6) { woke = true; pause(false); }   // the shelf and the aurora draw again just before they show
+        }, CLOSE_SPEED);
+        if (!woke) pause(false);
       } else {                                    // another page by now, or no shelf case: the pixels close over it and open on the site
         if (!cur.A) cur.A = params(null);
         await run("close", 1, 0, (p) => draw(T.end, { show3d: false, bg: 1, p }), 1 / 0.32);
-        showPage(false);
+        showPage(false); pause(false);
         await run("close", 0, 1, (p) => draw(T.end, { show3d: false, bg: 1, p }), 1 / 0.36);
       }
     } else pause(false);
     if (opts.hide) opts.hide(false);
     if (cur.main && window.ProjectPage?.unmount) try { window.ProjectPage.unmount(cur.main); } catch (e) {}
     if (G && !RM) { await nextFrame(); await nextFrame(); }   // the shelf draws its case again before ours goes
+    for (const x of document.querySelectorAll("[data-cv-inert]")) { x.inert = false; delete x.dataset.cvInert; }   // after the motion: it restyles the whole site
     window.CaseView.lastStats = { open: cur.stats, close: report("close"), swap: report("swap") };
     el.remove();
     document.documentElement.classList.remove("cv-open");
@@ -555,6 +583,7 @@
 
   async function swap(href, slug) {               // "Next: ..." inside the page: pixels close over it, the new page opens out
     busy = true;
+    cur.el.classList.remove("cv-on");
     const pageP = getPage(href);
     const fx = G && !RM && cur.A;
     if (fx) {
@@ -570,6 +599,7 @@
       await run("swap", 0, 1, (p) => draw(T.end, { show3d: false, bg: 1, p }), 1 / 0.4);
       showGl(false);
     }
+    cur.el.classList.add("cv-on");
     cur.el.querySelector(".cv-close").focus({ preventScroll: true });
     busy = false;
   }
