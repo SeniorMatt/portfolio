@@ -649,7 +649,7 @@
       help: () => ["Commands:", "  neofetch    about me", "  ls          my files", "  owl, guitar  pictures", "  kiri, kinoklip  my projects",
         "  sudo        try it", "  clear, exit", { dim: "There are a few secret ones too." }],
       neofetch: () => [{ pre: ["matthew@thinkpad", "----------------"].join("\n") },
-        "OS:       Linux", "DE:       KDE Plasma", "Editor:   Neovim", "Laptops:  ThinkPad T61, T480", "Engine:   Godot 4 + C#",
+        "OS:       Linux", "DE:       KDE Plasma", "Editor:   Neovim", "Laptops:  ThinkPad T61, T14s G2i", "Engine:   Godot 4 + C#",
         "Lives:    Almaty, Kazakhstan", "From:     Moscow", "Age:      17", "Uptime:   17 years",
         { html: COLORS.map((c) => `<span class="cl" style="background:${c}"></span>`).join("") }],
       ls: (a) => /games/.test(a) ? ["bit-it/   scroll-past-your-life/   jam-games/"] : ["games/   music/   dotfiles/   owl.txt   todo.txt"],
