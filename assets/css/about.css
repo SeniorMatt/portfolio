@@ -46,7 +46,6 @@
 }
 .ab-notes li:nth-child(odd) { transform: rotate(-1deg); }
 .ab-notes li:nth-child(even) { transform: rotate(1.2deg) translateY(6px); }
-.ab-notes li:hover { transform: rotate(0) translateY(-3px); }
 .ab-notes li p { margin: 0; font: 1.02rem/1.35 var(--body); }
 .ab-notes li b { background: var(--lime); padding: 0 .25em; font-weight: 600; }
 .ab-notes .n-city { grid-column: 1 / -1; }
