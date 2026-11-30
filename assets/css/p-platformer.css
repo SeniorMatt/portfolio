@@ -63,8 +63,7 @@
 .p-platformer .pf-diagram figcaption { margin-top: .8rem; font: italic 1rem/1.3 "Instrument", serif; }
 
 /* code windows */
-.p-platformer .pf-code { margin: 0; grid-column: 2 / 10; }
-.p-platformer .pf-code-b { grid-column: 4 / 12; }
+.p-platformer .pf-code { margin: 0; }
 .p-platformer .pf-code figcaption {
   padding: .45rem .9rem; border-radius: 9px 9px 0 0; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, .35);
   background: linear-gradient(180deg, #3a8cf6 0, #0a5fd8 18%, #0853c4 82%, #063f9a 100%);
@@ -80,22 +79,82 @@
 .p-platformer .pf-code .k { color: var(--leaf); font-weight: 700; }
 .p-platformer .pf-code .t { color: var(--luna); }
 .p-platformer .pf-code .c { color: #7a8aa6; font-style: italic; }
-.p-platformer .pf-code-note { margin-top: 1.1rem; max-width: 44em; }
+.p-platformer .pf-code .s, .p-platformer .pf-code .n { color: #8a4b0a; }
 
-/* lists: small leaf bullets */
-.p-platformer .pf-tech ul, .p-platformer .pf-next ul { display: grid; gap: .7rem; }
-.p-platformer .pf-tech li, .p-platformer .pf-next li { position: relative; padding-left: 1.6rem; }
-.p-platformer .pf-tech li::before, .p-platformer .pf-next li::before {
-  content: ""; position: absolute; left: .1rem; top: .5em; width: .7rem; height: .7rem; background: var(--leaf); border-radius: 0 70% 0 70%;
+/* ---------- folded cards (native <details>): white cloud-cards on the pale sky; an XP-blue round button opens them ---------- */
+.p-platformer .pf-hint { font: italic 1rem/1.4 "Instrument", serif; opacity: .8; }
+.p-platformer .pf-build .pf-group { grid-column: 2 / 11; display: grid; gap: 1rem; }
+.p-platformer .pf-group-head .pf-h3 { margin-bottom: .2rem; }
+.p-platformer .pf-group-head p { font: italic 1.05rem/1.4 "Instrument", serif; opacity: .85; }
+.p-platformer .pf-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+.p-platformer .pf-card {
+  min-width: 0; background: #fff; border: 1px solid rgba(10, 95, 216, .16); border-radius: 16px;
+  box-shadow: 0 16px 24px -20px rgba(14, 47, 107, .7);
 }
-.p-platformer .pf-next li::before { background: #c88a1b; }
-.p-platformer .pf-build .pf-tech { grid-column: 2 / 12; }
-.p-platformer .pf-build .pf-tech ul { display: block; columns: 2; column-gap: clamp(1.5rem, 3.5vw, 3rem); }
-.p-platformer .pf-tech li { break-inside: avoid; margin-bottom: .8rem; }
+.p-platformer .pf-card > summary {
+  display: flex; align-items: center; gap: .6rem 1rem; min-height: 3.5rem; padding: .7rem .8rem .7rem 1.3rem; border-radius: 16px;
+  cursor: pointer; list-style: none; font: italic 400 clamp(1.2rem, 1.8vw, 1.45rem)/1.15 "Instrument", serif; color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.p-platformer .pf-card > summary::-webkit-details-marker { display: none; }
+.p-platformer .pf-sum { flex: 1 1 auto; min-width: 0; }
+.p-platformer .pf-tag {
+  flex: none; padding: .45em .8em; border-radius: 999px; background: #e4f2d8; color: var(--leaf); white-space: nowrap;
+  font: 600 .78rem/1 "Bricolage", sans-serif; font-style: normal; letter-spacing: .04em;
+}
+.p-platformer .pf-card > summary::after {
+  content: "+"; flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: #fff;
+  background: linear-gradient(180deg, #5aa2ff 0, #0a5fd8 45%, #063f9a 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 2px 4px rgba(14, 47, 107, .35);
+  font: 400 1.5rem/1 "Bricolage", sans-serif; font-style: normal; transition: transform .25s ease;
+}
+.p-platformer .pf-card > summary:hover { background: #f2f8ff; }
+.p-platformer .pf-card > summary:focus-visible { outline: 3px solid var(--luna); outline-offset: 2px; }
+.p-platformer .pf-card[open] > summary { border-radius: 16px 16px 0 0; border-bottom: 1px dashed rgba(10, 95, 216, .28); }
+.p-platformer .pf-card[open] > summary::after { transform: rotate(45deg); }
+
+.p-platformer .pf-body { padding: 1.2rem clamp(1rem, 2.4vw, 1.5rem) 1.5rem; }
+.p-platformer .pf-card[open] > .pf-body { animation: pf-open .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes pf-open { from { opacity: 0; transform: translateY(-.5rem); } }
+.p-platformer .pf-trick { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: .9rem 1.3rem; max-width: 46rem; }
+.p-platformer .pf-trick dt { padding-top: .35em; font: 600 .7rem/1.3 "Bricolage", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--luna); }
+.p-platformer .pf-trick dd { margin: 0; }
+.p-platformer .pf-trick dd + dt, .p-platformer .pf-trick dd + dt + dd { padding-top: .9rem; border-top: 1px solid rgba(14, 47, 107, .1); }
+.p-platformer .pf-card-note .pf-body p { max-width: 44rem; }
+.p-platformer .pf-snip { margin-top: 1.5rem; max-width: 50rem; }
+.p-platformer .pf-snip pre { font-size: clamp(.74rem, 1vw, .86rem); }
+
+/* coyote timeline: grass, then the blue window, then open sky; a white dot runs along it while the card is open */
+.p-platformer .pf-tl {
+  position: relative; display: flex; height: 2.4rem; margin-top: 1.6rem; max-width: 32rem; border-radius: 999px; overflow: hidden;
+  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(10, 95, 216, .25), 0 10px 18px -14px rgba(14, 47, 107, .8);
+  font: 600 .72rem/1 "Bricolage", sans-serif; letter-spacing: .12em; text-transform: uppercase;
+}
+.p-platformer .pf-tl span { display: grid; place-items: center; padding: 0 .4rem; white-space: nowrap; }
+.p-platformer .pf-tl-a { flex: 2 1 0; background: var(--grass); color: #fff; }
+.p-platformer .pf-tl-b { text-transform: none; flex: 1.4 1 0; background: linear-gradient(180deg, #3a8cf6, #0853c4); color: #fff; }
+.p-platformer .pf-tl-c { flex: 1.6 1 0; background: #d7e9fb; color: var(--ink); }
+.p-platformer .pf-tl-head {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: #fff; box-shadow: 0 0 0 1px rgba(14, 47, 107, .55);
+  animation: pf-run-head 3.4s linear infinite;
+}
+@keyframes pf-run-head { from { left: 0; } to { left: calc(100% - 3px); } }
+.p-platformer .pf-tl-cap { margin-top: .5rem; font: italic 1rem/1.35 "Instrument", serif; opacity: .85; }
+
+@media (prefers-reduced-motion: reduce) {
+  .p-platformer .pf-card[open] > .pf-body { animation: none; }
+  .p-platformer .pf-tl-head { display: none; }
+  .p-platformer .pf-card > summary::after { transition: none; }
+}
+@media (max-width: 600px) {
+  .p-platformer .pf-card > summary { padding-left: 1rem; gap: .5rem; }
+  .p-platformer .pf-tag { font-size: .7rem; letter-spacing: .02em; }
+  .p-platformer .pf-trick { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+  .p-platformer .pf-trick dd + dt { margin-top: .7rem; }
+  .p-platformer .pf-trick dd + dt + dd { padding-top: 0; border-top: 0; }
+}
 
 @media (max-width: 900px) {
-  .p-platformer .pf-build > *, .p-platformer .pf-build .pf-col, .p-platformer .pf-code, .p-platformer .pf-code-b, .p-platformer .pf-build .pf-tech { grid-column: 1 / -1; }
-  .p-platformer .pf-build .pf-tech ul { columns: 1; }
+  .p-platformer .pf-build > *, .p-platformer .pf-build .pf-col, .p-platformer .pf-build .pf-group { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
   .p-platformer .pf-diagram { overflow-x: auto; margin-inline: -1rem; padding: 0 1rem 1.6rem; }

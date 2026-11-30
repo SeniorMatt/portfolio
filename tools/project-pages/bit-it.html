@@ -68,6 +68,52 @@
       <h3 class="bi-h2">Under the hood</h3>
       <p>The player is a state machine for the body (idle, walk, jump, fall, sleep) plus one ability slot for the level’s power: hook, jetpack, shoot, scale or upside-down. Input, sound, camera, particles and emotes each live in their own small controller, so the player script doesn’t grow into one giant file.</p>
     </div>
+    <div class="bi-feel" role="group" aria-labelledby="bi-feel-h">
+      <h3 id="bi-feel-h" class="bi-h2">Game feel</h3>
+      <p class="bi-feel-lede">How I make a hit feel like a hit. Open a card.</p>
+      <div class="bi-cards-f">
+        <details class="bi-card">
+          <summary><span class="bi-sum">Hits slow time</span><span class="bi-tag">time-slow</span></summary>
+          <dl class="bi-trick">
+            <dt>What it is</dt><dd>When a shot lands, the game slows down for a moment.</dd>
+            <dt>How I did it</dt><dd>The slow-down, the camera shake and the knockback all grow with how strong the shot is, and depend on what it hits.</dd>
+            <dt>Why it feels better</dt><dd>You feel how strong a shot was before you even think about it.</dd>
+          </dl>
+        </details>
+        <details class="bi-card">
+          <summary><span class="bi-sum">Everything runs on deltaTime</span><span class="bi-tag">rewrite</span></summary>
+          <dl class="bi-trick">
+            <dt>What it is</dt><dd>All movement is measured per second, not per frame.</dd>
+            <dt>How I did it</dt><dd>I hadn’t used deltaTime from the start, so to make the slow-down work I rewrote the whole player.</dd>
+            <dt>Why it feels better</dt><dd>Without it, the slow-down would not touch the player the same way as everything else.</dd>
+          </dl>
+        </details>
+        <details class="bi-card">
+          <summary><span class="bi-sum">Shockwave</span><span class="bi-tag">shader</span></summary>
+          <dl class="bi-trick">
+            <dt>What it is</dt><dd>A shockwave effect, drawn by a shader.</dd>
+            <dt>How I did it</dt><dd>I learned shaders for it. This one effect took me about three days.</dd>
+            <dt>Why it feels better</dt><dd>A big hit needs one clear, loud effect, so you see it even in a busy moment.</dd>
+          </dl>
+        </details>
+        <details class="bi-card">
+          <summary><span class="bi-sum">Smear frames and tweens</span><span class="bi-tag">motion</span></summary>
+          <dl class="bi-trick">
+            <dt>What it is</dt><dd>Fast moves are drawn stretched for a moment, like in cartoons, and things ease in and out instead of popping.</dd>
+            <dt>How I did it</dt><dd>I added a smear effect and tweens in October 2026.</dd>
+            <dt>Why it feels better</dt><dd>At 640×360 a fast move can skip right past your eye. The smear shows where it went.</dd>
+          </dl>
+        </details>
+        <details class="bi-card">
+          <summary><span class="bi-sum">Force fields you can read</span><span class="bi-tag">particles</span></summary>
+          <dl class="bi-trick">
+            <dt>What it is</dt><dd>Force fields are full of moving particles.</dd>
+            <dt>How I did it</dt><dd>The particles move faster when the field is stronger.</dd>
+            <dt>Why it feels better</dt><dd>You can see how hard it will push you without any number on screen.</dd>
+          </dl>
+        </details>
+      </div>
+    </div>
   </section>
 
   <section class="bi-shots" aria-label="Screenshots">

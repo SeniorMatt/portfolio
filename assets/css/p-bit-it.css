@@ -97,6 +97,38 @@
 .p-bit-it .bi-make-code { margin-top: clamp(2rem, 4vw, 3rem); max-width: 56rem; }
 .p-bit-it .bi-make-code p { font-size: clamp(.85rem, 1.3vw, 1rem); line-height: 1.6; }
 
+/* ---------- game feel: folded cards (native <details>), like items in a one-bit game menu ---------- */
+.p-bit-it .bi-feel { margin-top: clamp(2rem, 4vw, 3rem); max-width: 56rem; }
+.p-bit-it .bi-feel-lede { margin: -.4rem 0 1.2rem; font-size: clamp(.85rem, 1.3vw, 1rem); }
+.p-bit-it .bi-cards-f { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+.p-bit-it .bi-card { min-width: 0; background: var(--c); color: var(--w); clip-path: var(--px); box-shadow: inset 0 0 0 3px var(--w); }
+.p-bit-it .bi-card > summary {
+  display: flex; align-items: center; gap: .6rem 1rem; min-height: 3.2rem; padding: .7rem 1rem; cursor: pointer; list-style: none;
+  font: 700 clamp(.9rem, 1.6vw, 1.1rem)/1.2 "PJ Silkscreen", monospace; text-transform: uppercase; -webkit-tap-highlight-color: transparent;
+}
+.p-bit-it .bi-card > summary::-webkit-details-marker { display: none; }
+.p-bit-it .bi-card > summary::before { content: ">"; flex: none; width: 1ch; }
+.p-bit-it .bi-sum { flex: 1 1 auto; min-width: 0; }
+.p-bit-it .bi-tag { flex: none; padding: .35em .5em .25em; background: var(--w); color: var(--c); clip-path: var(--px); font-size: .72rem; font-weight: 400; white-space: nowrap; }
+.p-bit-it .bi-card > summary::after { content: "+"; flex: none; width: 1ch; text-align: center; }
+.p-bit-it .bi-card > summary:hover, .p-bit-it .bi-card > summary:focus-visible { background: var(--w); color: var(--c); outline: none; }
+.p-bit-it .bi-card > summary:hover .bi-tag, .p-bit-it .bi-card > summary:focus-visible .bi-tag { background: var(--c); color: var(--w); }
+.p-bit-it .bi-card[open] > summary { background: var(--w); color: var(--c); }
+.p-bit-it .bi-card[open] > summary .bi-tag { background: var(--c); color: var(--w); }
+.p-bit-it .bi-card[open] > summary::after { content: "-"; }
+.p-bit-it .bi-trick { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .8rem 1.2rem; padding: 1.1rem 1.2rem 1.3rem; font-size: clamp(.85rem, 1.3vw, 1rem); line-height: 1.6; }
+.p-bit-it .bi-card[open] > .bi-trick { animation: bi-open .3s steps(3); }
+@keyframes bi-open { from { opacity: 0; transform: translateY(-6px); } }
+.p-bit-it .bi-trick dt { font-weight: 700; text-transform: uppercase; color: var(--mid); font-size: .8em; padding-top: .15em; }
+.p-bit-it .bi-trick dd { margin: 0; }
+.p-bit-it .bi-trick dd + dt, .p-bit-it .bi-trick dd + dt + dd { padding-top: .8rem; border-top: 3px dotted var(--mid); }
+@media (max-width: 720px) {
+  .p-bit-it .bi-trick { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+  .p-bit-it .bi-trick dd + dt { margin-top: .6rem; }
+  .p-bit-it .bi-trick dd + dt + dd { padding-top: 0; border-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .p-bit-it .bi-card[open] > .bi-trick { animation: none; } }
+
 /* ---------- screenshots ---------- */
 .p-bit-it .bi-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 1.8rem); padding-bottom: clamp(3rem, 7vw, 5rem); }
 .p-bit-it .bi-shots .bi-frame:nth-child(2) { transform: translateY(24px); }
