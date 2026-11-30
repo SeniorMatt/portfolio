@@ -54,3 +54,5 @@ pre.ascii-ring { position: absolute; inset: 0; margin: 0; padding: 0; overflow: 
 .ascii-ring .r2 { color: #3ec94a; }
 .ascii-ring .r3 { color: #c9ef4b; }
 .ascii-ring .r4 { color: #c0c0c0; letter-spacing: .02em; }
+/* pinned hero: the ThinkPad's canvas is 1.8x its slot (same centre); motion.js zooms the 3D camera so it starts big */
+.mo-pinned .laptop-wrap .ps1[data-model="laptop"] { inset: -40%; }
