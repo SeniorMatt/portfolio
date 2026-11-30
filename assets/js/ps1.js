@@ -1589,6 +1589,53 @@ function bindPointer(m) {
 let mouseT = -1e9;
 window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouseT = performance.now(); kick(); }, { passive: true });
 
+/* ------------------------------------------------------------------ device tilt (phones, tablets) */
+// Every model leans a little with the phone. The pose at the first reading counts as level, so any way of
+// holding the phone is neutral; tilting past the full lean drags that neutral along. The lean follows the
+// sensor critically damped, and is laid over the model's own rotation (drag, lockYaw, sway, lean to the
+// pointer) after its update and taken off again before the next one, so they add up and never fight.
+// A mount takes a new lean only when it moved by more than 0.3 deg, on its normal tick (12 fps when idle).
+const TILT_YAW = 12 * Math.PI / 180, TILT_PITCH = 8 * Math.PI / 180, TILT_STEP = 0.3 * Math.PI / 180;
+const TILT_H = 20, TILT_V = 16;   // degrees of phone tilt for the full lean
+const tilt = { on: false, a: null, h0: 0, v0: 0, ty: 0, tx: 0, y: 0, x: 0, vy: 0, vx: 0, t: 0 };
+function tiltRead(beta, gamma) {
+  if (REDUCED || beta == null || gamma == null || !isFinite(beta) || !isFinite(gamma)) return;
+  const a = ((screen.orientation && screen.orientation.angle) ?? +(window.orientation || 0)) % 360;
+  // the axes as the viewer sees the screen: h = tip left/right, v = tip towards/away
+  let h = gamma, v = beta;
+  if (a === 90) { h = -beta; v = gamma; } else if (a === 270 || a === -90) { h = beta; v = -gamma; }
+  if (tilt.a !== a) { tilt.a = a; tilt.h0 = h; tilt.v0 = v; }   // first reading, or the screen turned
+  let dh = h - tilt.h0, dv = v - tilt.v0;
+  if (dh > 180) dh -= 360; else if (dh < -180) dh += 360;
+  if (dv > 180) dv -= 360; else if (dv < -180) dv += 360;
+  if (Math.abs(dh) > TILT_H) { dh = Math.sign(dh) * TILT_H; tilt.h0 = h - dh; }
+  if (Math.abs(dv) > TILT_V) { dv = Math.sign(dv) * TILT_V; tilt.v0 = v - dv; }
+  tilt.ty = (dh / TILT_H) * TILT_YAW; tilt.tx = (dv / TILT_V) * TILT_PITCH;
+  if (!tilt.on) { tilt.on = true; tilt.t = performance.now(); kick(); }
+}
+// critically damped follow (the SmoothDamp step), ~0.4 s to settle
+function tiltStep(now) {
+  const dt = clamp((now - tilt.t) / 1000, 0, 0.1); tilt.t = now;
+  const w = 9, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  let c = tilt.y - tilt.ty, k = (tilt.vy + w * c) * dt; tilt.vy = (tilt.vy - w * k) * e; tilt.y = tilt.ty + (c + k) * e;
+  c = tilt.x - tilt.tx; k = (tilt.vx + w * c) * dt; tilt.vx = (tilt.vx - w * k) * e; tilt.x = tilt.tx + (c + k) * e;
+}
+if (!REDUCED && 'DeviceOrientationEvent' in window && matchMedia('(pointer: coarse)').matches) {
+  const listen = () => addEventListener('deviceorientation', (e) => tiltRead(e.beta, e.gamma), { passive: true });
+  const DOE = window.DeviceOrientationEvent;
+  if (typeof DOE.requestPermission === 'function') {   // iOS: ask on the first tap anywhere, no UI of ours
+    let asking = false;
+    const ask = () => {
+      if (asking) return; asking = true;
+      DOE.requestPermission().then((s) => {
+        removeEventListener('touchend', ask, true); removeEventListener('click', ask, true);
+        if (s === 'granted') listen();
+      }).catch(() => { asking = false; });   // not a user gesture (e.g. end of a scroll): try the next tap
+    };
+    addEventListener('touchend', ask, true); addEventListener('click', ask, true);
+  } else listen();
+}
+
 /* ------------------------------------------------------------------ main loop */
 // A mount is drawn only when something changed. While it is being touched (drag, hover, a case dealt,
 // slid or turned, a camera move from motion.js, a texture arriving, the pointer moving) it runs at the full
@@ -1616,6 +1663,7 @@ function active(m, now) {
 function loop(now) {
   if (document.hidden) { running = false; return; }
   const t = now / 1000;
+  if (tilt.on) tiltStep(now);
   let any = false, fast = false, next = Infinity;
   for (const m of mounts) {
     if (!m.visible || m.failed || (held && m.type !== 'ipod')) continue;
@@ -1639,9 +1687,15 @@ function loop(now) {
       d.yaw += d.vyaw * dt; d.vyaw *= Math.exp(-dt * 3.5);
       if (d.idle > 0.9) { d.yaw = damp(d.yaw, 0, 1.6, dt); d.pitch = damp(d.pitch, 0, 2, dt); }
     }
+    const g = m.model.group, ta = m.tilt;
+    if (ta) { g.rotation.y -= ta.y; g.rotation.x -= ta.x; }   // the model updates its own pose without the lean
     m.model.update(t, dt, m.inp);
+    if (tilt.on) {   // lay the lean back on: the wide shelf leans half as much; frozen while dragged
+      const tk = m.type === 'shelf' ? 0.5 : 1, a = m.tilt || (m.tilt = { y: 0, x: 0 });
+      if (!d.active && (Math.abs(tilt.y * tk - a.y) > TILT_STEP || Math.abs(tilt.x * tk - a.x) > TILT_STEP)) { a.y = tilt.y * tk; a.x = tilt.x * tk; }
+      g.rotation.y += a.y; g.rotation.x += a.x;
+    }
     if (act || (m.model.busy && m.model.busy())) fast = true; else next = Math.min(next, now + IDLE_MS);
-    const g = m.model.group;
     const sig = g.rotation.x * 7 + g.rotation.y * 13 + g.rotation.z * 17 + g.position.y * 19 + g.scale.x * 23 + (m.model.sig ? m.model.sig() * 0.37 : 0);
     if (!m.dirty && Math.abs(sig - m.last) < 1e-5) continue;
     m.last = sig; m.dirty = false;
@@ -1729,6 +1783,7 @@ async function boot() {
     open: (n) => mounts.find((m) => m.type === 'laptop')?.model.open(n),
     close: () => mounts.find((m) => m.type === 'laptop')?.model.close(),
     kick,
+    __tilt: (beta, gamma) => tiltRead(beta, gamma),   // test hook: feed a device-orientation reading
   };
   window.dispatchEvent(new CustomEvent('ps1:ready'));
 }
