@@ -49,7 +49,12 @@
 .g-games:has(.shelf-3d.ps1-live) .click2 {
   display: block; position: absolute; z-index: 4; right: max(1rem, calc(50% - 600px)); top: -2.2rem; margin: 0;
   width: clamp(11rem, 21vw, 17rem); aspect-ratio: 1; rotate: 9deg; pointer-events: none;
+  animation: c2-pulse .5s steps(4, jump-none) infinite alternate;
 }
+/* grows and shrinks like a looping banner gif; gone for good once a case is clicked */
+@keyframes c2-pulse { from { scale: .92; } to { scale: 1.1; } }
+.g-games.touched:has(.shelf-3d.ps1-live) .click2 { animation: c2-gone .3s steps(3, jump-none) forwards; }
+@keyframes c2-gone { 0% { scale: 1.15; } 100% { scale: 0; visibility: hidden; } }
 .click2 .burst {
   position: absolute; inset: 0; display: grid; place-content: center; text-align: center;
   background: #ffe600; color: #e3001b;
@@ -71,4 +76,5 @@
 @keyframes c2-press { 0%, 36%, 100% { translate: 0 0; } 9%, 27% { translate: 3px 3px; } }
 @keyframes c2-ping { 0%, 36%, 100% { opacity: 0; } 9%, 27% { opacity: 1; } }
 @media (max-width: 700px) { .g-games:has(.shelf-3d.ps1-live) .click2 { top: -3.4rem; width: 7.5rem; } .click2 b { font-size: 1.2rem; } .click2 b + b { font-size: 1.45rem; } }
-@media (prefers-reduced-motion: reduce) { .click2 .burst, .click2 .cur, .click2 .hit i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .g-games:has(.shelf-3d.ps1-live) .click2, .click2 .burst, .click2 .cur, .click2 .hit i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .g-games.touched .click2 { display: none !important; } }

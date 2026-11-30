@@ -909,8 +909,31 @@ async function makeShelf(ctx, el) {
     if (i < 0) return;
     if (i !== sel) { select(i); return; }
     const c = cases[sel];
+    el.closest('.shelf-group')?.classList.add('touched');   // hides the "CLICK TWICE!" sticker for good
     if (!c.flipT) turn(true);
-    else if (c.flip > 2.3) links[sel].click();   // the back shows: second click opens the project page
+    else if (c.flip > 2.3) openCase(sel);   // the back shows: second click opens the case
+  }
+  // the case's box on screen (CSS px), for caseview.js: its paper copy starts exactly where the 3D case is
+  const _b = new THREE.Box3(), _p = new THREE.Vector3();
+  function caseRect(i) {
+    const r = el.getBoundingClientRect();
+    _b.setFromObject(cases[i].parts[0].holder);
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let k = 0; k < 8; k++) {
+      _p.set(k & 1 ? _b.max.x : _b.min.x, k & 2 ? _b.max.y : _b.min.y, k & 4 ? _b.max.z : _b.min.z).project(m.camera);
+      const x = r.left + (_p.x + 1) / 2 * r.width, y = r.top + (1 - _p.y) / 2 * r.height;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    return { left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
+  }
+  function hideCase(i, h) {
+    for (const p of cases[i].parts) p.holder.visible = !h;
+    cases[i].shadow.visible = !h; m.dirty = true; kick();
+  }
+  function openCase(i) {
+    const a = links[i];
+    if (!window.CaseView) { a.click(); return; }
+    window.CaseView.open(a, { rect: () => caseRect(i), hide: (h) => hideCase(i, h) });
   }
   bPrev.addEventListener('click', () => select(sel - 1));
   bNext.addEventListener('click', () => select(sel + 1));
