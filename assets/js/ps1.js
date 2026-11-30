@@ -1205,7 +1205,7 @@ async function makeShelf(ctx, el) {
     if (i !== sel) { select(i); return; }
     const c = cases[sel];
     el.closest('.shelf-group')?.classList.add('touched');   // hides the "CLICK TWICE!" sticker for good
-    if (!c.flipT) turn(true);
+    if (!c.flipT) { turn(true); window.CaseView?.prefetch?.(links[sel]); }   // fetch the page while it turns
     else if (c.flip > 2.3) openCase(sel);   // the back shows: second click opens the case
   }
   // the case's box on screen (CSS px), for caseview.js: its paper copy starts exactly where the 3D case is
@@ -1558,6 +1558,9 @@ window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e
 
 /* ------------------------------------------------------------------ main loop */
 let running = false, lastT = 0;
+// a project page (caseview.js) covers the screen: only the corner iPod keeps drawing
+let held = false;
+addEventListener('cv:pause', (e) => { held = !!e.detail; if (!held) { mounts.forEach((m) => { m.dirty = true; }); kick(); } });
 function kick() { if (!running && renderer && !document.hidden) { running = true; lastT = performance.now(); requestAnimationFrame(loop); } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
@@ -1566,7 +1569,7 @@ function loop(now) {
   const t = now / 1000;
   let any = false, work = false;
   for (const m of mounts) {
-    if (!m.visible || m.failed) continue;
+    if (!m.visible || m.failed || (held && m.type !== 'ipod')) continue;
     any = true;
     const r = m.el.getBoundingClientRect();
     const nx = mouse.x == null ? 0 : clamp((mouse.x - (r.left + r.width / 2)) / (innerWidth / 2), -1, 1);

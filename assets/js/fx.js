@@ -142,17 +142,21 @@ void main() {
       gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height);
     };
     const t0 = performance.now() - 40000 * Math.random();
-    let on = false, raf = 0;
+    let on = false, raf = 0, held = false;   // held: a project page (caseview.js) covers the whole screen
     const draw = (now) => {
       gl.uniform1f(uT, (now - t0) / 1000); warps(); gl.drawArrays(gl.TRIANGLES, 0, 3);
       out.clearRect(0, 0, cv.width, cv.height); out.drawImage(glc, 0, 0);
-      if (on && !still) raf = requestAnimationFrame(draw);
+      if (on && !still && !held) raf = requestAnimationFrame(draw);
     };
+    addEventListener("cv:pause", (e) => {
+      held = !!e.detail; cancelAnimationFrame(raf);
+      if (on && !still && !held) raf = requestAnimationFrame(draw);
+    });
     size(); draw(performance.now());
     new ResizeObserver(() => { size(); draw(performance.now()); }).observe(host);
     new IntersectionObserver(([e]) => {
       on = e.isIntersecting; cancelAnimationFrame(raf);
-      if (on && !still) raf = requestAnimationFrame(draw);
+      if (on && !still && !held) raf = requestAnimationFrame(draw);
     }).observe(host);
   };
   document.querySelectorAll('[data-fx="swirl"], [data-fx="aurora"]').forEach(swirl);
