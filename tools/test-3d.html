@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ps1 3d test</title>
+<link rel="stylesheet" href="../assets/css/ps1.css">
+<style>
+ body{margin:0;background:#e9dfc8 url(../assets/img/grain.png);font:14px sans-serif;min-height:2200px}
+ .row{display:flex;gap:30px;padding:20px;align-items:flex-start}
+ .ps1[data-model=laptop]{width:520px;height:420px;outline:1px dashed #0003}
+ .ps1[data-model=guitar]{width:300px;height:460px;outline:1px dashed #0003}
+ .ps1[data-model=owl]{width:200px;height:200px;outline:1px dashed #0003}
+ .ps1[data-model=gamepad]{width:300px;height:230px;outline:1px dashed #0003}
+ .ps1[data-model=glb]{width:200px;height:260px;outline:1px dashed #0003}
+ .ps1[data-model=ipod]{position:fixed;right:16px;bottom:16px;width:150px;height:230px}
+ .ipod{position:fixed;left:8px;bottom:8px;background:#fff;padding:6px;font-size:11px}
+ #log{position:fixed;left:8px;top:8px;background:#fffc;padding:4px;font:11px monospace;max-width:900px}
+</style></head><body>
+<div id="log">log</div>
+<div class="row">
+  <div class="ps1" data-model="laptop" aria-label="ThinkPad"><b>fallback laptop</b></div>
+  <div class="ps1" data-model="guitar" aria-label="guitar"><b>fallback guitar</b></div>
+</div>
+<div class="row" style="padding-top:0">
+  <div class="ps1" data-model="owl"><b>fallback owl</b></div>
+  <div class="ps1" data-model="gamepad" data-src="../assets/3d/models/xbox360_controller_white.glb"><b>fallback gamepad</b></div>
+  
+  <div class="ps1" data-model="glb" data-src="../assets/3d/models/ipod_classic_black.glb" data-rot-x="90"><b>fb</b></div>
+  <div class="ps1" data-model="glb" data-src="../assets/3d/models/crt_monitor.glb"><b>fb</b></div>
+</div>
+<div class="ps1" data-model="ipod"><b>fallback ipod</b></div>
+<aside class="ipod"><span class="title">Inside of a Castle</span><span class="bar"><i style="width:35%;display:block;height:4px;background:#000"></i></span>
+ <button class="prev">prev</button><button class="play">play</button><button class="next">next</button><audio></audio></aside>
+<script>
+ window.PS1_DEBUG=location.search.includes('debug');
+ 
+ const _w=console.warn;console.warn=(...a)=>{_w(...a);document.getElementById('log').textContent+=' | WARN '+a.map(String).join(' ').slice(0,200)};addEventListener('error',e=>document.getElementById('log').textContent+=' | ERR '+e.message);
+ const log=m=>document.getElementById('log').textContent+=' | '+m;
+ for(const e of ['ps1:app','ps1:play']) addEventListener(e,ev=>log(e+':'+JSON.stringify(ev.detail)));
+ for(const b of ['prev','play','next']) document.querySelector('.ipod .'+b).addEventListener('click',()=>log('click '+b));
+ const q=new URLSearchParams(location.search);
+ addEventListener('ps1:ready',()=>{ if(q.get('app')) PS1.open(q.get('app')); if(q.get('click')){const [x,y]=q.get('click').split(',').map(Number);const c=document.querySelector('[data-model=laptop] canvas');setTimeout(()=>{for(const ty of ['pointerdown','pointerup'])c.dispatchEvent(new PointerEvent(ty,{clientX:x,clientY:y,pointerId:1,pointerType:'mouse',bubbles:true}));},400);}
+ if(q.get('hover')){const [x,y]=q.get('hover').split(',').map(Number);const c=document.querySelector('[data-model=laptop] canvas');setTimeout(()=>c.dispatchEvent(new PointerEvent('pointermove',{clientX:x,clientY:y,pointerId:1,pointerType:'mouse',bubbles:true})),400);}
+ if(q.get('wclick')){const [x,y]=q.get('wclick').split(',').map(Number);setTimeout(()=>dispatchEvent(new MouseEvent('click',{clientX:x,clientY:y})),400);}
+ if(q.get('scroll')) scrollTo(0,+q.get('scroll')); });
+</script>
+<script type="module" src="../assets/js/ps1.js"></script>
+<img src="/delay?ms=2500" width="1" height="1" alt="">
+</body></html>

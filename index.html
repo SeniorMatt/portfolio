@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matthew — games &amp; the tools to make them</title>
+<meta name="description" content="Portfolio of Matthew, 17, game developer from Almaty. Bit It (Steam), prototypes, game jams, Kinoklip and Kiri.">
+<link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/ps1.css">
+<link rel="stylesheet" href="assets/css/shelf.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="name" href="#top">Matthew O.</a>
+  <nav aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<!-- HERO: cut paper + a ThinkPad floating over the hill -->
+<section class="hero" id="top" aria-label="Intro">
+  <img class="piece sky" src="assets/img/sky-torn.webp" alt="" width="1400" height="788">
+  <img class="piece cloud" src="assets/img/cloud-cut.webp" alt="" width="1200" height="400">
+  <img class="piece hill" src="assets/img/hill-hero.webp" alt="" width="1400" height="546">
+
+  <h1 class="headline">
+    <span class="l1">I make</span>
+    <span class="l2">games</span>
+    <span class="l3"><span class="hl">&amp; the tools</span> to make them.</span>
+  </h1>
+
+  <div class="laptop-wrap">
+    <div class="ps1" data-model="laptop" aria-label="A 3D ThinkPad you can turn with the mouse">
+    </div>
+  </div>
+
+  <figure class="owl">
+    <div class="ps1" data-model="owl" data-src="assets/3d/models/owl_ai.glb" aria-label="My little plush owl in 3D">
+      <img src="assets/img/owl.webp" alt="My little plush owl" width="727" height="688">
+    </div>
+    <figcaption>my owl</figcaption>
+  </figure>
+
+  <p class="dream"><span class="tape"></span><b>My dream:</b> to make good, fun, interesting games that people really enjoy. I’m already on my way.</p>
+
+  <p class="hero-note">17 · Almaty · Godot &amp; C#, C, Qt</p>
+</section>
+
+<!-- WORK: three shelves of game cases (3D in ps1.js); the plain cards stay for keyboards and as the fallback -->
+<section id="work" class="spread work">
+  <div class="work-bg" data-fx="swirl" aria-hidden="true"></div>
+  <h2>Work</h2>
+  <div class="shelf-group g-games">
+    <h3>my games, from first prototype to Steam →</h3>
+    <div class="shelf ps1" data-model="shelf" data-start="5" aria-label="Games, in the order I made them. Click a case to turn it, click again to open.">
+    <ul class="cards">
+      <li class="card" style="--r:-1deg">
+        <a data-cover="assets/img/covers/movement.webp" href="projects/movement.html">
+          <img src="assets/video/proto-movement.jpg" alt="First-person view of a fast arena run" width="1280" height="720" loading="lazy">
+          <span class="card-kind">Prototype</span>
+          <span class="card-title">Movement</span>
+        </a>
+      </li>
+      <li class="card" style="--r:1.6deg">
+        <a data-cover="assets/img/covers/platformer.webp" href="projects/platformer.html">
+          <img src="assets/video/proto-platformer.jpg" alt="A small character in a bright 3D level" width="1280" height="720" loading="lazy">
+          <span class="card-kind">Prototype</span>
+          <span class="card-title">Platformer</span>
+        </a>
+      </li>
+      <li class="card" style="--r:0.8deg">
+        <a data-cover="assets/img/covers/full-steam.webp" href="projects/full-steam.html">
+          <img src="assets/img/jam-steam.webp" alt="A black steam train on green grass" width="900" height="739" loading="lazy">
+          <span class="card-kind">Game jam · 3 days</span>
+          <span class="card-title">Full Steam</span>
+        </a>
+      </li>
+      <li class="card" style="--r:-1.6deg">
+        <a data-cover="assets/img/covers/blenda-maniac.webp" href="projects/blenda-maniac.html">
+          <img src="assets/img/jam-blenda.webp" alt="Blend'a Maniac title screen with angry fruit" width="900" height="682" loading="lazy">
+          <span class="card-kind">Game jam · team of 4</span>
+          <span class="card-title">Blend’a Maniac</span>
+        </a>
+      </li>
+      <li class="card" style="--r:1deg">
+        <a data-cover="assets/img/covers/scroll-past-your-life.webp" href="projects/scroll-past-your-life.html">
+          <img src="assets/img/jam-scroll.webp" alt="A tired boy staring at his phone" width="900" height="506" loading="lazy">
+          <span class="card-kind">Game jam · GMTK 2026</span>
+          <span class="card-title">Scroll past your life</span>
+        </a>
+      </li>
+      <li class="card" style="--r:-1.2deg">
+        <a data-cover="assets/img/covers/bit-it.webp" href="projects/bit-it.html">
+          <img src="assets/video/bit-it-poster.jpg" alt="Bit It: two pixel heroes in a one-bit snowy level" width="1280" height="720" loading="lazy">
+          <span class="card-kind">Steam game · co-op</span>
+          <span class="card-title">Bit It</span>
+        </a>
+      </li>
+    </ul>
+    </div>
+  </div>
+  <div class="shelf-group g-tools">
+    <h3>tools I made along the way</h3>
+    <div class="shelf ps1" data-model="shelf" data-start="0" aria-label="Tools I made. Click a case to turn it, click again to open.">
+    <ul class="cards">
+      <li class="card" style="--r:1.4deg">
+        <a data-cover="assets/img/covers/kinoklip.webp" href="projects/kinoklip.html">
+          <img src="assets/img/kinoklip-edit.webp" alt="Kinoklip editing a clip on the timeline" width="900" height="506" loading="lazy">
+          <span class="card-kind">Tool · ★ 231</span>
+          <span class="card-title">Kinoklip</span>
+        </a>
+      </li>
+      <li class="card" style="--r:-0.8deg">
+        <a data-cover="assets/img/covers/kiri.webp" href="projects/kiri.html">
+          <img src="assets/video/kiri.jpg" alt="Kiri: windows side by side on a scrolling strip" width="1280" height="720" loading="lazy">
+          <span class="card-kind">Tool · ★ 160</span>
+          <span class="card-title">Kiri</span>
+        </a>
+      </li>
+    </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="spread about">
+  <figure class="print polaroid foil">
+    <span class="tape"></span>
+    <img src="assets/img/me-drawing.webp" alt="A drawing of me at my ThinkPad" width="800" height="800" loading="lazy">
+    <figcaption>me, at my ThinkPad</figcaption>
+  </figure>
+
+  <div class="facts">
+    <h2>About <em>me</em></h2>
+    <p class="lead">I’m Matthew, 17. I grew up in Moscow and live in Almaty. I make games in Godot with C#, and in C for the Playdate.</p>
+  </div>
+
+  <div class="guitar-wrap">
+    <div class="ps1" data-model="guitar" data-src="assets/3d/models/strat_sf.glb" data-rot-x="90" data-rot-y="166" aria-label="An electric guitar like mine, in 3D">
+      <img src="assets/img/guitar.webp" alt="My electric guitar with doodles on the pickguard" width="500" height="1100" loading="lazy">
+    </div>
+    <p class="hand">my guitar, drawn on by me</p>
+  </div>
+</section>
+
+<footer class="end" id="contact">
+  <img class="piece hill" src="assets/img/hill-torn.webp" alt="" width="1400" height="760" loading="lazy">
+  <div class="end-text">
+    <p class="big">Thanks for scrolling.</p>
+    <p><a href="https://github.com/SeniorMatt">GitHub</a> · <a href="https://matthewo-0.itch.io">itch.io</a> · <a href="https://store.steampowered.com/app/4069270/">Steam</a></p>
+    <p class="small">Photos of sky and grass: public domain. 3D models from Sketchfab (CC BY 4.0): &ldquo;Lenovo ThinkPad Laptop&rdquo; by masanimations, &ldquo;iPod Classic&rdquo; by Timothy Ahene, &ldquo;XBOX 360 Controller&rdquo; by joshuagoldenburgh, &ldquo;Original Xbox Case Battlefront II&rdquo; by quentin.cdt. The 3D owl was made from my photo with Tencent Hunyuan3D-2.1. Keyboard photo: Josh Carlson (CC BY 2.0), Wikimedia Commons. <a href="assets/3d/models/CREDITS.md">All credits</a>. Everything else: mine.</p>
+  </div>
+</footer>
+
+<!-- the theme tune. The HTML player stays for keyboards and screen readers; ps1.js puts a 3D iPod on top. -->
+<aside class="ipod" aria-label="Music player">
+  <div class="screen">
+    <span class="np">Now playing</span>
+    <strong class="title">Inside of a Castle</strong>
+    <span class="bar"><i></i></span>
+  </div>
+  <div class="wheel">
+    <button class="prev" aria-label="Previous track">◀◀</button>
+    <button class="play" aria-label="Play">▶</button>
+    <button class="next" aria-label="Next track">▶▶</button>
+  </div>
+  <audio preload="none"></audio>
+</aside>
+<div class="ps1 ipod3d" data-model="ipod" aria-hidden="true"></div>
+
+<script src="assets/js/main.js" defer></script>
+<script src="assets/js/fx.js" defer></script>
+<script type="module" src="assets/js/ps1.js"></script>
+</body>
+</html>

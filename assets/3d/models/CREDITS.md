@@ -1,0 +1,42 @@
+# Credits - 3D models and photo textures
+
+All files were processed the same way unless noted: converted/kept as .glb, re-centred at the origin,
+uniformly scaled so the largest dimension is 1.0, rotated about Y so the front/screen faces +Z (up = +Y).
+No decimation was needed (all models are under 3.2k triangles). Embedded textures: only the Xbox controller has one (256x256 PNG, unchanged).
+Source files were downloaded from Poly Pizza (poly.pizza); the license is stated on each model page.
+
+## 3D models
+
+| File | Title | Author | Source | License | Tris | Size |
+|---|---|---|---|---|---|---|
+| xbox360_controller_white.glb | "Videogame Controller" (white Xbox 360 pad) | Poly by Google | https://poly.pizza/m/6365MG_Pr_f | CC-BY 3.0 https://creativecommons.org/licenses/by/3.0/ | 1540 | 30 KB |
+| ipod_classic_white.glb | "MP3 player" (white iPod-classic style) | Poly by Google | https://poly.pizza/m/42xOLZ3zPLm | CC-BY 3.0 | 346 | 9 KB |
+| ipod_classic_black.glb | "MP3 player" (black iPod with click wheel) | Poly by Google | https://poly.pizza/m/1-LS9YxIN5A | CC-BY 3.0 | 3198 | 161 KB |
+| laptop_black_boxy.glb | "Basic Laptop" | Stephen Faett | https://poly.pizza/m/0ZL6QLRkdjR | CC-BY 3.0 | 1088 | 59 KB |
+| laptop_kenney_cc0.glb | "Laptop" | Kenney | https://poly.pizza/m/GnbwSUiVty | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ | 136 | 12 KB |
+| crt_monitor.glb | "CRT Monitor" | Jarlan Perez | https://poly.pizza/m/8jVB0zIXKCv | CC-BY 3.0 | 896 | 52 KB |
+
+Changes: recentred, rescaled to unit size, laptops and CRT rotated 180 degrees about Y so the screen faces +Z. Nothing else (vertex colours / materials kept).
+Note: no real ThinkPad mesh exists under CC0/CC-BY with a download that works without a login (Sketchfab downloads need an account), so laptop_black_boxy / laptop_kenney_cc0 are generic boxy laptops.
+
+## Photo textures
+
+Originals: /home/matthew/uni-portfolio/materials/Web Textures/  Retro crops (perspective-corrected, <=256 px, PNG): site-v2/assets/3d/tex/web/
+
+| Output | Original file | Title / author | Source | License |
+|---|---|---|---|---|
+| tex/web/thinkpad_t60_deck.png (256x184, keyboard deck straight-on) | tp_t60_deck_CCBY_JoshCarlson.jpg | "IBM ThinkPad T60 (1)" - Josh Carlson | https://commons.wikimedia.org/wiki/File:IBM_ThinkPad_T60_(1).jpg | CC BY 2.0 https://creativecommons.org/licenses/by/2.0 |
+| tex/web/thinkpad_lid_logo.png (256x256, matte black lid with ThinkPad logo) | tp_t410_lid.jpg | "Thinkpad logo on lid of Lenovo ThinkPad T410" - Pittigrilli | https://commons.wikimedia.org/wiki/File:Thinkpad_logo_on_lid_of_Lenovo_ThinkPad_T410_(2011)_how_it_looks_after_13_years_of_heavy_use.jpg | CC0 1.0 |
+| tex/web/thinkpad_t61_rear_ports.png (256x28, rear port strip of a T61) | tp_380ed_t61.jpg | "ThinkPad 380ED and T61" - Matthew Lukens | https://commons.wikimedia.org/wiki/File:ThinkPad_380ED_and_T61_(3252175864).jpg | CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0 |
+| tex/web/ipod_classic_silver_front.png (154x256) | ipod_my.jpg | "My iPod Classic" - Dr GMC from Cairo, Egypt | https://commons.wikimedia.org/wiki/File:My_iPod_Classic_(13706877894).jpg | CC BY 2.0 |
+| tex/web/ipod_classic_back.png (154x256, back with Apple logo/"iPod 80GB") | ipod80_b.jpg | "iPod classic 80 GB (A1238, YMV)" - Raimond Spekking | https://commons.wikimedia.org/wiki/File:IPod_classic_80_GB_(A1238,_YMV)-9876.jpg | CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0 |
+
+Changes: perspective-corrected crop, downscaled (area filter) to PNG. CC BY-SA: derived textures must be shared under the same license with attribution.
+Caveat: the silver iPod's screen has a cracked glass; replace the screen area with a flat colour/emissive texture. The ThinkPad closed-lid-from-above and true side photos were not found under a free license (the lid logo texture is from a T410, same matte black lid style).
+
+## Used on the site since 2026-11-30 (Sketchfab, CC BY 4.0; simplified and re-packed with gltf-transform)
+- thinkpad_sf.glb: "Lenovo ThinkPad Laptop" by masanimations, https://sketchfab.com/3d-models/lenovo-thinkpad-laptop-c46575a1769040159db80dd60b727f7c
+- ipod_sf.glb: "iPod Classic" by Timothy Ahene, https://sketchfab.com/3d-models/ipod-classic-13dbe30b0e45408c8bfaddfe6a4e8786
+- xbox360_sf.glb: "XBOX 360 Controller" by joshuagoldenburgh, https://sketchfab.com/3d-models/xbox-360-controller-b2c37a2b0bce4145bff6672d105a5567
+- owl_ai.glb: generated from the author's photo of his owl toy with Hunyuan3D-2.1 (Tencent), image-to-3D with texture; texture downsized to 1024 WebP.
+- xbox_case.glb: "Original Xbox Case Battlefront II" by quentin.cdt (CC BY 4.0), https://sketchfab.com/3d-models/original-xbox-case-battlefront-ii-d5f7df5462b44a6d8340bf27bbde3dfe ; packed with gltf-transform (texture 1024 WebP). On the site its cover texture is replaced at runtime by assets/img/covers/<slug>.webp (made by tools/make_covers.py from the author's own screenshots; only the green XBOX band and spine logo come from the original texture).
