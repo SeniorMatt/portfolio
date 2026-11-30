@@ -53,7 +53,7 @@
 
 /* the music keeps going: the corner iPod stays above the page and usable */
 html.cv-open .ipod3d { z-index: 10003; }
-html.cv-open .ipod3d.ipod-big { z-index: 10005; }
+html.cv-open .ps1.ipod3d.ipod-big { z-index: 10005; }   /* must beat ps1.css .ps1.ipod3d.ps1-live.ipod-big (z 201), or the dim covers it */
 html.cv-open .ipod-dim { z-index: 10004; }
 html.cv-open .ipod { z-index: 10003; }
 
