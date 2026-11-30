@@ -1604,7 +1604,7 @@ function renderMount(m) {
   renderer.clear();
   m.snapU.value.set(w * 1.0, h * 1.0);
   // camera orbit target
-  const cam = m.camera, d = cam.userData.dist || 8, ly = cam.userData.lookY || 0;
+  const cam = m.camera, d = (cam.userData.dist || 8) * (m.zoom || 1), ly = cam.userData.lookY || 0; // m.zoom > 1: the camera backs away (motion.js)
   cam.position.set(0, ly + d * (cam.userData.elev ?? 0.2), d * 0.97); cam.lookAt(0, ly, 0);
   m.g2.clearRect(0, 0, w, h);
   if (m.model.refl) {

@@ -194,10 +194,10 @@ window.AsciiRing = (host, opt = {}) => {
       }
       if (!pin) return;
       root.classList.toggle("mo-pinned", S.on);
-      if (!S.on) { wrap && (wrap.style.translate = ""); return; }
+      if (!S.on) { wrap && (wrap.style.translate = ""); zoomLap(1); return; }
       const H = hero.offsetHeight, W = hero.offsetWidth;
       // pin only when the whole hero fits in the window; otherwise its top would be cut off while pinned
-      if (H + 8 > innerHeight) { S.on = false; root.classList.remove("mo-pinned"); wrap.style.translate = ""; lockYaw("laptop", null, 0); S.turning = false; return; }
+      if (H + 8 > innerHeight) { S.on = false; root.classList.remove("mo-pinned"); wrap.style.translate = ""; zoomLap(1); lockYaw("laptop", null, 0); S.turning = false; return; }
       S.heroH = H;
       S.pinLen = Math.round(innerHeight * 0.9);
       const stick = Math.min(0, innerHeight - H - 8);
@@ -206,10 +206,25 @@ window.AsciiRing = (host, opt = {}) => {
       const heroTop = pin.getBoundingClientRect().top + scrollY + (parseFloat(getComputedStyle(hero).marginTop) || 0);
       S.startStick = Math.max(0, heroTop - stick);
       S.travel = S.startStick + S.pinLen * 0.68;            // the last third of the pin holds the finished hero
-      // laptop start: in the middle of the hero, over the hill. No scaling: its pixels stay 3 px.
+      // laptop start: big, in the middle of the hero. Its canvas is BIG x the slot (motion.css) and the 3D camera
+      // starts close, then backs away while the canvas slides to the slot: the pixels stay 3 px all the way.
       const w = wrap.offsetWidth, h = wrap.offsetHeight;
-      S.tx = W * 0.65 - (wrap.offsetLeft + w / 2);
-      S.ty = H * 0.6 - (wrap.offsetTop + h / 2);
+      S.tx = W * 0.5 - (wrap.offsetLeft + w / 2);
+      S.ty = H * 0.54 - (wrap.offsetTop + h / 2);
+    }
+
+    // the ThinkPad's camera: e = 0 close (laptop BIG x its rest size), e = 1 back at rest. The canvas is clipped back to
+    // the slot as it goes, so at rest it covers (and catches clicks in) exactly the old box.
+    const BIG = 1.8, CLIP = (BIG - 1) / 2 / BIG * 100;
+    let lastZ = -1;
+    function zoomLap(e) {
+      const m = mount("laptop");
+      if (!m) return;
+      const z = S.on ? 1 + (BIG - 1) * e : 1;
+      if (Math.abs(z - lastZ) < 1e-4) return;
+      lastZ = z; m.zoom = z; m.dirty = true;
+      lap.style.clipPath = S.on && e > 0.999 ? `inset(${CLIP.toFixed(3)}%)` : ""; // only at rest: while it moves nothing gets cut
+      window.PS1.kick && window.PS1.kick();
     }
 
     // exit parallax: [element, y speed, x speed, extra rotation per 1000 px]
@@ -226,6 +241,7 @@ window.AsciiRing = (host, opt = {}) => {
         const exit = Math.max(0, y - (S.startStick + S.pinLen));
         const lift = -Math.sin(Math.PI * p) * 50;              // a little arc on the way
         wrap.style.translate = `${(S.tx * (1 - e)).toFixed(1)}px ${(S.ty * (1 - e) + lift - exit * 0.14).toFixed(1)}px`;
+        zoomLap(e);
         // the move turns the ThinkPad exactly once, scrubbed by the scroll; the owl gets a push the other way
         if (!introOn) {
           if (p > 0 && p < 1) { if (lockYaw("laptop", e * TAU)) S.turning = true; if (dy) spin("owl", -dy * 0.02); }
@@ -589,7 +605,7 @@ window.AsciiRing = (host, opt = {}) => {
     addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { measure(); frame(); }, 120); });
     wide.addEventListener && wide.addEventListener("change", () => { measure(); frame(); });
     // when the 3D models arrive, fit the laptop's canvas to its current size
-    addEventListener("ps1:ready", () => { if (!introOn) refit(lap); });
+    addEventListener("ps1:ready", () => { if (!introOn) refit(lap); lastZ = -1; queue(); });
     // late font / image loads change the hero's size
     addEventListener("load", () => { measure(); frame(); });
 

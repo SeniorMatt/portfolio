@@ -38,12 +38,12 @@
     radial-gradient(ellipse 70% 60% at 57% 36%, #7f88ad 0, #5d6487 50%, #33364a 100%);                /* the room: only screen glow left */
   transition: opacity .12s steps(3, jump-none); }
 .p-kiri .ki-photo.lamp-off .ki-dark { opacity: 1; }
-.p-kiri .ki-led { position: absolute; left: 54.4%; top: 9.6%; width: 5%; height: 4.6%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 3px; }
+.p-kiri .ki-led { position: absolute; left: 54.4%; top: 9.6%; width: 5%; height: 4.6%; padding: 0; border: 0; background: none; cursor: url("../img/cursor/hand.png") 11 0, pointer; border-radius: 3px; }
 .p-kiri .ki-led:focus-visible { outline: 2px dashed var(--amber); outline-offset: 2px; }
 
 /* the switch: two ThinkPad keycaps, the Fn legend in ThinkPad blue */
 .p-kiri .ki-fn { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1.1rem; padding: 0; border: 0; background: none;
-  color: var(--amber-dim); font: inherit; font-size: 1.25rem; cursor: pointer; }
+  color: var(--amber-dim); font: inherit; font-size: 1.25rem; cursor: url("../img/cursor/hand.png") 11 0, pointer; }
 .p-kiri .ki-fn kbd { display: inline-grid; place-items: center; min-width: 2.6rem; height: 2.3rem; padding: 0 .45rem;
   background: #1a1a1a; color: #e8e8e8; border: 2px solid #000; border-radius: 4px; box-shadow: inset 0 -4px 0 #050505, 0 2px 0 #3a3226;
   font: 400 1.15rem/1 "PJ VT323", monospace; transition: transform .06s, box-shadow .06s; }
