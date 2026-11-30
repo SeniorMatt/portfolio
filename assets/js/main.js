@@ -1,5 +1,6 @@
-// The little music player. It starts on load if the browser allows sound;
-// otherwise on the visitor's first click, tap or key press (browsers block sound before that).
+// The little music player. Silent until the visitor presses play (on the iPod).
+// If it was playing on the previous page of the site, it carries on (from the first click, tap or key
+// press if the browser blocks sound before that).
 // paths are relative to this script, so the player works on project pages too
 const here = document.currentScript ? document.currentScript.src : location.href;
 const tracks = [
@@ -43,34 +44,28 @@ audio.addEventListener("timeupdate", () => {
   if (audio.duration) bar.style.width = (100 * audio.currentTime / audio.duration) + "%";
 });
 
-let stopped = false; // the visitor paused it: never start it again by ourselves
-play.addEventListener("click", () => { stopped = audio.paused; }); // runs after the toggle above
-function autostart(e) {
-  // a press on the player itself is handled by its own buttons
-  if (e && e.target.closest && e.target.closest(".ipod, .ipod3d, .ipod-dim")) return;
-  if (document.documentElement.classList.contains("ipod-open")) return; // the big iPod has its own controls
-  if (stopped || !audio.paused) return;
-  if (!audio.src) load(0);
-  audio.play().then(() => {
-    ["pointerdown", "keydown", "touchend"].forEach((t) => removeEventListener(t, autostart, true));
-  }).catch(() => {});
+// Resume (only) what the visitor was already playing on the previous page.
+function resume(e) {
+  if (e && e.target.closest && e.target.closest(".ipod, .ipod3d, .ipod-dim")) return; // the player's own buttons decide
+  if (document.documentElement.classList.contains("ipod-open")) return;
+  if (!audio.paused) return off();
+  audio.play().then(off).catch(() => {});
 }
-["pointerdown", "keydown", "touchend"].forEach((t) => addEventListener(t, autostart, true));
+function off() { ["pointerdown", "keydown", "touchend"].forEach((t) => removeEventListener(t, resume, true)); }
 
-// Going to another page of the site: carry on from the same track and second.
+// Going to another page of the site: carry on from the same track and second, if it was playing.
 const KEY = "matthew-player";
 try {
   const s = JSON.parse(sessionStorage.getItem(KEY) || "null");
   if (s) {
     load(s.i || 0);
     audio.addEventListener("loadedmetadata", () => { audio.currentTime = s.t || 0; }, { once: true });
-    stopped = !!s.stopped; // only a real pause by the visitor keeps it quiet
+    if (s.playing) { ["pointerdown", "keydown", "touchend"].forEach((t) => addEventListener(t, resume, true)); resume(); }
   }
 } catch (e) {}
 addEventListener("pagehide", () => {
-  try { sessionStorage.setItem(KEY, JSON.stringify({ i, t: audio.currentTime || 0, stopped })); } catch (e) {}
+  try { sessionStorage.setItem(KEY, JSON.stringify({ i, t: audio.currentTime || 0, playing: !audio.paused })); } catch (e) {}
 });
-autostart();
 
 // Anything that asks for a track by number.
 window.addEventListener("ps1:play", (e) => load(e.detail.index, true));
