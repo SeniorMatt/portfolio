@@ -315,7 +315,7 @@
       const T0 = boot.at;                                     // the hero starts building when the burn starts
       // stop-motion: every move runs at ~12 frames a second, like cut paper moved by hand
       const stop = (d) => `steps(${Math.max(3, Math.round(d / 80))}, end)`;
-      const A = (el, kf, o) => { if (el) anims.push(el.animate(kf, { fill: "backwards", ...o, delay: (o.delay || 0) + T0, easing: stop(o.duration) })); };
+      const A = (el, kf, o) => { if (el) anims.push(el.animate(kf, { fill: "backwards", ...o, delay: (o.delay || 0) + T0, easing: o.smooth ? o.easing : stop(o.duration) })); };
 
       // the sky is slapped onto the page; the whole hero gives a small thud
       A(sky, [
@@ -359,15 +359,16 @@
         { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
       ], { duration: 360, delay: 1280, easing: SLAP });
 
-      // the ThinkPad is thrown in from the lower right and turns in 3D
+      // the ThinkPad drops in smoothly (a real 3D object, not paper): falls, lands with a little squash, turns once
       A(lap, [
-        { opacity: 0, translate: "70% 70%", scale: 0.25, rotate: "24deg" },
-        { opacity: 1, offset: 0.2 },
-        { opacity: 1, translate: "0 0", scale: 1, rotate: "0deg" },
-      ], { duration: 900, delay: 560, easing: BOUNCE });
+        { opacity: 1, translate: "0 -115vh", rotate: "-6deg", scale: "1 1", easing: "cubic-bezier(.55, 0, 1, .45)" },
+        { opacity: 1, translate: "0 2%", rotate: ".8deg", scale: "1.05 .93", offset: 0.62, easing: "cubic-bezier(.2, .7, .3, 1)" },
+        { opacity: 1, translate: "0 -1.5%", rotate: "-.3deg", scale: ".99 1.02", offset: 0.82, easing: "ease-in-out" },
+        { opacity: 1, translate: "0 0", rotate: "0deg", scale: "1 1" },
+      ], { duration: 950, delay: 420, smooth: true, easing: "linear" });
       let spun = false;
-      const throwSpin = () => { if (!spun && spin("laptop", 22)) { spun = true; spin("owl", 18); } };
-      setTimeout(() => { throwSpin(); if (!spun) addEventListener("ps1:ready", throwSpin, { once: true }); }, T0 + 560);
+      const throwSpin = () => { if (!spun && spin("laptop", 12)) { spun = true; spin("owl", 18); } };
+      setTimeout(() => { throwSpin(); if (!spun) addEventListener("ps1:ready", throwSpin, { once: true }); }, T0 + 1000);
 
       A(owl, [
         { opacity: 0, translate: "0 70%", scale: 0.3 },
