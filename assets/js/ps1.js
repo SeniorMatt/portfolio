@@ -652,7 +652,9 @@ function makeIpod(ctx, glb) {
 /* ---- IPOD (the downloaded model): drag turns it, a click picks it up, the click wheel works ----
    The screen is a copy of the model's own screen triangles with the live canvas from ipod.js on it.
    Big: the mount moves to the middle of the window over a dark layer and renders at its new size, so the
-   screen's pixels land 1:1 on the canvas (about 3 CSS px each). The canvas flies there with a transform. */
+   screen's pixels land 1:1 on the canvas (about 3 CSS px each). The flight there is drawn frame by frame: the
+   mount's box, the camera fit and the pixel size all go from the corner's values to the big ones, so every
+   frame is a fresh render in hard pixels (no CSS transform: browsers smooth a scaled canvas while it moves). */
 // ipod_sf.glb texture layout: screen face and click wheel in UV space (measured from its texture)
 const IPOD_UV = { scr: [0.68, 0.99, 0, 0.25], wc: [0.207, 0.1953], wr: 0.1475, cr: 0.046 };
 const IPOD_H = 1.3;   // half height of the model in world units (size 2.6)
@@ -666,7 +668,10 @@ function makeIpodGlb(ctx, gltf, opt) {
 
   const ui = createScreen();
   const tex = new THREE.CanvasTexture(ui.canvas);
+  // one filter for every size, so nothing switches at the ends of the flight: texels bigger than a pixel
+  // (big) stay hard; smaller ones (corner) read from mip levels, each sampled hard, blended between levels
   tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.NearestMipmapLinearFilter; tex.generateMipmaps = true;
   let ver = 0, scrW = 1, scrZ = 0;
   const wheelC = new THREE.Vector3();
   if (body) {
@@ -709,21 +714,14 @@ function makeIpodGlb(ctx, gltf, opt) {
     }
   }
 
-  /* camera fits: the corner one leaves room to turn; the big one is tight around the body */
+  /* camera fits: the corner one (f = 0) leaves room to turn; the big one (f = 1) is tight around the body.
+     In between (the flight) they are mixed */
   const R0 = 0.5 * Math.hypot(gm.size.x, gm.size.y, gm.size.z) * (IPOD_H * 2 / Math.max(gm.size.x, gm.size.y, gm.size.z)) * 1.12;
-  function fitFor(cam, aspect, isBig) {
-    if (isBig) { fitCamera(cam, 0.86, 1.42, aspect, 0); cam.userData.elev = 0; }
-    else { fitCamera(cam, R0, R0, aspect, 0); cam.userData.elev = 0.1; }
+  const mix = (a, b, f) => a + (b - a) * f;
+  function fitFor(cam, aspect, f) {
+    fitCamera(cam, mix(R0, 0.86, f), mix(R0, 1.42, f), aspect, 0); cam.userData.elev = mix(0.1, 0, f);
   }
   const pc = new THREE.PerspectiveCamera(m.camera.fov, 1, 1, 40);
-  // where the model's centre lands on screen and how tall it looks, for a mount box and a fit
-  function apparent(r, isBig) {
-    fitFor(pc, r.width / r.height, isBig);
-    const d = pc.userData.dist, e = pc.userData.elev;
-    pc.position.set(0, d * e, d * 0.97); pc.lookAt(0, 0, 0); pc.updateMatrixWorld();
-    const p0 = new THREE.Vector3(0, 0, 0).project(pc), p1 = new THREE.Vector3(0, IPOD_H, 0).project(pc);
-    return { x: r.left + (p0.x + 1) / 2 * r.width, y: r.top + (1 - p0.y) / 2 * r.height, h: (p1.y - p0.y) / 2 * r.height };
-  }
   function bigBox() {
     const vw = innerWidth, vh = innerHeight, pad = vw < 600 ? 12 : 28, A = 0.62;
     const h = Math.max(200, Math.min(vh - pad * 2, (vw - pad * 2) / A)), w = h * A;
@@ -732,7 +730,7 @@ function makeIpodGlb(ctx, gltf, opt) {
   // render scale that puts one screen texel on one canvas pixel
   function bigScale(b) {
     if (!PIXEL) return DPR;
-    fitFor(pc, b.width / b.height, true);
+    fitFor(pc, b.width / b.height, 1);
     const t = Math.tan(THREE.MathUtils.degToRad(pc.fov / 2));
     const visW = 2 * (pc.userData.dist * 0.97 - scrZ) * t * (b.width / b.height);
     return LCD_W / (scrW / visW * b.width);
@@ -757,9 +755,8 @@ function makeIpodGlb(ctx, gltf, opt) {
   /* open / close */
   const el = m.el, root = document.documentElement;
   let big = false, busy = false, smallScale = 0, dim = null, dimT = 0;
-  const EASE = 'transform .45s cubic-bezier(.16, 1, .3, 1)';
   function redraw() { // right after a size change: draw now, so no blank frame shows
-    m.model.update(performance.now() / 1000, 0.016, m.inp); renderMount(m); m.dirty = true; kick();
+    renderMount(m); m.dirty = true; kick();
   }
   function place(b) {
     el.classList.add('ipod-big');
@@ -771,17 +768,38 @@ function makeIpodGlb(ctx, gltf, opt) {
     el.after(p); const r = p.getBoundingClientRect(); p.remove();
     return r;
   }
-  // canvas transform that shows the big render where the small one is (uniform scale, no stretch)
-  function flipTo(from, to) {
-    const r = el.getBoundingClientRect();
-    m.canvas.style.transformOrigin = `${to.x - r.left}px ${to.y - r.top}px`;
-    return `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.h / to.h})`;
+
+  /* the flight between the corner (k = 0) and the middle (k = 1), one fresh render per frame. The box, the
+     camera fit and the pixel size are mixed; the pixel grows from the corner's (2 CSS px) to the big one's
+     (about 3), so it is the same kind of hard pixel at both ends and every step between */
+  const FLY_MS = 450, SH0 = shadow.material.opacity;
+  const ease = (() => {   // cubic-bezier(.16, 1, .3, 1), the old CSS easing
+    const bz = (a, b, t) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
+    return (x) => { let lo = 0, hi = 1; for (let i = 0; i < 22; i++) { const md = (lo + hi) / 2; if (bz(0.16, 0.3, md) < x) lo = md; else hi = md; } return bz(1, 1, (lo + hi) / 2); };
+  })();
+  let fly = null, fk = 0;
+  function flyAt(k) {
+    const a = fly.a, b = fly.b, L = (p) => Math.round(mix(a[p], b[p], k)) + 'px';
+    el.classList.add('ipod-big');
+    Object.assign(el.style, { left: L('left'), top: L('top'), width: L('width'), height: L('height'), right: 'auto', bottom: 'auto' });
+    fk = k;
+    m.scale = 1 / mix(1 / smallScale, 1 / fly.bs, k);
+    shadow.material.opacity = SH0 * (1 - k); shadow.visible = k < 1;
+    m.resize();   // new box: canvas size and camera fit; the loop renders it this frame
   }
-  function filters(isBig) { // big: texel = pixel, keep it sharp; corner: smooth it down
-    tex.minFilter = isBig ? THREE.NearestFilter : THREE.LinearMipmapLinearFilter;
-    tex.generateMipmaps = !isBig; tex.needsUpdate = true;
+  function flyStep(now) {
+    if (!fly || fly.hold) return;
+    const u = Math.min(1, (now - fly.t0) / FLY_MS), e = ease(u);
+    flyAt(fly.dir > 0 ? e : 1 - e);
+    if (u >= 1) { const f = fly; fly = null; clearTimeout(f.timer); f.done(); }
   }
-  filters(false);
+  function flyStart(dir, a, b, done) {
+    fly = { dir, a, b, bs: bigScale(b), t0: performance.now(), done };
+    const f = fly;   // a stalled loop (hidden tab, lost context) must never leave the iPod stuck half-way
+    f.timer = setTimeout(function tick() { if (fly === f) { if (f.hold) f.timer = setTimeout(tick, 500); else flyStep(Infinity); } }, FLY_MS + 400);
+    flyStep(f.t0); redraw();
+  }
+
   function makeDim() {
     dim = document.createElement('div');
     dim.className = 'ipod-dim'; dim.hidden = true; dim.tabIndex = -1;
@@ -804,36 +822,31 @@ function makeIpodGlb(ctx, gltf, opt) {
   }
   function open() {
     if (big || busy) return;
-    const from = apparent(el.getBoundingClientRect(), false);
+    const a = el.getBoundingClientRect();
     smallScale = m.scale; big = true; busy = true;
-    ui.wake(); shadow.visible = false; filters(true);
+    ui.wake();
     root.classList.add('ipod-open'); showDim(true);
-    const b = bigBox(); place(b);
-    m.scale = bigScale(b); m.resize(); redraw();
-    const c = m.canvas;
-    if (REDUCED) { busy = false; return; }
-    c.style.transition = 'none'; c.style.transform = flipTo(from, apparent(b, true));
-    void c.offsetWidth;
-    c.style.transition = EASE; c.style.transform = '';
-    setTimeout(() => { busy = false; c.style.transition = ''; }, 460);
+    const b = bigBox();
+    if (REDUCED) { shadow.visible = false; fk = 1; place(b); m.scale = bigScale(b); m.resize(); redraw(); busy = false; return; }
+    flyStart(1, a, b, () => { busy = false; });
   }
   function close() {
     if (!big || busy) return;
     busy = true; root.classList.remove('ipod-open'); showDim(false);
-    const c = m.canvas;
     const done = () => {
-      big = false; busy = false; shadow.visible = true; filters(false);
+      big = false; busy = false; fk = 0;
+      shadow.material.opacity = SH0; shadow.visible = true;
       el.classList.remove('ipod-big');
       for (const k of ['left', 'top', 'width', 'height', 'right', 'bottom']) el.style[k] = '';
-      c.style.transition = 'none'; c.style.transform = ''; c.style.transformOrigin = '';
       m.scale = smallScale; m.resize(); redraw();
     };
     if (REDUCED) { done(); return; }
-    c.style.transition = EASE; c.style.transform = flipTo(apparent(smallRect(), false), apparent(el.getBoundingClientRect(), true));
-    setTimeout(done, 460);
+    flyStart(-1, smallRect(), el.getBoundingClientRect(), done);
   }
   addEventListener('resize', () => {
-    if (!big || busy) return;
+    if (!big) return;
+    if (fly) { if (fly.dir > 0) { fly.b = bigBox(); fly.bs = bigScale(fly.b); } else fly.a = smallRect(); return; }
+    if (busy) return;
     const b = bigBox(); m.scale = bigScale(b); place(b); m.resize(); redraw();
   });
 
@@ -865,14 +878,19 @@ function makeIpodGlb(ctx, gltf, opt) {
 
   return {
     group,
-    setup(aspect) { fitFor(m.camera, aspect, big); },
+    setup(aspect) { fitFor(m.camera, aspect, fk); },
     update(t, dt, inp) {
-      if (big) {   // held still in front of you: no sway, the screen faces the camera
+      flyStep(performance.now());
+      if (big && !(fly && fly.dir < 0)) {   // held still in front of you: no sway, the screen faces the camera
         const d = inp.drag;
         group.rotation.y = damp(group.rotation.y, d.yaw + inp.mx * 0.06, 6, dt);
         group.rotation.x = damp(group.rotation.x, d.pitch + inp.my * 0.04, 6, dt);
         group.position.y = damp(group.position.y, 0, 8, dt);
-      } else gm.update(t, dt, inp);
+      } else {
+        const y0 = group.position.y;
+        gm.update(t, dt, inp);   // the corner's sway and lean; on the way back they damp in from the big pose
+        if (fly) group.position.y = mix(y0, group.position.y, Math.min(1, dt * 8));   // the bob, too
+      }
       if (ui.update(t, big)) { tex.needsUpdate = true; ver++; }
     },
     sig: () => ver,
@@ -940,7 +958,7 @@ function makeIpodGlb(ctx, gltf, opt) {
       c.addEventListener('pointercancel', end);
       c.addEventListener('wheel', onWheel, { passive: false });
     },
-    debug: { open, close, ui, get big() { return big; } },
+    debug: { open, close, ui, get big() { return big; }, get flying() { return !!fly; }, freeze() { if (fly) fly.hold = true; } },
   };
 }
 
