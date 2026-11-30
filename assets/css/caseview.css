@@ -1,6 +1,6 @@
 /* caseview.js: a game case opens over the page and the project page comes out of its disc.
-   .cv-gl is the 3D, drawn at a third of the size and shown with hard 3 px pixels; .cv-page is the
-   project page itself, which never moves: the canvas above it gets holes punched in it instead. */
+   .cv-gl is the 3D, drawn at the shelf's own pixel size while the case flies and at 3 px while the page
+   loads in block passes; .cv-page is the project page itself, which never moves and shows at the last step. */
 .cv { position: fixed; inset: 0; z-index: 10001; outline: none; }
 .cv-gl { position: absolute; left: 0; top: 0; z-index: 3; display: block; pointer-events: none;
   image-rendering: pixelated; image-rendering: crisp-edges; }
@@ -24,6 +24,11 @@
   background: #d8261c; color: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .3); font: 800 .95rem/1 "Bricolage", sans-serif; }
 .cv-close:hover, .cv-close:focus-visible { border-color: #9bf00b; outline: none; }
 .cv-close:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+/* phones: just the round B button, in the corner, so it covers as little of the page as it can */
+@media (max-width: 600px) {
+  .cv-close { padding: .2rem; gap: 0; left: max(8px, env(safe-area-inset-left, 0px)); bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  .cv-close span { display: none; }
+}
 
 /* "All work" / "Next: ..." under the page, like the standalone page's footer */
 .cv-body > .proj-next {
