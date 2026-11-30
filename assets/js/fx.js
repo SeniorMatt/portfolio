@@ -33,8 +33,8 @@ void main() {
   vec3 col = .16 * c1 + .84 * (c1 * p1 + c2 * p2 + c3 * p3);
   col = mix(col, c4, smoothstep(.9, 1., p2) * .35);       // a little lime where the light band peaks
   // edges: the paint burns into the paper like a Balatro card dissolve (chunky noise, glowing rim)
-  vec2 cell = floor(px / 3.);
-  float n = .55 * vnoise(cell * .17 + vec2(0., t * .35)) + .3 * vnoise(cell * .45 - vec2(t * .5, 0.)) + .15 * hash(cell + floor(t * 6.));
+  vec2 cell = floor(px);                                  // one edge block = one shader pixel
+  float n = .55 * vnoise(cell * .057 + vec2(0., t * .35)) + .3 * vnoise(cell * .15 - vec2(t * .5, 0.)) + .12 * hash(cell + floor(t * 6.));
   float d = min(px.y, res.y - px.y) / EDGE;                // 0 at the very edge, 1 where the full paint starts
   float f = d * 1.15 - n;
   if (f < 0.) { gl_FragColor = vec4(0.); return; }
