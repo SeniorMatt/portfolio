@@ -1,23 +1,32 @@
-// Small shader + foil effects, Balatro-style but calm.
+// Small shader + foil effects, Balatro-style.
 //  [data-fx="swirl"]  : a WebGL paint swirl behind the element's content
 //  .foil              : holographic foil that follows the pointer, with a slight tilt
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ---------- swirl ----------
-  const FS = `precision mediump float;
+  // Balatro-like paint: chunky pixels, a slow spin around the middle, warped bands with hard-ish edges.
+  const FS = `precision highp float;
 uniform vec2 res; uniform float t; uniform vec3 c1, c2, c3, c4;
 void main() {
-  vec2 uv = (gl_FragCoord.xy - .5 * res) / 170.;          // fixed size: same swirl on tall and short hosts
-  float r = length(uv), a = atan(uv.y, uv.x);
-  a += 1.4 / (r + .7) * sin(t * .12) + t * .04;          // slow spin, stronger near the middle
-  vec2 p = vec2(cos(a), sin(a)) * r * 3.2;
-  for (int i = 0; i < 5; i++) p += vec2(sin(p.y * 1.3 + t * .35), cos(p.x * 1.1 - t * .27)) * .42;
-  float v = .5 + .5 * sin(p.x + p.y);
-  float w = .5 + .5 * sin(length(p) * 1.8 - t * .5);
-  vec3 col = mix(c1, c2, smoothstep(.2, .8, v));
-  col = mix(col, c3, smoothstep(.88, .97, w) * .6);       // thin cream ribbons
-  col = mix(col, c4, smoothstep(.94, .99, v) * .55);       // rare lime sparks
+  vec2 px = floor(gl_FragCoord.xy) + .5;
+  vec2 uv = (px - .5 * res) / 260.;                       // fixed scale: tall and short hosts get the same paint
+  float r = length(uv);
+  float a = atan(uv.y, uv.x) + t * .05 - 1.6 * (r * .55 + .45) + .35 * sin(t * .07);
+  uv = vec2(cos(a), sin(a)) * r * 9.;
+  float sp = t * .9;
+  vec2 q = vec2(uv.x + uv.y);
+  for (int i = 0; i < 5; i++) {
+    q += sin(max(uv.x, uv.y)) + uv;
+    uv += .5 * vec2(cos(5.11 + .353 * q.y + sp * .131), sin(q.x - .113 * sp));
+    uv -= cos(uv.x + uv.y) - sin(uv.x * .711 - uv.y);
+  }
+  float k = 1.9;                                          // contrast: higher = sharper paint bands
+  float m = clamp(length(uv) * .035 * k, 0., 2.);
+  float p1 = max(0., 1. - k * abs(1. - m)), p2 = max(0., 1. - k * abs(m));
+  float p3 = 1. - min(1., p1 + p2);
+  vec3 col = .16 * c1 + .84 * (c1 * p1 + c2 * p2 + c3 * p3);
+  col = mix(col, c4, smoothstep(.9, 1., p2) * .35);       // a little lime where the light band peaks
   gl_FragColor = vec4(col, 1.);
 }`;
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -42,7 +51,7 @@ void main() {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const U = (n) => gl.getUniformLocation(pr, n);
-    const pal = (host.dataset.colors || "#16213f #1f4fa3 #efe8d3 #c9ef4b").split(" ");
+    const pal = (host.dataset.colors || "#1f4fa3 #2f6b25 #16213f #c9ef4b").split(" ");
     ["c1", "c2", "c3", "c4"].forEach((n, i) => gl.uniform3fv(U(n), hex(pal[i])));
     const uRes = U("res"), uT = U("t");
     const size = () => {                       // a quarter of the real size, shown with chunky pixels

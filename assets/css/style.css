@@ -414,9 +414,11 @@ body { position: relative; }
 
 /* ---------- Work = one swirling "table" (fx.js shader) in a torn hole in the paper; the cases stand on it ---------- */
 body { overflow-x: clip; }
-.work { isolation: isolate; color: var(--paper); margin-top: 2rem; margin-bottom: 2rem; }
-.work-bg { position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; z-index: -1; background: var(--ink);
-  clip-path: polygon(0.0% 15.7px, 3.18% 1.0px, 5.67% 0.8px, 8.08% 17.3px, 11.11% 5.9px, 14.1% 3.1px, 18.36% 8.1px, 21.35% 0.7px, 23.19% 13.2px, 26.16% 22.6px, 29.54% 8.9px, 32.43% 12.1px, 34.82% 9.5px, 37.94% 8.2px, 40.86% 11.1px, 43.71% 8.0px, 47.66% 10.2px, 50.77% 1.7px, 53.35% 2.1px, 55.15% 9.4px, 58.94% 12.3px, 62.08% 8.3px, 64.64% 11.8px, 67.61% 20.5px, 70.91% 9.1px, 74.04% 4.0px, 76.74% 0.3px, 78.88% 12.8px, 82.78% 1.8px, 85.12% 23.4px, 88.15% 7.7px, 91.69% 12.1px, 93.98% 5.0px, 97.79% 13.3px, 100.0% 3.2px, 100.0% calc(100% - 10.5px), 97.32% calc(100% - 12.7px), 94.36% calc(100% - 22.4px), 91.82% calc(100% - 11.8px), 87.75% calc(100% - 2.9px), 85.08% calc(100% - 3.1px), 83.05% calc(100% - 13.8px), 79.72% calc(100% - 13.4px), 75.72% calc(100% - 3.9px), 73.56% calc(100% - 16.2px), 71.1% calc(100% - 10.4px), 68.42% calc(100% - 11.9px), 64.43% calc(100% - 3.1px), 62.2% calc(100% - 7.5px), 58.44% calc(100% - 16.3px), 56.65% calc(100% - 12.1px), 53.01% calc(100% - 0.4px), 50.72% calc(100% - 18.6px), 47.58% calc(100% - 13.5px), 43.48% calc(100% - 4.8px), 41.12% calc(100% - 18.0px), 37.63% calc(100% - 11.9px), 34.9% calc(100% - 4.9px), 32.95% calc(100% - 19.8px), 28.77% calc(100% - 16.3px), 25.75% calc(100% - 11.2px), 23.06% calc(100% - 2.3px), 20.8% calc(100% - 12.1px), 17.47% calc(100% - 16.8px), 15.15% calc(100% - 12.2px), 12.05% calc(100% - 0.8px), 9.13% calc(100% - 7.2px), 5.67% calc(100% - 7.9px), 2.56% calc(100% - 0.1px), 0.0% calc(100% - 6.8px)); }
+.work { isolation: isolate; color: var(--paper); margin-top: 200px; margin-bottom: 200px; }
+.work-bg { position: absolute; top: -170px; bottom: -170px; left: calc(50% - 50vw); width: 100vw; z-index: -1; background: var(--ink);
+  /* the paint fades in and out of the paper instead of a hard edge */
+  -webkit-mask-image: linear-gradient(transparent, #000 190px, #000 calc(100% - 190px), transparent);
+          mask-image: linear-gradient(transparent, #000 190px, #000 calc(100% - 190px), transparent); }
 .work-bg .fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
 .work h2 { color: var(--paper); text-shadow: 0 4px 0 var(--ink); }
 .work .shelf-group h3 { display: inline-block; margin: 2.2rem 0 .4rem; padding: .4rem .75rem; background: var(--paper-2); color: var(--ink);
@@ -484,3 +486,7 @@ body { overflow-x: clip; }
   .end-text .small { font-size: .7rem; line-height: 1.5; max-width: 30rem; margin: .8rem auto 0; }
   .top nav { gap: .7rem; }
 }
+
+/* shelves: no arrow buttons (swipe / click the cases); they only show up for keyboard focus */
+.work .shelf-btn, .work .shelf-btn[aria-disabled] { opacity: 0; pointer-events: none; }
+.work .shelf-btn:focus-visible { opacity: 1; pointer-events: auto; }
