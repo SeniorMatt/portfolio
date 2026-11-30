@@ -1,4 +1,9 @@
-"""Builds projects/<slug>.html from one template. Edit the data here, then run: python3 tools/build_projects.py"""
+"""OLD generator (one shared template). The project pages are now built from tools/project-pages/
+(one fragment per page + assemble.py). Running this would overwrite the redesigned pages, so it refuses
+unless you pass --force."""
+import sys
+if "--force" not in sys.argv:
+    sys.exit("build_projects.py is retired: edit tools/project-pages/<slug>.html and run python3 tools/project-pages/assemble.py")
 import html, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 A = "../assets/"

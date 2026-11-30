@@ -1,0 +1,152 @@
+/* Kinoklip — vibe G: a Windows 98-era desktop (refs: Kamino_amp player, 1999 CV in windows, BSOD + XP hill).
+   Teal desktop, grey bevelled windows, navy title bars, an LCD like an old media player.
+   Everything is scoped under .p-kinoklip. */
+.p-kinoklip {
+  --teal: #008080; --g: #c0c0c0; --dk: #808080; --navy: #000080;
+  --bevel-out: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff;
+  --bevel-in: inset -1px -1px #fff, inset 1px 1px #808080, inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
+  background: var(--teal); color: #000;
+  font: 400 13px/1.35 "PJ W95", Tahoma, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: none;
+}
+.p-kinoklip a { color: inherit; }
+
+.p-kinoklip .kk-desk { position: relative; min-height: 1090px; padding: 28px 28px 70px 128px; }
+
+/* ---------- desktop icons ---------- */
+.p-kinoklip .kk-icons { position: absolute; left: 14px; top: 28px; width: 96px; display: grid; gap: 22px; }
+.p-kinoklip .kk-icons a { display: grid; justify-items: center; gap: 6px; text-decoration: none; color: #fff; text-align: center; }
+.p-kinoklip .kk-icons img { width: 48px; height: 48px; image-rendering: pixelated; }
+.p-kinoklip .kk-icons span { padding: 1px 3px; }
+.p-kinoklip .kk-icons a:hover span, .p-kinoklip .kk-icons a:focus-visible span { background: var(--navy); outline: 1px dotted #ff0; }
+.p-kinoklip .kk-icons a:focus-visible { outline: none; }
+
+/* ---------- windows ---------- */
+.p-kinoklip .kk-win { background: var(--g); box-shadow: var(--bevel-out), 6px 8px 0 rgba(0, 0, 0, .28); padding: 3px; }
+.p-kinoklip .kk-bar {
+  display: flex; align-items: center; gap: 5px; min-height: 22px; padding: 2px 3px 2px 4px;
+  background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font-weight: 700;
+}
+.p-kinoklip .kk-bar h1, .p-kinoklip .kk-bar h2 { font: 700 13px/1 "PJ W95", Tahoma, sans-serif; }
+.p-kinoklip .kk-bar-sub { font-weight: 400; opacity: .9; }
+.p-kinoklip .kk-wbtns { margin-left: auto; display: flex; gap: 2px; }
+.p-kinoklip .kk-wbtns i, .p-kinoklip .kk-transport i {
+  display: grid; place-items: center; min-width: 18px; height: 16px; background: var(--g); color: #000; font: 700 11px/1 "PJ W95", sans-serif; font-style: normal; box-shadow: var(--bevel-out);
+}
+.p-kinoklip .kk-menu { display: flex; gap: 2px; padding: 3px 2px; }
+.p-kinoklip .kk-menu span { padding: 2px 7px; }
+
+/* ---------- the main editor window ---------- */
+.p-kinoklip .kk-main { position: relative; z-index: 2; width: min(100%, 1070px); }
+.p-kinoklip .kk-work { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 6px; padding: 4px; }
+.p-kinoklip .kk-r { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.p-kinoklip .kk-tasks { background: #fff; box-shadow: var(--bevel-in); padding: 12px 12px 14px; }
+.p-kinoklip .kk-tasks h2 { font: 700 13px/1.2 "PJ W95", sans-serif; color: var(--navy); border-bottom: 1px solid var(--dk); padding-bottom: 4px; margin-bottom: 8px; }
+.p-kinoklip .kk-tasks h2:not(:first-child) { margin-top: 18px; }
+.p-kinoklip .kk-tasks p { margin-bottom: 8px; }
+.p-kinoklip .kk-kind { color: #444; }
+.p-kinoklip .kk-pitch { font-weight: 700; font-size: 15px; line-height: 1.3; }
+.p-kinoklip .kk-hint { color: #444; }
+
+.p-kinoklip .kk-btn {
+  display: inline-block; padding: 6px 14px; background: var(--g); color: #000; text-decoration: none; box-shadow: var(--bevel-out);
+  font: 400 13px/1 "PJ W95", sans-serif;
+}
+.p-kinoklip .kk-btn-go { font-weight: 700; outline: 1px solid #000; }
+.p-kinoklip .kk-btn:hover { background: #d4d0c8; }
+.p-kinoklip .kk-btn:active { box-shadow: var(--bevel-in); padding: 7px 13px 5px 15px; }
+.p-kinoklip .kk-btn:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
+
+.p-kinoklip .kk-monitor { display: grid; gap: 4px; }
+.p-kinoklip .kk-shot { display: none; background: #000; box-shadow: var(--bevel-in); padding: 2px; }
+.p-kinoklip .kk-shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.p-kinoklip #kk-s1:checked ~ .kk-monitor .kk-shot-1, .p-kinoklip #kk-s2:checked ~ .kk-monitor .kk-shot-2, .p-kinoklip #kk-s3:checked ~ .kk-monitor .kk-shot-3,
+.p-kinoklip #kk-s4:checked ~ .kk-monitor .kk-shot-4, .p-kinoklip #kk-s5:checked ~ .kk-monitor .kk-shot-5, .p-kinoklip #kk-s6:checked ~ .kk-monitor .kk-shot-6,
+.p-kinoklip #kk-s7:checked ~ .kk-monitor .kk-shot-7 { display: block; }
+
+/* LCD, like the player in the reference */
+.p-kinoklip .kk-lcd {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 14px; padding: 6px 10px;
+  background: #050805; color: #b8f23c; box-shadow: var(--bevel-in); font: 400 18px/1 "PJ VT323", monospace; overflow: hidden;
+}
+.p-kinoklip .kk-lcd-big { grid-row: span 2; font-size: 44px; line-height: .9; color: #f4e04a; }
+.p-kinoklip .kk-lcd-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.p-kinoklip .kk-lcd-tags b { font-weight: 400; background: #b8f23c; color: #050805; padding: 0 5px; }
+.p-kinoklip .kk-lcd-run { white-space: nowrap; overflow: hidden; color: #6fcf2a; }
+.p-kinoklip .kk-lcd-run { animation: kk-run 14s steps(70) infinite; }
+@keyframes kk-run { from { text-indent: 0; } to { text-indent: -36ch; } }
+.p-kinoklip .kk-seek { height: 14px; background: #fff; box-shadow: var(--bevel-in); padding: 3px; }
+.p-kinoklip .kk-seek i { display: block; height: 100%; width: 38%; background: var(--navy); }
+.p-kinoklip .kk-transport { display: flex; flex-wrap: wrap; gap: 3px; }
+.p-kinoklip .kk-transport i { min-width: 30px; height: 24px; font-size: 12px; }
+.p-kinoklip .kk-transport .kk-wide { padding: 0 10px; font-weight: 400; }
+.p-kinoklip .kk-transport i:nth-child(6) { margin-left: auto; }
+
+.p-kinoklip .kk-board { grid-column: 1 / -1; background: var(--dk); box-shadow: var(--bevel-in); padding: 6px 8px 10px; }
+.p-kinoklip .kk-board-h { color: #fff; font-weight: 700; margin-bottom: 6px; }
+.p-kinoklip .kk-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.p-kinoklip .kk-strip label { display: block; cursor: pointer; background: var(--g); box-shadow: var(--bevel-out); padding: 4px 4px 3px; }
+.p-kinoklip .kk-strip img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #000; }
+.p-kinoklip .kk-strip span { display: block; padding: 3px 1px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p-kinoklip .kk-strip label:hover { background: #d4d0c8; }
+.p-kinoklip #kk-s1:checked ~ .kk-board [for="kk-s1"], .p-kinoklip #kk-s2:checked ~ .kk-board [for="kk-s2"], .p-kinoklip #kk-s3:checked ~ .kk-board [for="kk-s3"],
+.p-kinoklip #kk-s4:checked ~ .kk-board [for="kk-s4"], .p-kinoklip #kk-s5:checked ~ .kk-board [for="kk-s5"], .p-kinoklip #kk-s6:checked ~ .kk-board [for="kk-s6"],
+.p-kinoklip #kk-s7:checked ~ .kk-board [for="kk-s7"] { background: var(--navy); color: #fff; box-shadow: var(--bevel-in); }
+.p-kinoklip #kk-s1:focus-visible ~ .kk-board [for="kk-s1"], .p-kinoklip #kk-s2:focus-visible ~ .kk-board [for="kk-s2"], .p-kinoklip #kk-s3:focus-visible ~ .kk-board [for="kk-s3"],
+.p-kinoklip #kk-s4:focus-visible ~ .kk-board [for="kk-s4"], .p-kinoklip #kk-s5:focus-visible ~ .kk-board [for="kk-s5"], .p-kinoklip #kk-s6:focus-visible ~ .kk-board [for="kk-s6"],
+.p-kinoklip #kk-s7:focus-visible ~ .kk-board [for="kk-s7"] { outline: 2px dotted #ff0; outline-offset: 2px; }
+
+.p-kinoklip .kk-status { display: flex; gap: 3px; padding: 3px 1px 0; }
+.p-kinoklip .kk-status span { flex: 1; padding: 3px 6px; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
+.p-kinoklip .kk-status span:first-child { flex: 3; }
+
+/* ---------- side windows, overlapping like a real desktop ---------- */
+.p-kinoklip .kk-props, .p-kinoklip .kk-readme, .p-kinoklip .kk-dialog { position: absolute; z-index: 3; }
+.p-kinoklip .kk-props { right: 28px; top: 92px; width: 330px; }
+.p-kinoklip .kk-tabs { display: flex; padding: 8px 8px 0; gap: 0; }
+.p-kinoklip .kk-tabs span { padding: 4px 12px; box-shadow: inset 1px 1px #fff, inset -1px 0 #0a0a0a, inset -2px 0 #808080; }
+.p-kinoklip .kk-tabs .on { padding-bottom: 6px; margin-bottom: -2px; position: relative; z-index: 1; background: var(--g); }
+.p-kinoklip .kk-panel { margin: 0 8px 8px; padding: 14px 12px; box-shadow: var(--bevel-out); }
+.p-kinoklip .kk-panel dl div { display: grid; grid-template-columns: 92px 1fr; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--dk); box-shadow: 0 1px #fff; }
+.p-kinoklip .kk-panel dl div:last-child { border: 0; box-shadow: none; }
+.p-kinoklip .kk-panel dd { font-weight: 700; }
+
+.p-kinoklip .kk-readme { right: 48px; top: 400px; width: 360px; }
+.p-kinoklip .kk-note { margin: 2px; padding: 10px 12px 16px; background: #fff; box-shadow: var(--bevel-in); font: 400 15px/1.45 "Mono", "Courier New", monospace; }
+.p-kinoklip .kk-note p + p { margin-top: 6px; }
+
+.p-kinoklip .kk-dialog { right: 240px; top: 900px; width: 300px; z-index: 4; }
+.p-kinoklip .kk-dialog-body { display: flex; gap: 14px; align-items: center; padding: 16px 14px 8px; }
+.p-kinoklip .kk-dialog-body img { width: 48px; height: 48px; image-rendering: pixelated; flex: none; }
+.p-kinoklip .kk-dialog-btns { text-align: center; padding: 6px 0 12px; }
+
+.p-kinoklip .kk-taskbar {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 4px; align-items: center; padding: 4px 4px;
+  background: var(--g); box-shadow: inset 0 1px #dfdfdf, inset 0 2px #fff;
+}
+.p-kinoklip .kk-taskbar > span { display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px; box-shadow: var(--bevel-out); }
+.p-kinoklip .kk-start { font-weight: 700; }
+.p-kinoklip .kk-start img { image-rendering: pixelated; }
+.p-kinoklip .kk-task { min-width: 0; width: 180px; overflow: hidden; white-space: nowrap; }
+.p-kinoklip .kk-task:nth-child(2) { box-shadow: var(--bevel-in) !important; background: #d4d0c8; font-weight: 700; }
+.p-kinoklip .kk-tray { margin-left: auto; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080 !important; }
+
+/* ---------- smaller screens: windows stack ---------- */
+@media (max-width: 1240px) {
+  .p-kinoklip .kk-desk { min-height: 0; padding: 20px 16px 70px; display: grid; gap: 24px; }
+  .p-kinoklip .kk-icons { position: static; width: auto; display: flex; flex-wrap: wrap; gap: 12px 24px; }
+  .p-kinoklip .kk-icons a { width: 92px; }
+  .p-kinoklip .kk-main { width: 100%; }
+  .p-kinoklip .kk-props, .p-kinoklip .kk-readme, .p-kinoklip .kk-dialog { position: relative; inset: auto; width: auto; max-width: 460px; }
+  .p-kinoklip .kk-readme { justify-self: end; transform: translateX(-4%); }
+}
+@media (max-width: 720px) {
+  .p-kinoklip .kk-work { grid-template-columns: minmax(0, 1fr); }
+  .p-kinoklip .kk-monitor { order: -1; }
+  .p-kinoklip .kk-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .p-kinoklip .kk-menu span:nth-child(n+5) { display: none; }
+  .p-kinoklip .kk-bar-sub { display: none; }
+  .p-kinoklip .kk-transport .kk-wide { display: none; }
+  .p-kinoklip .kk-readme { transform: none; }
+  .p-kinoklip .kk-task:nth-child(3) { display: none; }
+}

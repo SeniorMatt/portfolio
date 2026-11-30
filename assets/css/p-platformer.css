@@ -1,0 +1,42 @@
+/* Platformer — vibe A: field and sky, calm (refs 20-26, the XP "Bliss" feeling).
+   A wide sky photo, a green hill cut along its skyline, small quiet text; the video sits in the field like a screen on the grass.
+   Photos: lisafree54 (Flickr 27796294712) and Flickr 2369385977, both CC0 via Openverse. Everything is scoped under .p-platformer. */
+.p-platformer {
+  --sky: #2f6fd0; --grass: #4f8f2c; --deep: #1e3f12;
+  background: var(--grass); color: #fff; font: 400 1rem/1.45 "Instrument", Georgia, serif;
+}
+.p-platformer .pf-field { position: relative; isolation: isolate; aspect-ratio: 16 / 10.5; min-height: 620px; overflow: hidden; background: var(--sky); }
+.p-platformer .pf-sky { position: absolute; z-index: -2; inset: 0 0 30% 0; width: 100%; height: 70%; object-fit: cover; object-position: 50% 40%; }
+.p-platformer .pf-hill { position: absolute; z-index: -1; left: 0; bottom: 0; width: 100%; height: 78%; object-fit: cover; object-position: 50% 0; }
+
+.p-platformer .pf-text { position: absolute; left: clamp(1rem, 4vw, 3.5rem); top: clamp(1.4rem, 4vw, 3rem); max-width: 22rem; color: #0e2f6b; }
+.p-platformer .pf-kind { font: 400 .8rem/1 "Bricolage", sans-serif; text-transform: uppercase; letter-spacing: .2em; opacity: .9; }
+.p-platformer .pf-title { margin: .35rem 0 .3rem; font: italic 400 clamp(2rem, 3.2vw, 2.8rem)/1 "Instrument", serif; }
+.p-platformer .pf-pitch { font-size: 1.05rem; }
+
+.p-platformer .pf-screen {
+  position: absolute; left: 50%; top: 46%; width: clamp(280px, 34%, 560px); transform: translateX(-50%);
+  padding: 6px; background: #f4f4f0; box-shadow: 0 26px 30px -18px rgba(20, 50, 10, .7);
+}
+.p-platformer .pf-screen video { width: 100%; background: #000; }
+
+.p-platformer .pf-pad { position: absolute; right: clamp(1rem, 7vw, 7rem); bottom: clamp(1.4rem, 5vw, 4rem); width: clamp(150px, 16vw, 230px); text-align: center; }
+.p-platformer .pf-pad .pad3d { aspect-ratio: 4 / 3; width: 100%; }
+.p-platformer .pf-pad .pad3d > img { width: 90%; margin: 5% auto; filter: drop-shadow(0 12px 8px rgba(20, 50, 10, .55)); }
+.p-platformer .pf-pad p { font: italic .95rem/1.2 "Instrument", serif; text-shadow: 0 1px 2px rgba(10, 40, 5, .6); }
+
+.p-platformer .pf-facts {
+  position: absolute; left: clamp(1rem, 4vw, 3.5rem); bottom: clamp(1.4rem, 4vw, 3rem); display: flex; gap: 2rem;
+  font: 400 .8rem/1.3 "Bricolage", sans-serif; text-shadow: 0 1px 2px rgba(10, 40, 5, .6);
+}
+.p-platformer .pf-facts dt { text-transform: uppercase; letter-spacing: .2em; opacity: .85; }
+.p-platformer .pf-facts dd { font: italic 1.15rem/1.2 "Instrument", serif; }
+
+@media (max-width: 760px) {
+  .p-platformer .pf-field { aspect-ratio: auto; min-height: 0; padding: 1.4rem 1rem 1.6rem; display: grid; gap: 1.6rem; }
+  .p-platformer .pf-sky { height: 45%; inset: 0 0 auto 0; }
+  .p-platformer .pf-hill { height: 75%; }
+  .p-platformer .pf-text, .p-platformer .pf-screen, .p-platformer .pf-pad, .p-platformer .pf-facts { position: static; transform: none; width: auto; }
+  .p-platformer .pf-text { margin-bottom: 7rem; }
+  .p-platformer .pf-pad { width: 200px; justify-self: end; }
+}

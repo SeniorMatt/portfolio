@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Movement · Matthew O.</title>
 <meta name="description" content="Movement: Fast first-person movement in the spirit of ULTRAKILL.">
-<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/project.css">
+<link rel="stylesheet" href="../assets/css/p-movement.css">
 <link rel="stylesheet" href="../assets/css/ps1.css">
 </head>
-<body>
+<body class="pp" data-page="movement">
 
 <header class="top">
   <a class="name" href="../index.html">Matthew O.</a>
@@ -19,25 +20,42 @@
   </nav>
 </header>
 
-<main class="proj">
-  <p class="proj-kind">Prototype</p>
-  <h1>Movement</h1>
-  <p class="pitch">Fast first-person movement in the spirit of ULTRAKILL.</p>
+<main class="projpage p-movement" data-vibe="B">
+  <section class="mv-hero" aria-labelledby="mv-title">
+    <p class="mv-kind">Prototype</p>
+    <h1 id="mv-title" class="mv-title"><span class="mv-t1">Move</span><span class="mv-t2">ment</span></h1>
+    <p class="mv-echo" aria-hidden="true">Movement</p>
+    <p class="mv-pitch">Fast first-person movement in the spirit of <b>ULTRAKILL</b>.</p>
+  </section>
 
-  <div class="proj-media"><video muted loop playsinline preload="none" controls data-autoplay poster="../assets/video/proto-movement.jpg" width="1280" height="720"><source src="../assets/video/proto-movement.mp4" type="video/mp4"></video></div>
-
-  <div class="proj-info">
-    <div class="proj-text"></div>
-    <dl class="spec"><div><dt>Kind</dt><dd>prototype</dd></div><div><dt>Feel</dt><dd>fast, first-person</dd></div></dl>
+  <div class="mv-strips" aria-hidden="true">
+    <p class="mv-strip mv-strip-a"><span>FAST · FIRST-PERSON · PROTOTYPE · FAST · FIRST-PERSON · PROTOTYPE · FAST · FIRST-PERSON · PROTOTYPE ·</span></p>
+    <p class="mv-strip mv-strip-b"><span>GO GO GO · IN THE SPIRIT OF ULTRAKILL · GO GO GO · IN THE SPIRIT OF ULTRAKILL · GO GO GO · IN THE SPIRIT OF ULTRAKILL ·</span></p>
   </div>
-  <div class="proj-pad"><div class="pad3d ps1" data-model="gamepad" aria-label="My Xbox 360 controller in 3D. Drag to turn it."><img src="../assets/img/gamepad.webp" alt="My white Xbox 360 controller" width="888" height="645" loading="lazy"></div><p>Played with this pad.</p></div>
-  
 
-  <nav class="proj-next" aria-label="More work">
-    <a href="../index.html#work">← All work</a>
-    <a href="platformer.html">Next: Platformer →</a>
-  </nav>
+  <section class="mv-play" aria-label="Video">
+    <div class="mv-frame">
+      <video controls preload="none" poster="../assets/video/proto-movement.jpg" width="1280" height="720"><source src="../assets/video/proto-movement.mp4" type="video/mp4"></video>
+    </div>
+    <p class="mv-rec" aria-hidden="true">● REC — PROTOTYPE FOOTAGE</p>
+  </section>
+
+  <section class="mv-facts" aria-label="Facts">
+    <dl>
+      <div><dt>Kind</dt><dd>prototype</dd></div>
+      <div><dt>Feel</dt><dd>fast, first-person</dd></div>
+    </dl>
+    <div class="mv-pad">
+      <div class="pad3d ps1" data-model="gamepad" aria-label="My Xbox 360 controller in 3D. Drag to turn it."><img src="../assets/img/gamepad.webp" alt="My white Xbox 360 controller" width="888" height="645" loading="lazy"></div>
+      <p>Played with this pad.</p>
+    </div>
+  </section>
 </main>
+
+<nav class="proj-next" aria-label="More work">
+  <a href="../index.html#work">← All work</a>
+  <a href="platformer.html">Next: Platformer →</a>
+</nav>
 
 <aside class="ipod" aria-label="Music player">
   <div class="screen">
@@ -55,6 +73,7 @@
 <div class="ps1 ipod3d" data-model="ipod" aria-hidden="true"></div>
 
 <script src="../assets/js/main.js" defer></script>
+<script src="../assets/js/project.js" defer></script>
 <script type="module" src="../assets/js/ps1.js"></script>
 </body>
 </html>

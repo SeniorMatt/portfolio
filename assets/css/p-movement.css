@@ -1,0 +1,76 @@
+/* Movement — vibe B, the loud one: an aggressive poster in the spirit of ULTRAKILL.
+   Black, blood red, white; huge condensed type skewed off the edges, tilted strips that run, a hard-framed video.
+   Everything is scoped under .p-movement. */
+.p-movement {
+  --red: #e3141b; --black: #0b0b0b; --white: #fff;
+  background: var(--black); color: var(--white); font: 700 1.1rem/1.3 "Bricolage", "Arial Black", sans-serif;
+}
+
+/* ---------- hero ---------- */
+.p-movement .mv-hero { position: relative; padding: clamp(1.5rem, 4vw, 3rem) 0 clamp(4rem, 8vw, 7rem); overflow: hidden; }
+.p-movement .mv-kind {
+  display: inline-block; margin-left: clamp(1rem, 4vw, 3rem); padding: .3em .8em; background: var(--white); color: var(--black);
+  font: 800 1rem/1 "Bricolage", sans-serif; text-transform: uppercase; letter-spacing: .2em; transform: skewX(-12deg);
+}
+.p-movement .mv-title {
+  position: relative; z-index: 2; margin: .1em 0 0 -.04em; display: block; white-space: nowrap;
+  font: 800 clamp(6rem, 25vw, 24rem)/.78 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; letter-spacing: -.04em;
+  text-transform: uppercase; transform: skewX(-14deg); transform-origin: 0 100%;
+}
+.p-movement .mv-t1 { display: block; color: var(--white); padding-left: .12em; }
+.p-movement .mv-t2 { display: block; color: var(--red); padding-left: .9em; }
+.p-movement .mv-echo {
+  position: absolute; z-index: 1; right: -.3em; top: .55em; white-space: nowrap; color: transparent; -webkit-text-stroke: 2px rgba(255, 255, 255, .28);
+  font: 800 clamp(6rem, 25vw, 24rem)/.78 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; text-transform: uppercase; transform: skewX(-14deg);
+}
+.p-movement .mv-pitch {
+  position: relative; z-index: 3; margin: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 4vw, 3rem) 0 auto; max-width: 22em; width: fit-content;
+  font: 800 clamp(1.4rem, 2.6vw, 2.3rem)/1.05 "Bricolage", sans-serif; text-transform: uppercase; text-align: right;
+}
+.p-movement .mv-pitch b { background: var(--red); padding: 0 .2em; }
+
+/* ---------- running strips ---------- */
+.p-movement .mv-strips { position: relative; z-index: 4; height: clamp(170px, 17vw, 250px); margin: -2rem 0 0; }
+.p-movement .mv-strip {
+  position: absolute; left: -5%; right: -5%; overflow: hidden; white-space: nowrap; padding: .35em 0;
+  font: 800 clamp(1.4rem, 3.2vw, 2.8rem)/1 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; letter-spacing: .02em;
+}
+.p-movement .mv-strip span { display: inline-block; }
+.p-movement .mv-strip-a { top: 4%; background: var(--red); color: var(--black); transform: rotate(-5deg); }
+.p-movement .mv-strip-a span { animation: mv-run 9s linear infinite; }
+.p-movement .mv-strip-b { top: 56%; background: var(--white); color: var(--black); transform: rotate(3.5deg); }
+.p-movement .mv-strip-b span { animation: mv-run 12s linear infinite reverse; }
+@keyframes mv-run { to { transform: translateX(-50%); } }
+
+/* ---------- the video, hard frame ---------- */
+.p-movement .mv-play { padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 5vw, 5rem) clamp(3rem, 6vw, 5rem); }
+.p-movement .mv-frame {
+  position: relative; max-width: 1180px; margin: 0 auto; border: 6px solid var(--white); transform: rotate(-1.5deg);
+  box-shadow: 16px 16px 0 var(--red);
+}
+.p-movement .mv-frame video { width: 100%; background: #000; }
+.p-movement .mv-rec { max-width: 1180px; margin: 1.6rem auto 0; color: var(--red); font: 800 1rem/1 "Mono", monospace; letter-spacing: .1em; }
+
+/* ---------- facts + pad ---------- */
+.p-movement .mv-facts {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 5vw, 5rem); align-items: center;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem) clamp(3rem, 6vw, 5rem); border-top: 6px solid var(--red);
+}
+.p-movement .mv-facts dl div { padding: .6rem 0 .8rem; border-bottom: 2px solid rgba(255, 255, 255, .25); }
+.p-movement .mv-facts dt { font: 800 .9rem/1 "Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--red); margin-bottom: .3rem; }
+.p-movement .mv-facts dd {
+  font: 800 clamp(2.6rem, 6.4vw, 6rem)/.85 "Bricolage", sans-serif; font-variation-settings: "wdth" 75; text-transform: uppercase;
+  transform: skewX(-10deg); transform-origin: 0 100%;
+}
+.p-movement .mv-pad { text-align: center; }
+.p-movement .mv-pad .pad3d { aspect-ratio: 4 / 3; width: 100%; }
+.p-movement .mv-pad .pad3d > img { width: 90%; margin: 5% auto; }
+.p-movement .mv-pad p { display: inline-block; margin-top: .4rem; padding: .3em .8em; background: var(--red); font: 800 1.2rem/1 "Bricolage", sans-serif; text-transform: uppercase; transform: skewX(-12deg); }
+
+@media (max-width: 760px) {
+  .p-movement .mv-pitch { text-align: left; margin-left: 1rem; }
+  .p-movement .mv-strips { height: 130px; margin-top: -1rem; }
+  .p-movement .mv-frame { border-width: 4px; box-shadow: 8px 8px 0 var(--red); }
+  .p-movement .mv-facts { grid-template-columns: minmax(0, 1fr); }
+  .p-movement .mv-pad .pad3d { max-width: 260px; margin: 0 auto; }
+}
