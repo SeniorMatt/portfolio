@@ -76,7 +76,7 @@ def page(k, p):
     shots = f'<div class="proj-shots">{shots}</div>' if shots else ""
     pad = (f'<div class="proj-pad"><div class="pad3d ps1" data-model="gamepad" aria-label="My Xbox 360 controller in 3D. Drag to turn it.">'
            f'<img src="{A}img/gamepad.webp" alt="My white Xbox 360 controller" width="888" height="645" loading="lazy"></div>'
-           f'<p>Played with this pad.</p></div>') if p.get("pad") else ""
+           '</div>') if p.get("pad") else ""
     return f'''<!doctype html>
 <html lang="en">
 <head>
