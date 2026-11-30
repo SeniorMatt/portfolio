@@ -101,11 +101,10 @@ void main() {
     const cv = document.createElement("canvas");
     cv.className = "fx-canvas"; cv.setAttribute("aria-hidden", "true");
     host.prepend(cv);
-    const out = cv.getContext("2d");               // the GL canvas stays off-page; each frame is copied here
-    const glc = document.createElement("canvas");
-    const o = { antialias: false, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true };
-    const gl = glc.getContext("webgl2", o) || glc.getContext("webgl", o);
-    if (!gl || !out) { cv.remove(); return; }
+    // the GL canvas itself is on the page: no copy into a 2D canvas each frame, no preserved buffer
+    const o = { antialias: false, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: false };
+    const gl = cv.getContext("webgl2", o) || cv.getContext("webgl", o);
+    if (!gl) { cv.remove(); return; }
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));
@@ -123,37 +122,52 @@ void main() {
     ["c1", "c2", "c3", "c4", "c5"].forEach((n, i) => gl.uniform3fv(U(n), hex(pal[i] || pal[1])));
     const uRes = U("res"), uT = U("t"), uWarp = U("warp"), wbuf = new Float32Array(32);
     // the game cases' positions (ps1.js, window.PS1warp), in this canvas's 3 px units, y from the bottom
-    const warps = () => {
+    // the host's box in page coordinates, measured at most once a second (and after a resize), so a frame
+    // needs no layout read: on screen it is that box minus the scroll
+    let box = null, boxT = -1e9;
+    const where = (now) => {
+      if (!box || now - boxT > 1000) {
+        const r = host.getBoundingClientRect();
+        box = { left: r.left + scrollX, bottom: r.bottom + scrollY }; boxT = now;
+      }
+      return { left: box.left - scrollX, bottom: box.bottom - scrollY };
+    };
+    const warps = (now) => {
       wbuf.fill(0);
-      const b = host.getBoundingClientRect(), now = performance.now();
-      let n = 0;
-      for (const w of window.PS1warp || []) {
-        if (now - w.t > 200) continue;
-        for (const p of w.pts) {
-          if (n >= 8) break;
-          wbuf.set([(p.x - b.left) / 3, (b.bottom - p.y) / 3, Math.max(1, p.r / 3), p.s], n * 4); n++;
+      const list = window.PS1warp || [];
+      if (list.some((w) => now - w.t <= 200)) {
+        const b = where(now);
+        let n = 0;
+        for (const w of list) {
+          if (now - w.t > 200) continue;
+          for (const p of w.pts) {
+            if (n >= 8) break;
+            wbuf.set([(p.x - b.left) / 3, (b.bottom - p.y) / 3, Math.max(1, p.r / 3), p.s], n * 4); n++;
+          }
         }
       }
       gl.uniform4fv(uWarp, wbuf);
     };
     const size = () => {                       // a third of the real size (3 px pixels, same as the #px filter), shown with chunky pixels
-      const b = host.getBoundingClientRect();
-      glc.width = cv.width = Math.max(2, Math.round(b.width / 3)); glc.height = cv.height = Math.max(2, Math.round(b.height / 3));
+      const b = host.getBoundingClientRect(); box = null;
+      cv.width = Math.max(2, Math.round(b.width / 3)); cv.height = Math.max(2, Math.round(b.height / 3));
       gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height);
     };
     const t0 = performance.now() - 40000 * Math.random();
-    let on = false, raf = 0, held = false;   // held: a project page (caseview.js) covers the whole screen
+    let on = false, raf = 0, last = -1e9, held = false;   // held: a project page (caseview.js) covers the whole screen
+    const paint = (now) => { last = now; gl.uniform1f(uT, (now - t0) / 1000); warps(now); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+    // 15 fps: the curtains drift slowly, and the page's own motion is stop-motion anyway
     const draw = (now) => {
-      gl.uniform1f(uT, (now - t0) / 1000); warps(); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      out.clearRect(0, 0, cv.width, cv.height); out.drawImage(glc, 0, 0);
+      if (now - last >= 66) paint(now);
       if (on && !still && !held) raf = requestAnimationFrame(draw);
     };
     addEventListener("cv:pause", (e) => {
       held = !!e.detail; cancelAnimationFrame(raf);
       if (on && !still && !held) raf = requestAnimationFrame(draw);
     });
-    size(); draw(performance.now());
-    new ResizeObserver(() => { size(); draw(performance.now()); }).observe(host);
+    addEventListener("resize", () => { box = null; });
+    size(); paint(performance.now());
+    new ResizeObserver(() => { size(); paint(performance.now()); }).observe(host);
     new IntersectionObserver(([e]) => {
       on = e.isIntersecting; cancelAnimationFrame(raf);
       if (on && !still && !held) raf = requestAnimationFrame(draw);

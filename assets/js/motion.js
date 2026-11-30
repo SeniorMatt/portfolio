@@ -23,7 +23,7 @@ window.AsciiRing = (host, opt = {}) => {
   const cw = probe.getBoundingClientRect().width / 10 || 9, ch = parseFloat(getComputedStyle(pre).lineHeight) || 18;
   probe.remove();
   const LAP = 1150, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let prog = 0, raf = 0, last = -1, dead = false;
+  let prog = 0, raf = 0, last = -1, dead = false, geo = "", rowEls = [], rowHtml = [];
   const t0 = performance.now();
   const draw = (now) => {
     if (dead) return;
@@ -59,15 +59,25 @@ window.AsciiRing = (host, opt = {}) => {
       for (let j = 0; j < t.length; j++) if (grid[y] && x0 + j >= 0 && x0 + j < cols) { grid[y][x0 + j] = t[j]; cls[y][x0 + j] = k ? 3 : 4; }
     });
     const esc = (c) => (c === "<" ? "&lt;" : c === "&" ? "&amp;" : c);
-    pre.innerHTML = grid.map((row, y) => {
+    // one element per row, rebuilt only when the grid size changes; a frame rewrites only the rows the
+    // comet and the percentage actually changed (same text as one big innerHTML, a fraction of the work)
+    if (cols + "x" + rows !== geo) {
+      geo = cols + "x" + rows; pre.textContent = ""; rowEls = []; rowHtml = [];
+      for (let y = 0; y < rows; y++) {
+        const s = document.createElement("span"); pre.append(s); if (y < rows - 1) pre.append("\n");
+        rowEls.push(s); rowHtml.push(null);
+      }
+    }
+    grid.forEach((row, y) => {
       let out = "", run = -1;
       for (let x = 0; x < cols; x++) {
         const c = cls[y][x];
         if (c !== run) { if (run > 0) out += "</i>"; if (c > 0) out += '<i class="r' + c + '">'; run = c; }
         out += esc(row[x]);
       }
-      return out + (run > 0 ? "</i>" : "");
-    }).join("\n");
+      out += run > 0 ? "</i>" : "";
+      if (out !== rowHtml[y]) { rowHtml[y] = out; rowEls[y].innerHTML = out; }
+    });
     raf = requestAnimationFrame(draw);
   };
   raf = requestAnimationFrame(draw);

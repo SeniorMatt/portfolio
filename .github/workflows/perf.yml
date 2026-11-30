@@ -1,0 +1,50 @@
+name: perf
+# Performance + cross-browser audit (tools/perf/run.mjs). Chromium profiles use the runner's Google Chrome
+# (H.264 video), WebKit profiles use Playwright's WebKit. No GPU on the runner: WebGL is software-rendered,
+# so absolute frame times are pessimistic; compare phases and profiles with each other.
+on:
+  push:
+    branches: [perf-ci]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "Site URL to test (empty = this commit, served locally)"
+        required: false
+        default: ""
+
+jobs:
+  perf:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop-chrome, android-mid, android-weak, iphone-13, desktop-safari]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.55.0
+          case "${{ matrix.profile }}" in
+            iphone-13|desktop-safari) npx playwright install --with-deps webkit ;;
+            *) google-chrome --version ;;
+          esac
+      - name: Serve the site
+        run: |
+          nohup node tools/perf/serve.mjs . 8080 > /tmp/serve.log 2>&1 &
+          sleep 1
+          curl -sfI http://127.0.0.1:8080/index.html | head -3
+      - name: Run
+        env:
+          BASE: ${{ github.event.inputs.base }}
+        run: |
+          node tools/perf/run.mjs "${{ matrix.profile }}" "${BASE:-http://127.0.0.1:8080/}" perf-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-${{ matrix.profile }}
+          path: perf-out
+          retention-days: 5
