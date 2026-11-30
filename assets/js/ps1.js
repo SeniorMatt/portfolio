@@ -493,6 +493,7 @@ async function makeLaptop(ctx) {
       if (S.dirty || anim) { draw(t); S.dirty = false; }
     },
     sig: () => S.version,
+    busy: () => !REDUCED && (S.app === 'Kiri' || S.app === 'Terminal'),
     hover(ndc) {
       const z = zone(hitScreen(ndc));
       const key = z === 'any' ? null : z;
@@ -638,6 +639,7 @@ function makeIpod(ctx, glb) {
       if (st.dirty || (marquee && st.playing)) { drawLcd(t); st.dirty = false; }
     },
     sig: () => st.version,
+    busy: () => (st.playing && !REDUCED) || Math.abs(swayZ) + Math.abs(swayV) + Math.abs(vel) > 1e-3,
     hover(ndc) { return !!wheelHit(ndc); },
     click(ndc) {
       const w = wheelHit(ndc); if (!w) return false;
@@ -874,6 +876,7 @@ function makeIpodGlb(ctx, gltf, opt) {
       if (ui.update(t, big)) { tex.needsUpdate = true; ver++; }
     },
     sig: () => ver,
+    busy: () => big || busy,
     bind(mm) {
       const c = mm.canvas;
       let down = null, hoverOn = false;
@@ -1098,6 +1101,7 @@ function makeGlb(ctx, gltf, opt = {}) {
    One case per <li class="card"> in the mount. Click a side case: it moves to the centre. Click the centre case:
    it turns to show its back. Click it again: the link is followed. Drag, shift+wheel, buttons and focus move the selection. */
 const CASE_H = 2.4, FLOOR_Y = -CASE_H / 2 - 0.02;
+const COVER_W = 768;             // cover texture width (the files are 1536 wide)
 const FRONT_Y = 0;               // case front faces +z when the flip is 0 (set to Math.PI if the model faces away)
 const FLOW = { gap: 2.35, step: 0.95, tilt: 1.1, zc: 0.9, zside: 1.0, zstep: 0.2 };
 const dmp = (cur, target, lambda, dt) => (REDUCED ? target : damp(cur, target, lambda, dt));
@@ -1138,7 +1142,6 @@ async function makeShelf(ctx, el) {
   const mirror = new THREE.Group(); mirror.scale.y = -1; mirror.position.y = 2 * FLOOR_Y;
   group.add(mirror);
   const n = links.length;
-  const loader = new THREE.TextureLoader();
   const cases = links.map((a, i) => {
     const st = { i, off: 0, flip: 0, flipT: 0, lift: 0, mats: [], parts: [] };
     for (const refl of [false, true]) {
@@ -1161,13 +1164,20 @@ async function makeShelf(ctx, el) {
       st.parts.push({ holder, flipG, scaleG, refl });
     }
     const shadow = blobShadow(ctx.snap, 2.2, 0.9); shadow.position.y = FLOOR_Y + 0.01; group.add(shadow); st.shadow = shadow;
-    // the project's own cover; on error the model's own texture stays
+    // the project's own cover; on error the model's own texture stays. The files are 1536 px wide (caseview.js
+    // measures its panels in that size); the texture gets half of that, which is still more than a case ever
+    // shows on screen (the mipmaps would sample that level anyway), at a quarter of the GPU memory
     const url = a.dataset.cover && new URL(a.dataset.cover, document.baseURI).href;
-    if (url) loader.load(url, (t) => {
+    if (url) loadImg(url).then((img) => {
+      if (!img) return;
+      const iw = img.naturalWidth, ih = img.naturalHeight, k = Math.min(1, COVER_W / iw);
+      const cc = document.createElement('canvas'); cc.width = Math.round(iw * k); cc.height = Math.round(ih * k);
+      const cg = cc.getContext('2d'); cg.imageSmoothingQuality = 'high'; cg.drawImage(img, 0, 0, cc.width, cc.height);
+      const t = new THREE.CanvasTexture(cc);
       t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true;
       for (const mm of st.mats) { if (mm.map !== undefined) { mm.map = t; mm.needsUpdate = true; } }
       m.dirty = true; kick();
-    }, undefined, () => {});
+    });
     return st;
   });
   // the reflected copy of the cover must use the new texture as well: st.mats holds all cover materials (real + mirrored)
@@ -1240,12 +1250,15 @@ async function makeShelf(ctx, el) {
   refreshUi();
   el.classList.add('shelf-3d');
 
-  let step = FLOW.step, deal0 = null;
+  let step = FLOW.step, deal0 = null, busy = false;
   // reflections live on layer 1: renderMount draws them in a separate, chunkier pass
   mirror.traverse((o) => o.layers.set(1));
   m.scene.traverse((o) => { if (o.isLight) o.layers.enable(1); });
-  // where the cases are on screen, for fx.js: the Work background swirls under each case
-  const warp = { t: 0, pts: [] }, _v = new THREE.Vector3();
+  // where the cases are on screen, for fx.js: the Work background swirls under each case. Kept in page
+  // coordinates and turned into screen ones when fx.js reads them, so they follow the scroll exactly
+  // between two updates (an idle shelf updates 12 times a second)
+  const warp = { t: 0, doc: [], get pts() { const sx = scrollX, sy = scrollY; return this.doc.map((p) => ({ x: p.x - sx, y: p.y - sy, r: p.r, s: p.s })); } };
+  const _v = new THREE.Vector3();
   (window.PS1warp = window.PS1warp || []).push(warp);
   const backOut = (k) => { const c1 = 1.5; return 1 + (c1 + 1) * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
   const lerpFlow = (off) => {
@@ -1269,8 +1282,8 @@ async function makeShelf(ctx, el) {
       const dl = el.dataset.deal;
       if (dl === 'go' && deal0 == null) deal0 = t;
       let dealing = false;
-      const rect = el.getBoundingClientRect();
-      warp.t = performance.now(); warp.pts.length = 0;
+      const rect = rectOf(m), ox = rect.left + rect.sx, oy = rect.top + rect.sy;
+      warp.t = performance.now(); warp.doc.length = 0;
       for (const c of cases) {
         const o0 = c.off, f0 = c.flip, l0 = c.lift;
         c.off = dmp(c.off, c.i - sel, 9, dt);
@@ -1298,16 +1311,21 @@ async function makeShelf(ctx, el) {
         }
         c.shadow.position.x = L.x + dx; c.shadow.position.z = L.z;
         _v.set(L.x + dx, y - 0.25, L.z).project(m.camera);
-        if (_v.x > -1.4 && _v.x < 1.4) warp.pts.push({
-          x: rect.left + (_v.x + 1) / 2 * rect.width, y: rect.top + (1 - _v.y) / 2 * rect.height,
+        if (_v.x > -1.4 && _v.x < 1.4) warp.doc.push({
+          x: ox + (_v.x + 1) / 2 * rect.width, y: oy + (1 - _v.y) / 2 * rect.height,
           r: rect.height * 0.3 * L.s, s: (0.55 + 0.45 * mid + c.lift * 0.6 + (1 - e) * 1.5) * Math.min(1, k * 3),
         });
         c.shadow.scale.setScalar(L.s * (1 - y * 1.5));
       }
       if (deal0 != null && !dealing) { delete el.dataset.deal; deal0 = null; }
-      if (moved || dealing || !REDUCED) m.dirty = true;
+      // full frame rate only while cases slide, turn, lift or get dealt; the idle sway of the middle case is
+      // drawn on the loop's 12 fps ticks (nothing to draw while the cases wait off screen for the deal)
+      busy = moved || (dealing && dl !== 'wait');
+      if (busy || (!REDUCED && dl !== 'wait')) m.dirty = true;
     },
     sig: () => 0,
+    busy: () => busy,
+    follow: false,
     refl: true,
     bind(mm) {
       const c = mm.canvas;
@@ -1436,7 +1454,7 @@ async function createMount(el) {
   }
   else if (type === 'shelf') {
     m.model = await makeShelf(ctx, el);
-    if (!m.model) return; // no model: the plain card grid stays
+    if (!m.model) { el.classList.remove('shelf-3d'); return; } // no model: the plain card grid stays
   } else {
     let g = null;
     if (type === 'gamepad') g = await loadGlb(dataSet.src || asset('3d/models/xbox360_sf.glb'));
@@ -1452,20 +1470,23 @@ async function createMount(el) {
   m.canvas.setAttribute('aria-hidden', 'true');
   m.g2 = m.canvas.getContext('2d');
   m.g2.imageSmoothingEnabled = !PIXEL;
+  m.g2.globalCompositeOperation = 'copy';   // each frame replaces the last one: no clearRect pass
   el.appendChild(m.canvas);
-  m.live = false; m.tries = 0;
+  m.live = false;
 
   const scale = (parseFloat(el.dataset.scale) || SCALE[type]) * DPR;
   m.scale = scale;
   const resize = () => {
     const r = el.getBoundingClientRect();
+    m.rc = rectRec(r, performance.now());
     m.w = Math.max(1, r.width); m.h = Math.max(1, r.height);
     m.lw = Math.max(16, Math.round(m.w * m.scale)); m.lh = Math.max(16, Math.round(m.h * m.scale));
     if (m.canvas.width !== m.lw) m.canvas.width = m.lw;   // same size: keep the frame (no blank flash)
     if (m.canvas.height !== m.lh) m.canvas.height = m.lh;
     m.g2.imageSmoothingEnabled = !PIXEL;
+    m.g2.globalCompositeOperation = 'copy';   // a size change resets the context's state
     m.model.setup(m.lw / m.lh);
-    m.dirty = true;
+    m.dirty = true; kick();
   };
   resize(); m.resize = resize;
   new ResizeObserver(resize).observe(el);
@@ -1473,25 +1494,35 @@ async function createMount(el) {
 
   bindPointer(m);
   mounts.push(m);
-  m.model.update(0, 0.016, m.inp); renderMount(m); checkLive(m);
+  m.model.update(performance.now() / 1000, 0.016, m.inp); renderMount(m); markLive(m);
+  m.tickT = performance.now();
   kick();
 }
 
-// the fallback stays visible until a frame with real pixels has been produced
-function checkLive(m) {
+// the fallback stays visible until the first frame has been drawn into the canvas. No pixels are read back
+// (getImageData stalls the GPU and makes Chrome move the canvas to the CPU): a lost context is the failure
+// case, caught here once and later by the webglcontextlost listener in initRenderer
+function markLive(m) {
   if (m.live || m.failed) return;
-  let ok = false;
-  try {
-    const d = m.g2.getImageData(0, 0, m.lw, m.lh).data;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > 8) { ok = true; break; }
-  } catch (e) { ok = false; }
-  if (ok) {
-    m.live = true;
-    m.el.classList.add('ps1-live');
-    if (m.type === 'ipod') document.documentElement.classList.add('ps1-ipod-on');
-  } else if (++m.tries > 40 || renderer.getContext().isContextLost()) {
+  if (renderer.getContext().isContextLost()) {
     m.failed = true; m.visible = false; m.canvas.remove(); m.el.classList.remove('shelf-3d');
-  } else m.dirty = true;
+    return;
+  }
+  m.live = true;
+  m.el.classList.add('ps1-live');
+  if (m.type === 'ipod') document.documentElement.classList.add('ps1-ipod-on');
+}
+
+// element boxes, measured only when something can have moved them: a scroll or resize since the last
+// measure, a ResizeObserver call, or a second gone by (CSS animations). Never per frame while idle.
+let scrollGen = 0;
+addEventListener('scroll', () => { scrollGen++; }, { passive: true });
+addEventListener('resize', () => { scrollGen++; });
+const rectRec = (r, now) => ({ left: r.left, top: r.top, width: r.width, height: r.height, sx: scrollX, sy: scrollY, gen: scrollGen, t: now });
+function rectOf(m, now = performance.now()) {
+  const c = m.rc;
+  if (c && c.gen === scrollGen && now - c.t < 1000) return c;
+  return (m.rc = rectRec(m.el.getBoundingClientRect(), now));
 }
 
 function ndcOf(m, e) {
@@ -1507,7 +1538,7 @@ function bindPointer(m) {
     el.style.pointerEvents = 'none';
     window.addEventListener('click', (e) => {
       if (!m.visible || !inside(m, e)) return;
-      m.model.click(ndcOf(m, e));
+      m.model.click(ndcOf(m, e)); m.dirty = true; kick();
     });
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch' || !m.visible) return;
@@ -1537,7 +1568,7 @@ function bindPointer(m) {
         const k = 0.011;
         m.drag.yaw += dx * k; m.drag.vyaw = dx * k * 60;
         if (!down.touch) { m.drag.pitch = clamp(m.drag.pitch + dy * k, -0.5, 0.5); }
-        m.drag.idle = 0; m.dirty = true;
+        m.drag.idle = 0; m.dirty = true; kick();
       }
       down.lx = e.clientX; down.ly = e.clientY;
       return;
@@ -1546,7 +1577,7 @@ function bindPointer(m) {
   });
   const end = (e) => {
     if (!down || e.pointerId !== down.id) return;
-    if (!down.dragging && m.model.click && e.type === 'pointerup') { m.model.click(ndcOf(m, e)); m.dirty = true; }
+    if (!down.dragging && m.model.click && e.type === 'pointerup') { m.model.click(ndcOf(m, e)); m.dirty = true; kick(); }
     down = null; m.drag.active = false;
   };
   c.addEventListener('pointerup', end);
@@ -1554,24 +1585,93 @@ function bindPointer(m) {
   c.addEventListener('pointerleave', () => { if (!down) c.style.cursor = ''; });
 }
 
-window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; if (REDUCED) kick(); }, { passive: true });
+// the pointer: the models lean towards it, so a move wakes them up for a moment (see active())
+let mouseT = -1e9;
+window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; mouseT = performance.now(); kick(); }, { passive: true });
+
+/* ------------------------------------------------------------------ device tilt (phones, tablets) */
+// Every model leans a little with the phone. The pose at the first reading counts as level, so any way of
+// holding the phone is neutral; tilting past the full lean drags that neutral along. The lean follows the
+// sensor critically damped, and is laid over the model's own rotation (drag, lockYaw, sway, lean to the
+// pointer) after its update and taken off again before the next one, so they add up and never fight.
+// A mount takes a new lean only when it moved by more than 0.3 deg, on its normal tick (12 fps when idle).
+const TILT_YAW = 12 * Math.PI / 180, TILT_PITCH = 8 * Math.PI / 180, TILT_STEP = 0.3 * Math.PI / 180;
+const TILT_H = 20, TILT_V = 16;   // degrees of phone tilt for the full lean
+const tilt = { on: false, a: null, h0: 0, v0: 0, ty: 0, tx: 0, y: 0, x: 0, vy: 0, vx: 0, t: 0 };
+function tiltRead(beta, gamma) {
+  if (REDUCED || beta == null || gamma == null || !isFinite(beta) || !isFinite(gamma)) return;
+  const a = ((screen.orientation && screen.orientation.angle) ?? +(window.orientation || 0)) % 360;
+  // the axes as the viewer sees the screen: h = tip left/right, v = tip towards/away
+  let h = gamma, v = beta;
+  if (a === 90) { h = -beta; v = gamma; } else if (a === 270 || a === -90) { h = beta; v = -gamma; }
+  if (tilt.a !== a) { tilt.a = a; tilt.h0 = h; tilt.v0 = v; }   // first reading, or the screen turned
+  let dh = h - tilt.h0, dv = v - tilt.v0;
+  if (dh > 180) dh -= 360; else if (dh < -180) dh += 360;
+  if (dv > 180) dv -= 360; else if (dv < -180) dv += 360;
+  if (Math.abs(dh) > TILT_H) { dh = Math.sign(dh) * TILT_H; tilt.h0 = h - dh; }
+  if (Math.abs(dv) > TILT_V) { dv = Math.sign(dv) * TILT_V; tilt.v0 = v - dv; }
+  tilt.ty = (dh / TILT_H) * TILT_YAW; tilt.tx = (dv / TILT_V) * TILT_PITCH;
+  if (!tilt.on) { tilt.on = true; tilt.t = performance.now(); kick(); }
+}
+// critically damped follow (the SmoothDamp step), ~0.4 s to settle
+function tiltStep(now) {
+  const dt = clamp((now - tilt.t) / 1000, 0, 0.1); tilt.t = now;
+  const w = 9, x = w * dt, e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  let c = tilt.y - tilt.ty, k = (tilt.vy + w * c) * dt; tilt.vy = (tilt.vy - w * k) * e; tilt.y = tilt.ty + (c + k) * e;
+  c = tilt.x - tilt.tx; k = (tilt.vx + w * c) * dt; tilt.vx = (tilt.vx - w * k) * e; tilt.x = tilt.tx + (c + k) * e;
+}
+if (!REDUCED && 'DeviceOrientationEvent' in window && matchMedia('(pointer: coarse)').matches) {
+  const listen = () => addEventListener('deviceorientation', (e) => tiltRead(e.beta, e.gamma), { passive: true });
+  const DOE = window.DeviceOrientationEvent;
+  if (typeof DOE.requestPermission === 'function') {   // iOS: ask on the first tap anywhere, no UI of ours
+    let asking = false;
+    const ask = () => {
+      if (asking) return; asking = true;
+      DOE.requestPermission().then((s) => {
+        removeEventListener('touchend', ask, true); removeEventListener('click', ask, true);
+        if (s === 'granted') listen();
+      }).catch(() => { asking = false; });   // not a user gesture (e.g. end of a scroll): try the next tap
+    };
+    addEventListener('touchend', ask, true); addEventListener('click', ask, true);
+  } else listen();
+}
 
 /* ------------------------------------------------------------------ main loop */
-let running = false, lastT = 0;
+// A mount is drawn only when something changed. While it is being touched (drag, hover, a case dealt,
+// slid or turned, a camera move from motion.js, a texture arriving, the pointer moving) it runs at the full
+// frame rate; left alone, its idle sway and bob tick at 12 fps (the site's stop-motion rate), and when
+// nothing on screen is busy the loop sleeps between those ticks. Off-screen mounts and hidden tabs: nothing.
+const IDLE_MS = 1000 / 12, MOUSE_MS = 1000;
+let running = false, timer = 0;
 // a project page (caseview.js) covers the screen: only the corner iPod keeps drawing
 let held = false;
 addEventListener('cv:pause', (e) => { held = !!e.detail; if (!held) { mounts.forEach((m) => { m.dirty = true; }); kick(); } });
-function kick() { if (!running && renderer && !document.hidden) { running = true; lastT = performance.now(); requestAnimationFrame(loop); } }
+function kick() {
+  if (!renderer || document.hidden) return;
+  if (timer) { clearTimeout(timer); timer = 0; running = false; }   // waiting for an idle tick: go now
+  if (!running) { running = true; requestAnimationFrame(loop); }
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
+// needs the full frame rate this frame (checked before the update)
+function active(m, now) {
+  const d = m.drag;
+  return m.dirty || d.active || d.lock != null || Math.abs(d.vyaw) > 0.02 || Math.abs(d.yaw) > 0.004 || Math.abs(d.pitch) > 0.004 ||
+    (m.model.follow !== false && now - mouseT < MOUSE_MS) || !!(m.model.busy && m.model.busy());
+}
+
 function loop(now) {
-  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (document.hidden) { running = false; return; }
   const t = now / 1000;
-  let any = false, work = false;
+  if (tilt.on) tiltStep(now);
+  let any = false, fast = false, next = Infinity;
   for (const m of mounts) {
     if (!m.visible || m.failed || (held && m.type !== 'ipod')) continue;
     any = true;
-    const r = m.el.getBoundingClientRect();
+    const act = active(m, now);
+    if (!act && now - m.tickT < IDLE_MS - 4) { next = Math.min(next, m.tickT + IDLE_MS); continue; }
+    const dt = clamp((now - m.tickT) / 1000, 0, 0.1); m.tickT = now;
+    const r = rectOf(m, now);
     const nx = mouse.x == null ? 0 : clamp((mouse.x - (r.left + r.width / 2)) / (innerWidth / 2), -1, 1);
     const ny = mouse.x == null ? 0 : clamp((mouse.y - (r.top + r.height / 2)) / (innerHeight / 2), -1, 1);
     m.inp.mx = nx; m.inp.my = ny;
@@ -1587,56 +1687,103 @@ function loop(now) {
       d.yaw += d.vyaw * dt; d.vyaw *= Math.exp(-dt * 3.5);
       if (d.idle > 0.9) { d.yaw = damp(d.yaw, 0, 1.6, dt); d.pitch = damp(d.pitch, 0, 2, dt); }
     }
+    const g = m.model.group, ta = m.tilt;
+    if (ta) { g.rotation.y -= ta.y; g.rotation.x -= ta.x; }   // the model updates its own pose without the lean
     m.model.update(t, dt, m.inp);
-    const g = m.model.group;
+    if (tilt.on) {   // lay the lean back on: the wide shelf leans half as much; frozen while dragged
+      const tk = m.type === 'shelf' ? 0.5 : 1, a = m.tilt || (m.tilt = { y: 0, x: 0 });
+      if (!d.active && (Math.abs(tilt.y * tk - a.y) > TILT_STEP || Math.abs(tilt.x * tk - a.x) > TILT_STEP)) { a.y = tilt.y * tk; a.x = tilt.x * tk; }
+      g.rotation.y += a.y; g.rotation.x += a.x;
+    }
+    if (act || (m.model.busy && m.model.busy())) fast = true; else next = Math.min(next, now + IDLE_MS);
     const sig = g.rotation.x * 7 + g.rotation.y * 13 + g.rotation.z * 17 + g.position.y * 19 + g.scale.x * 23 + (m.model.sig ? m.model.sig() * 0.37 : 0);
     if (!m.dirty && Math.abs(sig - m.last) < 1e-5) continue;
-    m.last = sig; m.dirty = false; work = true;
+    m.last = sig; m.dirty = false;
     renderMount(m);
-    if (!m.live) checkLive(m);
+    if (!m.live) markLive(m);
   }
-  if (any) requestAnimationFrame(loop); else running = false;
+  if (!any) { running = false; return; }
+  if (fast) { requestAnimationFrame(loop); return; }
+  // everything idle: sleep until the next 12 fps tick (kick() cuts the wait short)
+  timer = setTimeout(() => { timer = 0; requestAnimationFrame(loop); }, Math.max(0, next - performance.now() - 4));
 }
 
+// The shared WebGL canvas is as big as the largest mount drawn in the last 1.5 s (it used to keep the largest
+// size ever, e.g. the hero laptop's, for every later copy): a copy into a 2D canvas that lives on the CPU reads
+// back the whole GL canvas, so it should not be much bigger than what is on screen now. It does not follow
+// every single mount either: resizing a GL canvas reallocates its buffers.
+// Shelf reflections are drawn at a third of the CSS size (3 px blocks), copied on the GPU into a small
+// texture and stretched back over the canvas with hard edges, then the cases are drawn on top: one copy
+// out per frame instead of two, same pixels as the old two-drawImage composite.
+const _o = new THREE.Vector2();
+const blitMat = new THREE.ShaderMaterial({
+  uniforms: { map: { value: null } },
+  vertexShader: 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = vec4(position.xy * 2.0, 0.0, 1.0); }',
+  fragmentShader: 'uniform sampler2D map;\nvarying vec2 vUv;\nvoid main() { gl_FragColor = texture2D(map, vUv); }',
+  blending: THREE.NoBlending, depthTest: false, depthWrite: false, toneMapped: false,
+});
+const blitScene = new THREE.Scene(), blitCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+{ const q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), blitMat); q.frustumCulled = false; blitScene.add(q); }
+
 function renderMount(m) {
-  const w = m.lw, h = m.lh;
+  const w = m.lw, h = m.lh, refl = !!m.model.refl;
+  const rw = refl ? Math.max(1, Math.round(m.w / 3)) : 0, rh = refl ? Math.max(1, Math.round(m.h / 3)) : 0;
   const cv = renderer.domElement;
-  if (cv.width < w || cv.height < h) renderer.setSize(Math.max(cv.width, w), Math.max(cv.height, h), false);
-  const H = cv.height;
-  renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h);
-  renderer.clear();
-  m.snapU.value.set(w * 1.0, h * 1.0);
-  // camera orbit target
+  m.cw = Math.max(w, rw); m.ch = Math.max(h, rh); m.drawnT = performance.now();
+  let tw = m.cw, th = m.ch;
+  for (const o of mounts) if (o !== m && o.visible && !o.failed && m.drawnT - o.drawnT < 1500) { tw = Math.max(tw, o.cw); th = Math.max(th, o.ch); }
+  if (cv.width !== tw || cv.height !== th) renderer.setSize(tw, th, false);
+  const ch = cv.height;
   const cam = m.camera, d = (cam.userData.dist || 8) * (m.zoom || 1), ly = cam.userData.lookY || 0; // m.zoom > 1: the camera backs away (motion.js)
   cam.position.set(0, ly + d * (cam.userData.elev ?? 0.2), d * 0.97); cam.lookAt(0, ly, 0);
-  m.g2.clearRect(0, 0, w, h);
-  if (m.model.refl) {
-    // reflections first, at a third of the CSS size (3 px blocks, like the rest of the page), scaled up hard
-    const rw = Math.max(1, Math.round(m.w / 3)), rh = Math.max(1, Math.round(m.h / 3));
+  if (refl) {
     renderer.setViewport(0, 0, rw, rh); renderer.setScissor(0, 0, rw, rh); renderer.clear();
     m.snapU.value.set(rw, rh); cam.layers.set(1);
     renderer.render(m.scene, cam);
-    m.g2.imageSmoothingEnabled = false;
-    m.g2.drawImage(cv, 0, H - rh, rw, rh, 0, 0, w, h);
-    m.g2.imageSmoothingEnabled = !PIXEL;
+    if (!m.reflTex || m.reflTex.image.width !== rw || m.reflTex.image.height !== rh) {
+      if (m.reflTex) m.reflTex.dispose();
+      m.reflTex = new THREE.FramebufferTexture(rw, rh);   // nearest filtering, no mipmaps
+    }
+    renderer.copyFramebufferToTexture(m.reflTex, _o.set(0, 0));
     renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.clear();
+    blitMat.uniforms.map.value = m.reflTex;
+    renderer.autoClear = false;
+    renderer.render(blitScene, blitCam);
     m.snapU.value.set(w, h); cam.layers.set(0);
+    renderer.render(m.scene, cam);
+    renderer.autoClear = true;
+  } else {
+    renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h);
+    renderer.clear();
+    m.snapU.value.set(w * 1.0, h * 1.0);
+    renderer.render(m.scene, cam);
   }
-  renderer.render(m.scene, cam);
-  m.g2.drawImage(cv, 0, H - h, w, h, 0, 0, w, h);
+  m.g2.drawImage(cv, 0, ch - h, w, h, 0, 0, w, h);
 }
 
 /* ------------------------------------------------------------------ boot */
+// The hero laptop, the owl and the iPod load at once; the other models (shelves, guitar, Playdate, gamepad)
+// load when they come within 1.5 screens. Until a model is in, its mount shows its fallback content.
+const EAGER = ['laptop', 'owl', 'ipod'];
 async function boot() {
   const els = [...document.querySelectorAll('.ps1[data-model]')].slice(0, 8);
   if (!els.length) return;
   if (!initRenderer()) return;
-  await Promise.all(els.map((el) => createMount(el).catch((e) => console.warn('ps1 mount failed', e))));
+  const make = (el) => createMount(el).catch((e) => { console.warn('ps1 mount failed', e); el.classList.remove('shelf-3d'); });
+  const now = els.filter((el) => EAGER.includes(el.dataset.model)), later = els.filter((el) => !now.includes(el));
+  if (later.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); make(e.target); }
+    }, { rootMargin: '150% 0px' });
+    later.forEach((el) => io.observe(el));
+  } else now.push(...later);
+  await Promise.all(now.map(make));
   window.PS1 = {
     mounts,
     open: (n) => mounts.find((m) => m.type === 'laptop')?.model.open(n),
     close: () => mounts.find((m) => m.type === 'laptop')?.model.close(),
     kick,
+    __tilt: (beta, gamma) => tiltRead(beta, gamma),   // test hook: feed a device-orientation reading
   };
   window.dispatchEvent(new CustomEvent('ps1:ready'));
 }
