@@ -15,7 +15,7 @@
   root.classList.add("tr");
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const STEP = 1000 / 12;
+  const STEP = 1000 / 60;
   // ------------------------------------------------------------------ 2. mosaic
   // block sizes in CSS px, like the SNES mosaic register: 1 is sharp
   const BLOCKS = [1, 2, 3, 4, 6, 8, 11, 14, 18, 24, 32];

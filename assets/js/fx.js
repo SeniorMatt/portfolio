@@ -156,9 +156,9 @@ void main() {
     const t0 = performance.now() - 40000 * Math.random();
     let on = false, raf = 0, last = -1e9, held = false;   // held: a project page (caseview.js) covers the whole screen
     const paint = (now) => { last = now; gl.uniform1f(uT, (now - t0) / 1000); warps(now); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-    // 15 fps: the curtains drift slowly, and the page's own motion is stop-motion anyway
+    // every frame (owner: no low fps)
     const draw = (now) => {
-      if (now - last >= 66) paint(now);
+      paint(now);
       if (on && !still && !held) raf = requestAnimationFrame(draw);
     };
     addEventListener("cv:pause", (e) => {

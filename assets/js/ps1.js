@@ -1808,9 +1808,9 @@ if (!REDUCED && 'DeviceOrientationEvent' in window && matchMedia('(pointer: coar
 /* ------------------------------------------------------------------ main loop */
 // A mount is drawn only when something changed. While it is being touched (drag, hover, a case dealt,
 // slid or turned, a camera move from motion.js, a texture arriving, the pointer moving) it runs at the full
-// frame rate; left alone, its idle sway and bob tick at 12 fps (the site's stop-motion rate), and when
+// frame rate; left alone, its idle sway and bob tick at 60 fps (owner: no low fps), and when
 // nothing on screen is busy the loop sleeps between those ticks. Off-screen mounts and hidden tabs: nothing.
-const IDLE_MS = 1000 / 12, MOUSE_MS = 1000;
+const IDLE_MS = 1000 / 60, MOUSE_MS = 1000;
 let running = false, timer = 0;
 // a project page (caseview.js) covers the screen: only the corner iPod keeps drawing
 let held = false;
@@ -1873,7 +1873,7 @@ function loop(now) {
   }
   if (!any) { running = false; return; }
   if (fast) { requestAnimationFrame(loop); return; }
-  // everything idle: sleep until the next 12 fps tick (kick() cuts the wait short)
+  // everything idle: sleep until the next idle tick (kick() cuts the wait short)
   timer = setTimeout(() => { timer = 0; requestAnimationFrame(loop); }, Math.max(0, next - performance.now() - 4));
 }
 

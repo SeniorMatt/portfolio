@@ -669,7 +669,7 @@
     if (st.lv === LV) return;                       // black: nothing to draw
     if (st.page) { if (cur.snap && B) { G.quadM.map = snapTex(B); renderer.render(G.qScene, G.qCam); } }
     else if (o.show3d !== false) {
-      pose(s >= 0 ? R0 + s / FPS : t);              // stop-motion: the disc is posed at its step's time
+      pose(t);                                      // smooth (owner: no low fps)
       if (B) fitView(B);
       renderer.render(G.scene, G.cam);
     }

@@ -54,7 +54,7 @@
     const tick = (now) => {
       heldRaf = 0;
       for (const h of held) {
-        const q = Math.floor(((now - h.t0) * 12) / 1000) * (1000 / 12);
+        const q = Math.floor(((now - h.t0) * 60) / 1000) * (1000 / 60);
         if (q >= h.end) { held.delete(h); h.a.cancel(); h.res(); }
         else h.a.currentTime = q;
       }
