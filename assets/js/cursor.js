@@ -77,8 +77,9 @@
       noise(t, 0.32, 400, 3800, 0.06, 0.8, 0.14); tone(t + 0.1, 1568, 1568, 0.3, 0.026, "sine", true); tone(t + 0.16, 2349.3, 2349.3, 0.34, 0.018, "sine", true);
     },
   };
-  // real recorded UI sounds (Kenney, CC0) replace the synth once they are loaded; the synth stays as the fallback
-  const VOL = { down: 0.45, up: 0.25, hover: 0.9, wheel: 0.35, select: 0.4, back: 0.5, open: 0.8, close: 0.7, page: 0.45 };
+  // real recordings of real things (a mouse button, a scroll wheel, a DVD case, paper; Freesound, CC0) replace the
+  // synth once they are loaded; the synth stays as the fallback. Hover is the quietest, the case sounds the loudest.
+  const VOL = { down: 0.45, up: 0.35, hover: 0.2, wheel: 0.45, select: 1, back: 0.55, open: 0.9, close: 1, page: 0.85 };
   const bufs = {};
   function loadSamples() {
     for (const k of Object.keys(VOL)) {
