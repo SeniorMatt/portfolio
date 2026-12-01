@@ -1,4 +1,4 @@
-/* "Things I love" (index.html #loves): my favourite games, cut out small and taped onto a sheet of kraft paper.
+/* "My taste" (index.html #taste): my favourite games, cut out small and taped onto a sheet of kraft paper.
    The art is Steam store art and box art, shrunk and dithered on disk (assets/img/fav, 96 x 45) and shown at 2x,
    pixelated. Paper moves on twos (12 fps): the hover lift uses steps(), the dealing-in uses stopMo (loves.js).
    The music part (.fav-music) comes later. */

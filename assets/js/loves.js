@@ -1,4 +1,4 @@
-// "Things I love" (index.html #loves): when the kraft sheet first comes into view, the game clippings are
+// "My taste" (index.html #taste): when the kraft sheet first comes into view, the game clippings are
 // dealt onto it one after another, moving like paper on twos (motion.js stopMo, 12 fps).
 // Nothing happens with prefers-reduced-motion (motion.js does not set window.stopMo then); without JS the
 // clippings are simply there.

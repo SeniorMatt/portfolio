@@ -1,4 +1,4 @@
-// discs.js - my music: a spinning rack of CD jewel cases in "Things I love" (index.html .fav-music).
+// discs.js - my music: a spinning rack of CD jewel cases in "My taste" (index.html .fav-music).
 // The case is a downloaded model, "CD + Jewel Case" by bloobloo (CC BY 4.0, Sketchfab), packed into
 // assets/3d/models/cd_jewel_case.glb (the open lid shut on its own hinge, the CD put into its tray; nothing
 // modelled). Every album gets its own copy of the case with the album's cover (assets/img/discs/<slug>.webp)
