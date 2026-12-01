@@ -15,8 +15,10 @@ Source files were downloaded from Poly Pizza (poly.pizza); the license is stated
 | laptop_black_boxy.glb | "Basic Laptop" | Stephen Faett | https://poly.pizza/m/0ZL6QLRkdjR | CC-BY 3.0 | 1088 | 59 KB |
 | laptop_kenney_cc0.glb | "Laptop" | Kenney | https://poly.pizza/m/GnbwSUiVty | CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/ | 136 | 12 KB |
 | crt_monitor.glb | "CRT Monitor" | Jarlan Perez | https://poly.pizza/m/8jVB0zIXKCv | CC-BY 3.0 | 896 | 52 KB |
+| christmas_tree.glb | "Christmas Tree" (with baubles, candy canes and a star) | Alex Safayan | https://poly.pizza/m/fO1vTvI0QIc | CC-BY 3.0 https://creativecommons.org/licenses/by/3.0/ | 3504 | 44 KB (355 KB source) |
 
 Changes: recentred, rescaled to unit size, laptops and CRT rotated 180 degrees about Y so the screen faces +Z. Nothing else (vertex colours / materials kept).
+christmas_tree.glb (snow mode only, assets/js/tree.js; packed by tools/build_tree_glb.mjs): parts renamed (leaves_0..4, trunk, star, bauble_0..13, cane_0..7) and materials named after their colours, centred on the trunk's axis, scaled to height 1.0; the unused UVs and the per-face normals dropped (it is flat-shaded, three.js rebuilds them), vertices welded, quantized and packed with meshopt. Nothing modelled. assets/img/tree-still.webp is a render of it (the placeholder before the 3D starts and the picture without WebGL).
 Note: no real ThinkPad mesh exists under CC0/CC-BY with a download that works without a login (Sketchfab downloads need an account), so laptop_black_boxy / laptop_kenney_cc0 are generic boxy laptops.
 
 ## Photo textures

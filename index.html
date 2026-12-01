@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="assets/css/board.css">
 <link rel="stylesheet" href="assets/css/loves.css">
 <link rel="stylesheet" href="assets/css/discs.css">
+<link rel="stylesheet" href="assets/css/tree.css">
 <link rel="stylesheet" href="assets/css/transitions.css">
 <!-- the 3D: ps1.js and its modules, and the .glb files it loads at once (fetched the way GLTFLoader fetches them) -->
 <link rel="modulepreload" href="assets/js/vendor/three.module.min.js">
@@ -253,6 +254,20 @@
   <div class="fav-music" hidden></div>
 </section>
 
+<!-- SNOW MODE ONLY: a little Christmas tree (downloaded model) to spin; its ornaments ring "Jingle Bells".
+     Hidden, and nothing of it loaded, until snow mode is on (assets/js/tree.js). -->
+<section id="winter" class="spread winter" aria-labelledby="winter-h" hidden>
+  <div class="winter-head">
+    <h2 id="winter-h">Let it <em>snow</em></h2>
+    <p class="kicker">A small tree for the season. Every ornament on it is a bell, and together they know one old tune.</p>
+  </div>
+  <ol class="tr-song" aria-label="Jingle Bells, the chorus"></ol>
+  <div class="tr-tree">
+    <div class="tr-stage"></div>
+    <p class="tr-hint" aria-hidden="true"><span class="m">drag to turn it, click the ornaments to play</span><span class="t">swipe to turn it, tap the ornaments to play</span></p>
+  </div>
+</section>
+
 <footer class="end" id="contact">
   <img class="piece hill" src="assets/img/hill-torn.webp" alt="" width="1400" height="760" loading="lazy">
   <div class="end-text">
@@ -288,5 +303,6 @@
 <script type="module" src="assets/js/discs.js"></script>
 <script type="module" src="assets/js/ps1.js"></script>
 <script type="module" src="assets/js/board.js"></script>
+<script type="module" src="assets/js/tree.js"></script>
 </body>
 </html>
