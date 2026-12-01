@@ -67,9 +67,10 @@ html.snow .board-head > div:first-child::after {
 @media (max-width: 700px) { html.snow .board-head > div:first-child::after { left: auto; right: -.4rem; top: -3.6rem; width: 72px; } }
 
 /* ---------- my taste: the games stand in a snowy field under a cold white haze ---------- */
-html.snow .fav-games { background-image: url(../img/snow/field.webp); background-color: #d7e2ec; }
+html.snow .fav-games { background-image: url(../img/snow/field.webp); background-color: #d7e2ec; --fade-to: #f4fafd; }
 html.snow .fav-games::before {
   background:
+    linear-gradient(0deg, var(--fade-to) 0, transparent clamp(4rem, 7vw, 6rem)),
     linear-gradient(180deg, var(--paper) 0, rgba(239, 232, 211, 0) 4.5rem),
     radial-gradient(ellipse 70% 45% at 50% 6%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%),
     linear-gradient(180deg, rgba(236, 242, 250, .9) 0, rgba(224, 236, 252, .3) 32%, rgba(255, 255, 255, 0) 62%, rgba(214, 228, 246, .25) 100%);
@@ -77,7 +78,7 @@ html.snow .fav-games::before {
 html.snow .fav-say:not(.snow-only) { display: none; }
 html.snow .fav-say.snow-only { display: block; }
 html.snow .fav-say { color: #fff; text-shadow: 0 1px 0 rgba(22, 50, 100, .75), 0 0 3px rgba(22, 50, 100, .55), 0 0 16px rgba(60, 110, 180, .6); }
-html.snow .fav-label { text-shadow: 0 0 8px rgba(255, 255, 255, .9), 0 1px 2px rgba(25, 55, 100, .7); }
+html.snow .fav-label { color: #1d4a6c; text-shadow: 0 0 6px rgba(255, 255, 255, .9); }   /* dark: it stands on pale snow */
 html.snow .fclip a { box-shadow: 0 0 calc(var(--h) * .28) rgba(90, 130, 185, .6); }
 html.snow .fclip::after { background: rgba(40, 70, 115, .3); }
 
@@ -89,7 +90,7 @@ html.snow .fav-music.dsc {
   background:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .36) 0 2px, transparent 2px 6px),
     linear-gradient(180deg, #f4fafd 0, #cfe4f0 50%, #8fb9d3 100%);
-  box-shadow: inset 0 3px 0 #fff, inset 0 -3px 0 rgba(70, 120, 165, .45);
+  box-shadow: inset 0 -3px 0 rgba(70, 120, 165, .45);
 }
 html.snow .fav-music.dsc::after {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
