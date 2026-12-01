@@ -50,7 +50,7 @@ audio.addEventListener("timeupdate", () => {
 
 // Resume (only) what the visitor was already playing on the previous page.
 function resume(e) {
-  if (e && e.target.closest && e.target.closest(".ipod, .ipod3d, .ipod-dim")) return; // the player's own buttons decide
+  if (e && e.target.closest && e.target.closest(".ipod, .ipod3d, .ipod-dim, .dsc-note")) return; // the player's own buttons (and a CD's) decide
   if (document.documentElement.classList.contains("ipod-open")) return;
   if (!audio.paused) return off();
   audio.play().then(off).catch(() => {});

@@ -1,19 +1,26 @@
-// discs.js - my music: a spinning rack of CD jewel cases in "My taste" (index.html .fav-music).
+// discs.js - my music: a turning CD tower of jewel cases in "My taste" (index.html .fav-music).
 // The case is a downloaded model, "CD + Jewel Case" by bloobloo (CC BY 4.0, Sketchfab), packed into
 // assets/3d/models/cd_jewel_case.glb (the open lid shut on its own hinge, the CD put into its tray; nothing
-// modelled). Every album gets its own copy of the case with the album's cover (assets/img/discs/<slug>.webp)
-// on the paper insert. The cases stand in a ring that turns like the CD carousel in a music shop.
-//  - drag / swipe / shift+wheel / the arrow buttons / arrow keys spin it; it coasts and stops on a case;
+// modelled). Every album gets a copy of the case with its cover on the paper insert. The cases stand in a
+// ring two shelves high that turns like the CD carousel in a music shop.
+//  - drag / swipe / shift+wheel / arrow keys spin it (up and down pick the shelf); it coasts and stops;
 //  - hover lifts a case a little; a click pulls it out of the rack, the lid opens, the disc slides out
-//    and spins, and a liner note says the artist, the album and the songs I liked (YouTube Music links);
-//  - Esc, the close button or a click anywhere else puts it back.
+//    and spins, and a liner note says the artist, the album and the songs I like;
+//  - every song can be played right there: YouTube's own player as a little screen in the note
+//    (youtube-nocookie.com, and nothing from YouTube loads before the first press of a play button).
+//    The page's iPod music pauses when a song starts, and a song pauses when the iPod starts;
+//  - Esc, the close button or a click anywhere else puts it back (and stops the song).
+// Speed: the rack cases are instanced (one draw call per part of the model for all of them, ~10 in all) and
+// their covers come from one picture (assets/img/discs/atlas.webp, 128 px each); only the case that is
+// out is a full copy, with the 256 px cover.
 // Look: like the board, rendered small (2 CSS px per pixel on big screens) and scaled up with hard edges,
 // with the hard pixel shadow of the windows on the page. Motion is smooth (every frame); the rack drifts
 // slowly while nobody touches it. Only drawn while on screen. prefers-reduced-motion: no drift, no glides.
-// Without WebGL: a plain list of the covers, which opens the same liner notes.
+// Without WebGL: a plain wall of the covers, which opens the same liner notes.
 // Test hook: window.DISCS.open(i) / .close() / .spin(i).
 import * as THREE from './vendor/three.module.min.js';
 import { gltfLoader } from './gltf.js';
+import { ALBUMS as LIST, ATLAS } from './discs-data.js';
 
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ASSETS = new URL('../', import.meta.url);
@@ -21,47 +28,27 @@ const A = (p) => new URL(p, ASSETS).href;
 const YTM = (id) => 'https://music.youtube.com/watch?v=' + id;
 const DEG = Math.PI / 180;
 
-// ---------------------------------------------------------------- the albums (from my YouTube likes)
-// [slug, artist, album, year, [[song, YouTube id | null], ...]]. Roughly in the order I listen to them.
-const ALBUMS = [
-  ['daft-punk', 'Daft Punk', 'Discovery', 2001, [['Digital Love', 'Smi8vAbm_8o'], ['One More Time', 'fa5IWHDbftI']]],
-  ['busty-and-the-bass', 'Busty and The Bass', 'Uncommon Good', 2017, [['Dance with Someone!!!!', '5zQIcE5zbKw'], ['Memories And Melodies', 'pS40IIcIObE']]],
-  ['ugly-duckling', 'Ugly Duckling', 'Journey to Anywhere', 2000, [['I Did It Like This', 'xUChi0sHDNg']]],
-  ['toby-fox', 'Toby Fox', 'DELTARUNE Chapter 2 OST', 2021, [['My Castle Town', 'Bl-YMD6yePc']]],
-  ['the-beatles', 'The Beatles', 'Abbey Road', 1969, [['Come Together', 'oolpPmuK2I8'], ['Oh! Darling', '9BznFjbcBVs']]],
-  ['joey-valence-brae', 'Joey Valence & Brae', 'PUNK TACTICS', 2022, [['PUNK TACTICS', 'jkDh_AoOBHE'], ['HOOLIGANG', 'nPJJhbYpMcY']]],
-  ['laufey', 'Laufey', 'Bewitched', 2023, [['From The Start', 'h8DeZSB2o-c'], ['Promise', 'xlfT2DasD0g']]],
-  ['gorillaz', 'Gorillaz', 'Plastic Beach', 2010, [['On Melancholy Hill', 'p00v9ZFhWJM'], ['Rhinestone Eyes', 'q1bTAcMAQDc']]],
-  ['nujabes', 'Nujabes', 'Modal Soul', 2005, [['Feather', '0_M2JX-Olv8']]],
-  ['c418', 'C418', 'Minecraft – Volume Alpha', 2011, [['Sweden', null], ['Subwoofer Lullaby', null]]],
-  ['cory-wong', 'Cory Wong', 'Motivational Music for the Syncopated Soul', 2019, [['Lunchtime', 'chrEIa0ZrEA'], ['Cosmic Sans', 'rd4ng8X1xiY']]],
-  ['seb-lowe', 'Seb Lowe', null, null, []],
-  ['mark-sparling', 'Mark Sparling', 'A Short Hike OST', 2019, [['See You at the Top', 'fyWN6RjJrLo'], ['Beach Buds', '__NobC-7vfs']]],
-  ['masayoshi-takanaka', 'Masayoshi Takanaka', 'Brasilian Skies', 1978, [['Brasilian Skies', 'k0ynTKJZirg'], ['Beleza Pura', '_znPZ7BeEFs']]],
-  ['blackalicious', 'Blackalicious', 'A2G', 1999, [['Alphabet Aerobics', 'zlynqOgBAUw'], ['A to G', 'jLK2KOCOTd0']]],
-  ['fearless-flyers', 'The Fearless Flyers', 'The Fearless Flyers IV', 2024, [['Blue Angels', 'tmRhOBUbvR8']]],
-  ['jack-stauber', 'Jack Stauber', 'Pop Food', 2017, [['Buttercup', 'e2qG5uwDCW4'], ['Two Time', 'HZik4fKw3G0']]],
-  ['mild-high-club', 'Mild High Club', 'Skiptracing', 2016, [['Tesselation', 'OeNID491JiQ']]],
-  ['release', 'Release', 'Hecho en México', 2015, [['El Puente', 'kui68mEgfTk']]],
-  ['bilderbuch', 'Bilderbuch', 'Magic Life', 2017, [['Bungalow', 'b_xAj5Msl58']]],
-  ['rikas', 'Rikas', 'Last Train to London', 2025, [['Last Train to London', 'ZFAvPMrUYXs']]],
-  ['jamiroquai', 'Jamiroquai', 'Travelling Without Moving', 1996, [['Cosmic Girl', 'VZkRAp9XMIg']]],
-  ['louie-zong', 'Louie Zong', 'Hello, World', 2018, [['Hello, World', '5GtWIwTeS-4']]],
-  ['souls-of-mischief', 'Souls of Mischief', "93 'til Infinity", 1993, [["93 'Til Infinity", '4Z0TeaTzo_U']]],
-  ['mf-doom', 'MF DOOM', 'MM..FOOD', 2004, [['Rapp Snitch Knishes', 'gQtKJbptcns']]],
-  ['fkj', 'FKJ', 'Ylang Ylang', 2019, [['Ylang Ylang', null]]],
-  ['snails-house', "Snail's House", 'Lumi', 2023, [['Snowy Morning', null]]],
-  ['capsule', 'capsule', 'L.D.K. Lounge Designers Killer', 2005, [['Tic Tac', null]]],
-].map(([slug, artist, album, year, songs], i) => ({ i, slug, artist, album, year, songs, cover: album ? A(`img/discs/${slug}.webp`) : null }));
+// [slug, artist, album, year, [[song, YouTube id | null, 0 if YouTube keeps it off other sites, "from" another album], ...]]
+const ALBUMS = LIST.map(([slug, artist, album, year, songs], i) => ({
+  i, slug, artist, album, year,
+  songs: songs.map(([t, id, emb, from]) => ({ t, id: id || null, play: !!id && emb !== 0, from: from || null })),
+  cover: album ? A(`img/discs/${slug}.webp`) : null,
+  tile: album ? ATLAS.slugs.indexOf(slug) : -1,
+}));
 const N = ALBUMS.length;
+const SONGS = ALBUMS.reduce((n, a) => n + a.songs.length, 0);
 const pad = (n) => String(n).padStart(2, '0');
 
 // ---------------------------------------------------------------- the rack's shape
-const STEP = (Math.PI * 2) / N;           // angle between two cases
-const RADIUS = (1.3 * N) / (Math.PI * 2); // a case is 1.11 wide (height 1): 1.3 between their middles
+const TIERS = 3;                            // three shelves, one on another
+const COLS = Math.ceil(N / TIERS);
+const STEP = (Math.PI * 2) / COLS;          // angle between two columns
+const RADIUS = (1.3 * COLS) / (Math.PI * 2); // a case is 1.11 wide (height 1): 1.3 between their middles
+const TIER_Y = [1.2, 0, -1.2];              // album i: column i / 3, shelf i % 3 (top first)
+const colOf = (i) => Math.floor(i / TIERS), tierOf = (i) => i % TIERS;
 // camera per stage shape: wide (desktop) and tall (phones). open: where a pulled-out case goes, in NDC + distance
-const WIDE = { fov: 24, cam: [0, 1.25, 5.6], look: [0, 0.18, -0.6], open: { x: -0.3, y: -0.02, d: 3.6, turn: 16 } };
-const TALL = { fov: 34, cam: [0, 0.95, 4.6], look: [0, 0.12, -0.6], open: { x: -0.22, y: 0.4, d: 3.7, turn: 10 } };
+const WIDE = { fov: 30, cam: [0, 1.5, 8.6], look: [0, -0.05, -0.6], open: { x: -0.3, y: -0.02, d: 4.4, turn: 16 } };
+const TALL = { fov: 40, cam: [0, 1.2, 7.4], look: [0, -0.05, -0.6], open: { x: 0, y: 0.05, d: 4.2, turn: 8 } };
 
 // ---------------------------------------------------------------- page bits
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -72,7 +59,7 @@ function build(host) {
   host.hidden = false;
   host.classList.add('dsc');
   host.innerHTML = '';
-  const label = el('h3', 'dsc-label', `music on repeat <small>&middot; ${N}</small>`);
+  const label = el('h3', 'dsc-label', `music on repeat <small>&middot; ${N} discs, ${SONGS} songs</small>`);
   label.id = 'dsc-h';
   const stage = el('div', 'dsc-stage');
   stage.setAttribute('role', 'group'); stage.setAttribute('aria-labelledby', 'dsc-h');
@@ -80,37 +67,41 @@ function build(host) {
   still.alt = ''; still.loading = 'lazy'; still.decoding = 'async';
   const tall = matchMedia('(max-width: 700px)').matches;
   still.src = A(tall ? 'img/discs/still-tall.webp' : 'img/discs/still.webp');
-  still.width = tall ? 390 : 720; still.height = tall ? 430 : 235;
+  still.width = tall ? 390 : 720; still.height = tall ? 328 : 265;
   still.onerror = () => still.remove();
   stage.append(still);
-  const prev = el('button', 'dsc-btn prev', '&lsaquo;'); prev.type = 'button'; prev.setAttribute('aria-label', 'Previous album');
-  const next = el('button', 'dsc-btn next', '&rsaquo;'); next.type = 'button'; next.setAttribute('aria-label', 'Next album');
   const cap = el('p', 'dsc-cap'); cap.setAttribute('aria-hidden', 'true');
-  const hint = el('p', 'dsc-hint', '<span class="m">drag or click a case</span><span class="t">swipe, tap a case</span>');
+  const hint = el('p', 'dsc-hint', '<span class="m">drag to turn it, click a case to take it out</span><span class="t">swipe to turn it, tap a case to take it out</span>');
   hint.setAttribute('aria-hidden', 'true');
   // the list: every album as a button. With the 3D it is for keyboards and screen readers (out of sight);
-  // without it, it is the whole thing: a wall of covers
+  // without it, it is the whole thing: a wall of covers (their pictures are only put in then)
   const list = el('ol', 'dsc-list');
   list.setAttribute('aria-label', 'Albums');
   for (const a of ALBUMS) {
     const li = el('li');
     const b = el('button', 'dsc-item');
     b.type = 'button'; b.dataset.i = a.i;
-    b.innerHTML = (a.cover ? `<img src="${a.cover}" alt="" width="128" height="128" loading="lazy" decoding="async">` : '<span class="dsc-cdr" aria-hidden="true"></span>') +
-      `<span class="dsc-item-t">${esc(a.artist)}${a.album ? `<span class="dsc-sr"> &mdash; ${esc(a.album)}</span>` : ''}</span>`;
+    b.innerHTML = `<span class="dsc-item-t">${esc(a.artist)}${a.album ? `<span class="dsc-sr"> &mdash; ${esc(a.album)}</span>` : ''}</span>`;
     li.append(b); list.append(li);
   }
   // the liner note of the album that is out
   const note = el('div', 'dsc-note');
   note.hidden = true; note.setAttribute('role', 'dialog'); note.setAttribute('aria-modal', 'false'); note.tabIndex = -1;
-  stage.append(prev, next, cap, note);
+  stage.append(cap, note);
   host.append(label, stage, hint, list);
-  return { host, stage, still, prev, next, cap, hint, list, note };
+  return { host, stage, still, cap, hint, list, note };
 }
 
-// the liner note: the big cover, the artist, the album and the songs (each one a YouTube Music link)
+// ---------------------------------------------------------------- the liner note
+// the big cover, the artist, the album, the little screen (empty until something plays) and the songs:
+// each one a play button and a YouTube Music link
+const PLAY_SVG = '<i class="dsc-ico" aria-hidden="true"></i>';
 function fillNote(note, a) {
-  const songs = a.songs.map(([t, id], k) => `<li><span class="n">${k + 1}.</span> ${id ? `<a href="${YTM(id)}" target="_blank" rel="noopener">${esc(t)}<span class="dsc-sr"> (YouTube Music, new tab)</span></a>` : `<span>${esc(t)}</span>`}</li>`).join('');
+  const songs = a.songs.map((s, k) => {
+    const yt = s.id ? `<a class="dsc-yt" href="${YTM(s.id)}" target="_blank" rel="noopener" aria-label="${esc(s.t)} on YouTube Music (new tab)">&nearr;&#xFE0E;</a>` : '';
+    const btn = s.play ? `<button class="dsc-play" type="button" data-k="${k}" aria-label="Play ${esc(s.t)}">${PLAY_SVG}</button>` : '<span class="dsc-play off" aria-hidden="true"></span>';
+    return `<li data-k="${k}">${btn}<span class="dsc-t"><span class="n">${k + 1}.</span> ${esc(s.t)}${s.from ? `<small> from <i>${esc(s.from)}</i></small>` : ''}</span>${yt}</li>`;
+  }).join('');
   note.setAttribute('aria-label', a.album ? `${a.artist}, ${a.album}` : a.artist);
   note.innerHTML =
     '<span class="tape" aria-hidden="true"></span>' +
@@ -118,19 +109,146 @@ function fillNote(note, a) {
     `<p class="dsc-no">No. ${pad(a.i + 1)} / ${N}</p>` +
     (a.cover ? `<img class="dsc-cover" src="${a.cover}" alt="${esc(a.album)} cover" width="256" height="256">` : '') +
     `<h4 class="dsc-artist">${esc(a.artist)}</h4>` +
-    (a.album ? `<p class="dsc-album"><i>${esc(a.album)}</i> &middot; ${a.year}</p>` : '<p class="dsc-album">a burned CD with just the name on it</p>') +
+    (a.album ? `<p class="dsc-album"><i>${esc(a.album)}</i>${a.year ? ` &middot; ${a.year}` : ''}</p>` : '<p class="dsc-album">a burned CD with just the name on it</p>') +
+    (a.songs.some((s) => s.play) ?
+      '<div class="dsc-screen" hidden><div class="dsc-tv"><div class="dsc-yt-slot"></div></div>' +
+      '<div class="dsc-ctl"><button class="dsc-prev" type="button" aria-label="Previous song"><i aria-hidden="true"></i></button>' +
+      '<button class="dsc-pp" type="button" aria-label="Pause"><i class="dsc-ico" aria-hidden="true"></i></button>' +
+      '<button class="dsc-next" type="button" aria-label="Next song"><i aria-hidden="true"></i></button>' +
+      '<p class="dsc-now" aria-live="polite"></p></div></div>' : '') +
     (songs ? `<ol class="dsc-songs">${songs}</ol>` : '') +
-    (a.songs.some((s) => s[1]) ? '<p class="dsc-ym">the songs open on YouTube Music &nearr;</p>' : '');
+    (a.songs.some((s) => s.id) ? '<p class="dsc-ym">&#9656; plays it here &middot; &nearr;&#xFE0E; opens it on YouTube Music</p>' : '');
+}
+
+// ---------------------------------------------------------------- the player: YouTube's own, in the note
+// The IFrame API is only fetched on the first press of a play button. One song at a time on the whole page.
+const YT_HOST = 'https://www.youtube-nocookie.com';
+let ytApi = null;
+function loadYT() {
+  if (!ytApi) ytApi = new Promise((res, rej) => {
+    if (window.YT && window.YT.Player) return res(window.YT);
+    const before = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (before) try { before(); } catch (e) {} res(window.YT); };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api'; s.async = true;
+    s.onerror = () => { ytApi = null; rej(new Error('no YouTube')); };
+    document.head.append(s);
+  });
+  return ytApi;
+}
+const pageAudio = () => (window.PLAYER && window.PLAYER.audio) || document.querySelector('.ipod audio');
+
+function makePlayer(note) {
+  let a = null, yt = null, k = -1, playing = false, ready = false, want = -1, stuckT = 0, hooked = null, errs = 0;
+  const q = (s) => note.querySelector(s);
+  const playable = () => a.songs.map((s, i) => (s.play ? i : -1)).filter((i) => i >= 0);
+  function ui() {
+    if (!a) return;
+    for (const li of note.querySelectorAll('.dsc-songs li')) {
+      const kk = +li.dataset.k, on = kk === k, b = li.querySelector('button.dsc-play');
+      li.classList.toggle('on', on); li.classList.toggle('playing', on && playing);
+      if (b) b.setAttribute('aria-label', `${on && playing ? 'Pause' : 'Play'} ${a.songs[kk].t}`);
+    }
+    const pp = q('.dsc-pp');
+    if (pp) { pp.setAttribute('aria-label', playing ? 'Pause' : 'Play'); pp.classList.toggle('playing', playing); }
+    const now = q('.dsc-now');
+    if (now && k >= 0) now.innerHTML = `<span>${playing ? 'now playing' : 'paused'}</span> ${esc(a.songs[k].t)}`;
+  }
+  // the page's iPod music: hush it when a song starts; if the visitor starts it again, the song gives way
+  const onPageAudio = () => { if (playing && yt) { try { yt.pauseVideo(); } catch (e) {} } };
+  function hookAudio() {
+    const au = pageAudio();
+    if (au && hooked !== au) { if (hooked) hooked.removeEventListener('play', onPageAudio); au.addEventListener('play', onPageAudio); hooked = au; }
+    return au;
+  }
+  function hush() { const au = hookAudio(); if (au && !au.paused) au.pause(); }
+
+  function go(kk) {
+    if (!a || !a.songs[kk] || !a.songs[kk].play) return;
+    k = kk; want = kk; playing = false;
+    const scr = q('.dsc-screen');
+    if (scr && scr.hidden) { scr.hidden = false; note.classList.add('tv'); }
+    ui();
+    const now = q('.dsc-now'); if (now) now.innerHTML = `<span>loading</span> ${esc(a.songs[kk].t)}`;
+    hush();
+    if (yt && ready) { yt.loadVideoById(a.songs[kk].id); armStuck(); return; }
+    if (yt) return;   // still starting: onReady plays `want`
+    const slot = q('.dsc-yt-slot');
+    const mine = a;
+    loadYT().then((YT) => {
+      if (a !== mine || !slot.isConnected) return;
+      const div = el('div'); slot.append(div);
+      yt = new YT.Player(div, {
+        host: YT_HOST, videoId: a.songs[want].id, width: '100%', height: '100%',
+        playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, iv_load_policy: 3, origin: location.origin },
+        events: {
+          onReady: () => { ready = true; try { yt.getIframe().title = `${a.artist}: ${a.songs[want].t} (YouTube player)`; } catch (e) {} if (a.songs[want].id !== currentId()) yt.loadVideoById(a.songs[want].id); else yt.playVideo(); armStuck(); },
+          onStateChange: (e) => {
+            const S = window.YT.PlayerState;
+            if (e.data === S.PLAYING) { playing = true; errs = 0; clearTimeout(stuckT); note.classList.remove('stuck'); hush(); sync(); }
+            else if (e.data === S.PAUSED) { playing = false; }
+            else if (e.data === S.ENDED) { playing = false; step(1, true); }
+            ui();
+          },
+          onError: () => {   // removed, or its owner keeps it off other sites: the link still works; go on
+            const li = note.querySelector(`.dsc-songs li[data-k="${k}"]`);
+            if (li) { li.classList.add('gone'); const b = li.querySelector('button.dsc-play'); if (b) b.replaceWith(Object.assign(el('span', 'dsc-play off'), { ariaHidden: 'true' })); }
+            if (a && a.songs[k]) a.songs[k].play = false;
+            playing = false; ui();
+            if (++errs < 3) setTimeout(() => step(1, true), 600);   // not on and on: YouTube may be down for this visitor
+            else { const now = q('.dsc-now'); if (now) now.textContent = "YouTube won't play here right now. The \u2197\uFE0E links still work."; }
+          },
+        },
+      });
+    }).catch(() => {
+      const now = q('.dsc-now'); if (now) now.textContent = "YouTube didn't load. The links still work.";
+    });
+  }
+  const currentId = () => { try { const u = yt.getVideoUrl(); return (u.match(/[?&]v=([\w-]{11})/) || [])[1]; } catch (e) { return null; } };
+  // phones sometimes refuse to start a player the page made; then the visitor taps YouTube's own button
+  function armStuck() { clearTimeout(stuckT); stuckT = setTimeout(() => { if (!playing) note.classList.add('stuck'); }, 2500); }
+  function sync() { window.dispatchEvent(new CustomEvent('discs:play', { detail: { album: a.slug, song: a.songs[k].t } })); }
+  function step(d, auto) {
+    if (!a) return;
+    const p = playable(); if (!p.length) return;
+    const at = p.indexOf(k);
+    const nx = at < 0 ? p[0] : p[at + d];
+    if (nx == null) { if (auto) { playing = false; ui(); } else go(d > 0 ? p[0] : p[p.length - 1]); return; }
+    go(nx);
+  }
+  function toggle(kk = k) {
+    if (kk < 0) return;
+    if (kk !== k || !yt || !ready) return go(kk);
+    if (playing) { try { yt.pauseVideo(); } catch (e) {} } else { hush(); try { yt.playVideo(); } catch (e) {} }
+  }
+  function stop() {
+    clearTimeout(stuckT);
+    if (yt) { try { yt.stopVideo(); } catch (e) {} try { yt.destroy(); } catch (e) {} }
+    yt = null; ready = false; playing = false; k = -1; want = -1; errs = 0;
+    note.classList.remove('tv', 'stuck');
+  }
+  note.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || !a) return;
+    if (b.classList.contains('dsc-play')) { e.preventDefault(); toggle(+b.dataset.k); }
+    else if (b.classList.contains('dsc-pp')) { e.preventDefault(); toggle(); }
+    else if (b.classList.contains('dsc-next')) { e.preventDefault(); step(1); }
+    else if (b.classList.contains('dsc-prev')) { e.preventDefault(); step(-1); }
+  });
+  return {
+    show(album) { stop(); a = album; fillNote(note, album); },
+    stop() { stop(); a = null; },
+  };
 }
 
 // a CD-R with the name in marker, for the one without a cover
-function cdrCanvas(name) {
-  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
+function cdrCanvas(name, S = 256) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = S;
   const g = cv.getContext('2d');
-  g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, S, S);
+  g.scale(S / 256, S / 256);
+  g.fillStyle = '#f4f1e8'; g.fillRect(0, 0, 256, 256);
   g.strokeStyle = 'rgba(40, 60, 120, .18)'; g.lineWidth = 2;   // the ruled lines of a blank insert
-  for (let y = 150; y < S - 20; y += 22) { g.beginPath(); g.moveTo(22, y); g.lineTo(S - 22, y); g.stroke(); }
-  g.save(); g.translate(S / 2, 104); g.rotate(-5 * DEG);
+  for (let y = 150; y < 256 - 20; y += 22) { g.beginPath(); g.moveTo(22, y); g.lineTo(256 - 22, y); g.stroke(); }
+  g.save(); g.translate(128, 104); g.rotate(-5 * DEG);
   g.fillStyle = '#141a3a'; g.strokeStyle = '#141a3a'; g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = 'italic 62px Instrument, serif'; g.lineWidth = 3.5;
   g.strokeText(name, 0, 0); g.fillText(name, 0, 0);
@@ -141,7 +259,7 @@ function cdrCanvas(name) {
 
 // ---------------------------------------------------------------- the 3D
 async function start(ui) {
-  const { stage, note, cap, prev, next, list } = ui;
+  const { stage, note, cap, list } = ui;
   const glc = document.createElement('canvas');
   let renderer;
   try {
@@ -154,58 +272,125 @@ async function start(ui) {
   renderer.setClearColor(0x000000, 0);
   const ANISO = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
-  const texLoader = new THREE.TextureLoader();
-  const loadTex = (url) => new Promise((res) => texLoader.load(url, res, undefined, () => res(null)));
-  const [gltf, covers] = await Promise.all([
+  const loadImg = (url) => new Promise((res) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+  const [gltf, atlasImg] = await Promise.all([
     gltfLoader().loadAsync(A('3d/models/cd_jewel_case.glb')),
-    Promise.all(ALBUMS.map((a) => (a.cover ? loadTex(a.cover) : document.fonts.load('italic 62px Instrument').catch(() => {}).then(() => new THREE.CanvasTexture(cdrCanvas(a.artist)))))),
+    loadImg(A('img/discs/atlas.webp')),
+    document.fonts.load('italic 62px Instrument').catch(() => {}),
   ]);
   const proto = gltf.scene.getObjectByName('case');
   if (!proto) throw new Error('discs: no case in the model');
 
+  // the covers: one picture of all of them (128 px each), the burned CD drawn into a free square
+  const T = ATLAS.tile, AC = ATLAS.cols, AR = Math.ceil((ATLAS.slugs.length + ALBUMS.filter((a) => a.tile < 0).length) / AC);
+  const atlas = document.createElement('canvas'); atlas.width = AC * T; atlas.height = AR * T;
+  const ag = atlas.getContext('2d');
+  ag.fillStyle = '#f4f1e8'; ag.fillRect(0, 0, atlas.width, atlas.height);
+  if (atlasImg) ag.drawImage(atlasImg, 0, 0);
+  let free = ATLAS.slugs.length;
+  for (const a of ALBUMS) if (a.tile < 0) { a.tile = free++; ag.drawImage(cdrCanvas(a.artist, T), (a.tile % AC) * T, Math.floor(a.tile / AC) * T); }
+  const atlasTex = new THREE.CanvasTexture(atlas);
+  atlasTex.colorSpace = THREE.SRGBColorSpace; atlasTex.flipY = false; atlasTex.anisotropy = ANISO;
+  atlasTex.minFilter = THREE.LinearMipmapLinearFilter; atlasTex.magFilter = THREE.LinearFilter;
+  // where album i's cover is in it: uv * zw + xy (half a pixel in from the edges)
+  const tileUV = (t) => [((t % AC) * T + 1) / atlas.width, (Math.floor(t / AC) * T + 1) / atlas.height, (T - 2) / atlas.width, (T - 2) / atlas.height];
+
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xefe8d3, 7.5, 17);          // the far side of the rack fades into the paper
+  scene.fog = new THREE.Fog(0xefe8d3, 10, 10 + RADIUS * 1.1);   // the far side of the rack fades into the paper
   scene.add(new THREE.HemisphereLight(0xfff8ea, 0x8a8070, 1.5));
   const key = new THREE.DirectionalLight(0xfff1dc, 2.2); key.position.set(-3, 5, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0xdfeeff, 1.0); rim.position.set(4, 2, -5); scene.add(rim);
   const rack = new THREE.Group(); scene.add(rack);
 
-  // one copy of the case per album; only the cover material is its own
-  const cases = ALBUMS.map((a, i) => {
-    const root = proto.clone(true);
-    const wrap = new THREE.Group(); wrap.add(root); wrap.userData.i = i;
-    const parts = {};
-    root.traverse((o) => {
-      if (o.name) parts[o.name] = o;
-      if (o.isMesh) { o.userData.i = i; o.material = o.material.clone(); }
-    });
-    const t = covers[i];
-    if (t) {
-      t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = ANISO;
-      t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
-      parts.cover.material.map = t; parts.cover.material.needsUpdate = true;
+  // the rack: every part of the case is one InstancedMesh with a copy per album
+  const holder = new THREE.Group(); const tmpl = proto.clone(true); holder.add(tmpl); holder.updateMatrixWorld(true);
+  const parts = [];
+  tmpl.traverse((o) => {
+    if (!o.isMesh) return;
+    if (o.name === 'cd' || o.name === 'cdlabel') return;    // shut in behind the insert: not worth drawing
+    let geo = o.geometry, mat = o.material.clone();
+    if (o.name === 'cover') {
+      geo = geo.clone();
+      const tiles = new Float32Array(N * 4);
+      ALBUMS.forEach((a, i) => tiles.set(tileUV(a.tile), i * 4));
+      geo.setAttribute('aTile', new THREE.InstancedBufferAttribute(tiles, 4));
+      mat.map = atlasTex;
+      mat.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader
+          .replace('#include <common>', '#include <common>\nattribute vec4 aTile;')
+          .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n\tvMapUv = vMapUv * aTile.zw + aTile.xy;\n#endif');
+      };
+      mat.customProgramCacheKey = () => 'dsc-atlas';
     }
-    if (parts.lidplastic) { parts.lidplastic.material.opacity = 0.32; parts.lidplastic.renderOrder = 2; }
-    rack.add(wrap);
-    return {
-      a, wrap, lid: parts.lid, disc: parts.disc,
-      lid0: parts.lid.quaternion.clone(), disc0: parts.disc.quaternion.clone(), discP: parts.disc.position.clone(),
-      lift: 0, liftT: 0, out: 0, outT: 0, spin: 0,
-    };
+    if (o.name === 'lidplastic') { mat.opacity = 0.32; mat.depthWrite = false; }
+    const im = new THREE.InstancedMesh(geo, mat, N);
+    im.frustumCulled = false;
+    if (o.name === 'lidplastic') im.renderOrder = 2;
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    rack.add(im);
+    parts.push({ im, rel: o.matrixWorld.clone() });
   });
+  // picking: one invisible box per case (12 triangles each), never drawn
+  const bb = new THREE.Box3().setFromObject(tmpl);
+  const boxGeo = new THREE.BoxGeometry(...bb.getSize(new THREE.Vector3()).toArray());
+  boxGeo.translate(...bb.getCenter(new THREE.Vector3()).toArray());
+  const picker = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial(), N);
+  picker.frustumCulled = false;
+
+  const cases = ALBUMS.map((a) => ({ a, lift: 0, liftT: 0, out: 0, outT: 0, spin: 0, hero: null, m: new THREE.Matrix4() }));
+
+  // the case that is out (and the one going back) is a full copy of the model, with the big cover
+  const heroes = [];
+  const covers = new Map();
+  const texLoader = new THREE.TextureLoader();
+  function bigCover(a, h) {
+    if (!a.cover) return;
+    const set = (t) => { if (h.i === a.i && t) { h.coverMat.map = t; h.coverMat.needsUpdate = true; } };
+    if (covers.has(a.i)) return set(covers.get(a.i));
+    texLoader.load(a.cover, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = ANISO;
+      t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+      covers.set(a.i, t); set(t);
+    });
+  }
+  function hero(c) {
+    let h = heroes.find((x) => x.i < 0);
+    if (!h) {
+      const root = proto.clone(true);
+      const wrap = new THREE.Group(); wrap.add(root);
+      const p = {};
+      root.traverse((o) => { if (o.name) p[o.name] = o; if (o.isMesh) o.material = o.material.clone(); });
+      if (p.lidplastic) { p.lidplastic.material.opacity = 0.32; p.lidplastic.renderOrder = 2; }
+      const t = atlasTex.clone();
+      h = { i: -1, wrap, lid: p.lid, disc: p.disc, coverMat: p.cover.material, atlasT: t,
+        lid0: p.lid.quaternion.clone(), disc0: p.disc.quaternion.clone(), discP: p.disc.position.clone() };
+      heroes.push(h);
+    }
+    h.i = c.a.i;
+    const [x, y, w, hh] = tileUV(c.a.tile);
+    h.atlasT.offset.set(x, y); h.atlasT.repeat.set(w, hh);
+    h.coverMat.map = h.atlasT; h.coverMat.needsUpdate = true;
+    bigCover(c.a, h);
+    scene.add(h.wrap);
+    c.hero = h;
+    return h;
+  }
+  function unhero(c) { const h = c.hero; if (!h) return; h.i = -1; scene.remove(h.wrap); c.hero = null; c.spin = 0; }
 
   // ---------------------------------------------------------------- canvas, camera, layout
-  const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 40);
+  const cam = new THREE.PerspectiveCamera(24, 1, 0.1, 60);
   const out = el('canvas', 'dsc-canvas'); out.setAttribute('aria-hidden', 'true');
   const g2 = out.getContext('2d');
   const shade = document.createElement('canvas'), gs = shade.getContext('2d');
   stage.prepend(out);
   let W = 0, H = 0, PX = 2, L = WIDE;
   function layout() {
-    const cw = stage.clientWidth, ch = stage.clientHeight;
+    const cw = out.clientWidth, ch = out.clientHeight;
     if (!cw || !ch) return false;
-    PX = cw >= 700 ? 2 : 1;                            // phones: 1 CSS px a pixel (3 real ones), or the covers go to mush
-    W = Math.max(8, Math.round(cw / PX)); H = Math.max(8, Math.round(ch / PX));
+    const pw = cw >= 700 ? 2 : 1;                      // phones: 1 CSS px a pixel (3 real ones), or the covers go to mush
+    const w = Math.max(8, Math.round(cw / pw)), h = Math.max(8, Math.round(ch / pw));
+    if (w === W && h === H && pw === PX) return true;
+    PX = pw; W = w; H = h;
     for (const c of [out, glc, shade]) { c.width = W; c.height = H; }
     renderer.setSize(W, H, false);
     L = cw / ch < 1.25 ? TALL : WIDE;
@@ -217,21 +402,24 @@ async function start(ui) {
   }
 
   // ---------------------------------------------------------------- state
-  let ang = 0, vel = 0, snapTo = null;      // the rack's turn (rad), its coasting speed (rad/s), a case to stop on
+  let ang = 0, vel = 0, snapTo = null;      // the rack's turn (rad), its coasting speed (rad/s), a column to stop on
   let openI = -1, hoverI = -1, dirty = true, visible = false, raf = 0, last = 0;
+  let tier = 0, keyed = false;              // the shelf the keys are on; keyed: the arrow keys lift the one picked
   let touchedAt = -1e9, over = false;       // the drift waits while the mouse is on it and for a while after a touch
-  const front = () => (((Math.round(-ang / STEP)) % N) + N) % N;
-  // the nearest rack angle that puts case i in front
-  const angFor = (i) => { const base = -i * STEP; return base + Math.round((ang - base) / (Math.PI * 2)) * Math.PI * 2; };
+  const front = () => (((Math.round(-ang / STEP)) % COLS) + COLS) % COLS;
+  const frontI = () => Math.min(N - 1, front() * TIERS + tier);
+  // the nearest rack angle that puts album i's column in front
+  const angFor = (i) => { const base = -colOf(i) * STEP; return base + Math.round((ang - base) / (Math.PI * 2)) * Math.PI * 2; };
   let lastFront = 0, lastTick = 0;
 
   const ease = (cur, to, rate, dt) => (STILL ? to : cur + (to - cur) * (1 - Math.exp(-rate * dt)));
-  const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _p = new THREE.Vector3();
+  const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3(), _p = new THREE.Vector3();
+  const _m = new THREE.Matrix4(), _one = new THREE.Vector3(1, 1, 1), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
   const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 
   function step(dt, now) {
     let moving = false;
-    // the rack: dragged, coasting, stopping on a case, or drifting
+    // the rack: dragged, coasting, stopping on a column, or drifting
     if (drag) { /* the pointer moves it */ }
     else if (snapTo !== null) {
       const d = snapTo - ang;
@@ -239,11 +427,10 @@ async function start(ui) {
       else { ang += d * (1 - Math.exp(-9 * dt)); moving = true; }
     } else if (Math.abs(vel) > 0.02) {
       ang += vel * dt; vel *= Math.exp(-2.6 * dt); moving = true;
-      if (Math.abs(vel) < 0.35) { snapTo = angFor(front()); vel = 0; }
+      if (Math.abs(vel) < 0.25) { snapTo = -Math.round(-ang / STEP) * STEP; vel = 0; }
     } else if (!STILL && openI < 0 && !over && now - touchedAt > 6000 && document.hasFocus()) {
-      ang -= 0.055 * dt; moving = true;       // drifts to the next case every few seconds
+      ang -= 0.04 * dt; moving = true;        // drifts to the next column every few seconds
     }
-    if (openI >= 0) moving = true;            // the disc spins while it is out
     const f = front();
     if (f !== lastFront) {
       lastFront = f;
@@ -251,48 +438,60 @@ async function start(ui) {
       if (hoverI < 0) caption();
     }
     // every case: lift on hover, out when open
+    const lifted = hoverI >= 0 ? hoverI : keyed && openI < 0 ? frontI() : -1;
     for (const c of cases) {
-      c.liftT = c.a.i === hoverI && c.a.i !== openI ? 1 : 0;
+      c.liftT = c.a.i === lifted && c.a.i !== openI ? 1 : 0;
       c.outT = c.a.i === openI ? 1 : 0;
       const l0 = c.lift, o0 = c.out;
       c.lift = ease(c.lift, c.liftT, 14, dt); c.out = ease(c.out, c.outT, c.outT ? 5.5 : 7, dt);
       if (Math.abs(c.lift - c.liftT) < 1e-3) c.lift = c.liftT;
       if (Math.abs(c.out - c.outT) < 1e-3) c.out = c.outT;
       if (c.lift !== l0 || c.out !== o0) moving = true;
-      if (c.out > 0 && !STILL) c.spin += dt * 2.4 * Math.min(1, c.out * 1.5);
+      if (c.out > 0) { if (!c.hero) hero(c); moving = true; if (!STILL) c.spin += dt * 2.4 * Math.min(1, c.out * 1.5); }
+      else if (c.hero) unhero(c);
     }
     return moving;
   }
 
   const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const tgt = new THREE.Vector3();
   function pose() {
+    const ot = L.open;
+    tgt.set(ot.x, ot.y, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(ot.d).add(cam.position);
     for (const c of cases) {
-      const phi = c.a.i * STEP + ang;
+      const i = c.a.i;
+      const phi = colOf(i) * STEP + ang;
       const k = c.lift;
-      // on the rack: standing on the ring, facing out
-      _p.set(Math.sin(phi) * RADIUS, 0.09 * k, Math.cos(phi) * RADIUS - RADIUS);
+      // on the rack: standing on its shelf of the ring, facing out
+      _p.set(Math.sin(phi) * RADIUS, TIER_Y[tierOf(i)] + 0.09 * k, Math.cos(phi) * RADIUS - RADIUS);
       _p.addScaledVector(_v.set(Math.sin(phi), 0, Math.cos(phi)), 0.18 * k);
       _q.setFromAxisAngle(Y, phi);
       _q2.setFromAxisAngle(X, -0.12 * k); _q.multiply(_q2);
       const o = c.out;
-      if (o > 0) {
+      if (o > 0 && c.hero) {
         // pulled out: up out of the rack first, then to its place in front of the camera, turning to it
+        const h = c.hero;
         const e = smooth(0, 1, o);
-        const ot = L.open;
-        const tgt = new THREE.Vector3(ot.x, ot.y, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(ot.d).add(cam.position);
         const up = Math.sin(Math.PI * Math.min(1, o * 1.4)) * 0.35 * (1 - e);
         _p.lerp(tgt, e); _p.y += up;
         _q2.copy(cam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(Y, ot.turn * DEG));
         _q.slerp(_q2, e);
+        h.wrap.position.copy(_p); h.wrap.quaternion.copy(_q);
+        // the lid opens on its hinge, the CD slides out of the tray to the right and spins
+        const lidA = smooth(0.35, 0.85, o) * 58 * DEG;
+        h.lid.quaternion.copy(h.lid0).multiply(_q2.setFromAxisAngle(X, lidA));
+        const s = smooth(0.55, 1, o);
+        h.disc.position.copy(h.discP); h.disc.position.z -= s * 1.05; h.disc.position.x += s * 0.06;
+        h.disc.quaternion.copy(h.disc0).multiply(_q2.setFromAxisAngle(Y, -c.spin));
+        c.m.copy(ZERO);
+      } else {
+        c.m.compose(_p, _q, _one);
       }
-      c.wrap.position.copy(_p); c.wrap.quaternion.copy(_q);
-      // the lid opens on its hinge, the CD slides out of the tray to the right and spins
-      const lidA = smooth(0.35, 0.85, o) * 58 * DEG;
-      c.lid.quaternion.copy(c.lid0).multiply(_q2.setFromAxisAngle(X, lidA));
-      const s = smooth(0.55, 1, o);
-      c.disc.position.copy(c.discP); c.disc.position.z -= s * 1.05; c.disc.position.x += s * 0.06;
-      c.disc.quaternion.copy(c.disc0).multiply(_q2.setFromAxisAngle(Y, -c.spin));
+      picker.setMatrixAt(i, c.m);
+      for (const pt of parts) pt.im.setMatrixAt(i, o > 0 ? ZERO : _m.multiplyMatrices(c.m, pt.rel));
     }
+    for (const pt of parts) pt.im.instanceMatrix.needsUpdate = true;
+    picker.instanceMatrix.needsUpdate = true;
   }
 
   function render() {
@@ -319,31 +518,34 @@ async function start(ui) {
 
   // ---------------------------------------------------------------- what is under the pointer
   const ray = new THREE.Raycaster();
+  const _ndc = new THREE.Vector2();
   function pick(e) {
     const r = out.getBoundingClientRect();
-    const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ndc, cam);
-    const h = ray.intersectObject(rack, true).find((x) => x.object.visible);
+    _ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(_ndc, cam);
+    if (openI >= 0 && cases[openI].hero && ray.intersectObject(cases[openI].hero.wrap, true).length) return openI;
+    picker.computeBoundingSphere();
+    const h = ray.intersectObject(picker, false)[0];
     if (!h) return -1;
-    const i = h.object.userData.i;
-    // the far side of the ring is only scenery: only the front half can be picked
-    const phi = i * STEP + ang;
-    return i === openI || Math.cos(phi) > 0.2 ? i : -1;
+    const i = h.instanceId;
+    // the far side of the ring is only scenery: only the front can be picked
+    return Math.cos(colOf(i) * STEP + ang) > 0.6 ? i : -1;
   }
-  function caption(i = hoverI >= 0 ? hoverI : openI >= 0 ? openI : front()) {
+  function caption(i = hoverI >= 0 ? hoverI : openI >= 0 ? openI : frontI()) {
     const a = ALBUMS[i];
     cap.innerHTML = `<b>${esc(a.artist)}</b>${a.album ? ` <i>${esc(a.album)}</i>` : ''}`;
   }
 
   // ---------------------------------------------------------------- open / close
+  const player = makePlayer(note);
   let opener = null;
   function open(i, how) {
     i = ((i % N) + N) % N;
     if (openI === i) return;
     touchedAt = performance.now();
-    openI = i; hoverI = -1; vel = 0; snapTo = angFor(i);
-    lastFront = i;
-    fillNote(note, ALBUMS[i]);
+    openI = i; hoverI = -1; vel = 0; snapTo = angFor(i); tier = tierOf(i);
+    lastFront = colOf(i);
+    player.show(ALBUMS[i]);
     note.hidden = false;
     stage.classList.add('dsc-open');
     note.classList.remove('in'); void note.offsetWidth; note.classList.add('in');
@@ -355,6 +557,7 @@ async function start(ui) {
   function close(how) {
     if (openI < 0) return;
     openI = -1; touchedAt = performance.now();
+    player.stop();
     note.hidden = true; note.classList.remove('in');
     stage.classList.remove('dsc-open');
     caption();
@@ -366,17 +569,15 @@ async function start(ui) {
   function spinBy(d) {
     touchedAt = performance.now();
     if (openI >= 0) close();
-    vel = 0; snapTo = angFor(front()) - d * STEP;
+    vel = 0; snapTo = -(Math.round(-ang / STEP) + d) * STEP;
     kick();
   }
-  function spinTo(i) { touchedAt = performance.now(); vel = 0; snapTo = angFor(i); kick(); }
+  function spinTo(i) { touchedAt = performance.now(); vel = 0; snapTo = angFor(i); tier = tierOf(i); kick(); }
 
   note.addEventListener('click', (e) => {
     const x = e.target.closest('.dsc-x');
     if (x) { e.preventDefault(); close(e.detail === 0 ? 'key' : 'mouse'); }
   });
-  prev.addEventListener('click', (e) => { e.preventDefault(); sfx('wheel'); spinBy(-1); });
-  next.addEventListener('click', (e) => { e.preventDefault(); sfx('wheel'); spinBy(1); });
   // the list: focus turns the rack to the album, a press opens it
   list.addEventListener('focusin', (e) => { const b = e.target.closest('.dsc-item'); if (b && openI < 0) { spinTo(+b.dataset.i); } });
   list.addEventListener('click', (e) => {
@@ -387,13 +588,18 @@ async function start(ui) {
     if (e.key === 'Escape' && openI >= 0) { close(stage.contains(document.activeElement) ? 'key' : 'mouse'); }
   });
   stage.tabIndex = 0;
-  stage.setAttribute('aria-label', 'A turning rack of my CDs. Left and right arrows turn it, Enter opens the one in front.');
+  stage.setAttribute('aria-label', `A turning tower of my CDs, ${N} albums on three shelves. Left and right arrows turn it, up and down pick the shelf, Enter opens the one in front.`);
   stage.addEventListener('keydown', (e) => {
     if (e.target !== stage) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); sfx('wheel'); spinBy(-1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); sfx('wheel'); spinBy(1); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(front(), 'key'); }
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); keyed = true; sfx('wheel'); spinBy(k === 'ArrowLeft' ? -1 : 1); }
+    else if (k === 'ArrowUp' || k === 'ArrowDown') {
+      const t = Math.max(0, Math.min(TIERS - 1, keyed ? tier + (k === 'ArrowUp' ? -1 : 1) : tier));
+      if (t !== tier || !keyed) { e.preventDefault(); tier = t; keyed = true; touchedAt = performance.now(); sfx('wheel'); caption(); dirty = true; kick(); }
+    }
+    else if (k === 'Enter' || k === ' ') { e.preventDefault(); open(frontI(), 'key'); }
   });
+  stage.addEventListener('blur', () => { if (keyed) { keyed = false; dirty = true; kick(); } });
   // a click anywhere outside the open case and its note puts it back
   document.addEventListener('pointerdown', (e) => {
     if (openI < 0) return;
@@ -407,7 +613,7 @@ async function start(ui) {
   out.addEventListener('pointerdown', (e) => {
     if (e.button) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), v: 0, on: false, touch: e.pointerType !== 'mouse', hit: pick(e) };
-    touchedAt = performance.now();
+    touchedAt = performance.now(); keyed = false;
   });
   out.addEventListener('pointermove', (e) => {
     if (drag && e.pointerId === drag.id) {
@@ -420,7 +626,7 @@ async function start(ui) {
       }
       if (drag.on) {
         const now = performance.now(), dx = e.clientX - drag.lx;
-        const per = STEP / Math.max(60, out.clientWidth * (L === WIDE ? 0.11 : 0.3));   // one case per this many px
+        const per = STEP / Math.max(50, out.clientWidth * (L === WIDE ? 0.085 : 0.25));   // one column per this many px
         ang += dx * per;
         const dtm = Math.max(1, now - drag.lt);
         drag.v = drag.v * 0.6 + ((dx * per) / (dtm / 1000)) * 0.4;
@@ -439,8 +645,8 @@ async function start(ui) {
     const d = drag; drag = null; out.style.cursor = '';
     if (d.on) {
       const fresh = performance.now() - d.lt < 80;
-      vel = STILL || !fresh ? 0 : Math.max(-9, Math.min(9, d.v));
-      if (Math.abs(vel) < 0.35) { vel = 0; snapTo = angFor(front()); }
+      vel = STILL || !fresh ? 0 : Math.max(-6, Math.min(6, d.v));
+      if (Math.abs(vel) < 0.25) { vel = 0; snapTo = -Math.round(-ang / STEP) * STEP; }
       kick();
       return;
     }
@@ -457,7 +663,7 @@ async function start(ui) {
   out.addEventListener('wheel', (e) => {
     if (!(e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) return;   // plain wheel: the page scrolls
     e.preventDefault();
-    const now = performance.now(); if (now - lastWheel < 120) return; lastWheel = now;
+    const now = performance.now(); if (now - lastWheel < 90) return; lastWheel = now;
     sfx('wheel');
     spinBy((e.deltaX || e.deltaY) > 0 ? 1 : -1);
   }, { passive: false });
@@ -467,13 +673,13 @@ async function start(ui) {
   visible = true;
   render(); caption();
   ui.host.classList.add('live');
-  new ResizeObserver(() => { if (layout()) { dirty = true; if (STILL) render(); kick(); } }).observe(stage);
+  new ResizeObserver(() => { if (layout()) { dirty = true; if (STILL) render(); kick(); } }).observe(out);
   new IntersectionObserver((es) => {
     visible = es[es.length - 1].isIntersecting;
     if (visible) { dirty = true; kick(); } else if (raf) { cancelAnimationFrame(raf); raf = 0; }
-  }).observe(stage);
+  }).observe(out);
   kick();
-  window.DISCS = { open: (i) => open(i), close: () => close(), spin: spinTo, albums: ALBUMS, get front() { return front(); } };
+  window.DISCS = { open: (i) => open(i), close: () => close(), spin: spinTo, albums: ALBUMS, get front() { return frontI(); } };
   window.dispatchEvent(new CustomEvent('discs:ready'));
   return true;
 }
@@ -481,14 +687,21 @@ async function start(ui) {
 // without WebGL: the list of covers is the whole thing, and opens the same liner notes
 function plain(ui) {
   ui.host.classList.add('flat');
+  for (const b of ui.list.querySelectorAll('.dsc-item')) {
+    const a = ALBUMS[+b.dataset.i];
+    b.insertAdjacentHTML('afterbegin', a.cover ? `<img src="${a.cover}" alt="" width="128" height="128" loading="lazy" decoding="async">` : '<span class="dsc-cdr" aria-hidden="true"></span>');
+  }
+  const player = makePlayer(ui.note);
+  let opener = null;
+  const shut = () => { player.stop(); ui.note.hidden = true; sfx('close'); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); opener = null; };
   ui.list.addEventListener('click', (e) => {
     const b = e.target.closest('.dsc-item'); if (!b) return;
-    e.preventDefault();
-    fillNote(ui.note, ALBUMS[+b.dataset.i]); ui.note.hidden = false; ui.note.focus({ preventScroll: true });
+    e.preventDefault(); opener = b;
+    player.show(ALBUMS[+b.dataset.i]); ui.note.hidden = false; ui.note.focus({ preventScroll: true });
     sfx('open');
   });
-  ui.note.addEventListener('click', (e) => { if (e.target.closest('.dsc-x')) { e.preventDefault(); ui.note.hidden = true; sfx('close'); } });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ui.note.hidden) { ui.note.hidden = true; sfx('close'); } });
+  ui.note.addEventListener('click', (e) => { if (e.target.closest('.dsc-x')) { e.preventDefault(); shut(); } });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ui.note.hidden) shut(); });
 }
 
 // ---------------------------------------------------------------- mount: when the section comes near the screen,
