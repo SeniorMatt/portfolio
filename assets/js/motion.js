@@ -112,7 +112,7 @@ window.AsciiRing = (host, opt = {}) => {
 
   // ---------- stop-motion: paper moves on twos. The animation is paused and its time is set
   // 12 times a second, so the easing curve is kept but drawn in held frames.
-  const FPS = 12,   // owner: paper and text keep the low frame rate on purpose paper = new Set();
+  const FPS = 12, paper = new Set();   // owner: paper and text keep the low frame rate on purpose
   let moRaf = 0;
   function stopMo(el, kf, o) {
     if (!el) return null;
