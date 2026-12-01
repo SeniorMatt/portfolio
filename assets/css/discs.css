@@ -96,8 +96,11 @@ li.playing button.dsc-play { background: var(--lime); }
 /* the little screen: YouTube's player in a dark bezel, like a tiny TV; under it prev / play / next */
 .dsc-screen[hidden] { display: none; }
 .dsc-screen { margin: .8rem 0 0; }
-.dsc-tv { padding: 6px; background: var(--ink); box-shadow: 3px 4px 0 rgba(22, 33, 63, .3); }
-.dsc-yt-slot { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 200px; background: #0b1024; }
+.dsc-tv { position: fixed; left: 0; bottom: 0; width: 200px; height: 200px; opacity: 0; pointer-events: none; z-index: -1; }   /* owner: YouTube plays unseen */
+.dsc-yt-slot { position: relative; width: 100%; height: 100%; }
+.dsc-pos { display: flex; align-items: center; gap: .6rem; margin: .45rem 0 0; font: .72rem/1 var(--mono); }
+.dsc-bar { flex: 1; height: 6px; background: rgba(22, 33, 63, .15); box-shadow: inset 0 0 0 1px rgba(22, 33, 63, .35); }
+.dsc-bar i { display: block; height: 100%; width: 0; background: var(--ink); }
 .dsc-yt-slot > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
 .dsc-ctl { display: flex; align-items: center; gap: .4rem; margin-top: .5rem; }
 .dsc-ctl .dsc-prev i, .dsc-ctl .dsc-next i { display: block; width: 0; height: 0; border-style: solid; border-color: transparent; }
@@ -105,7 +108,6 @@ li.playing button.dsc-play { background: var(--lime); }
 .dsc-ctl .dsc-next i { border-width: .3rem 0 .3rem .42rem; border-left-color: currentColor; box-shadow: 2px 0 0 currentColor; }
 .dsc-now { flex: 1; min-width: 0; margin: 0 0 0 .2rem; font: italic 1rem/1.15 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dsc-now span { font: .68rem/1 var(--mono); font-style: normal; text-transform: uppercase; letter-spacing: .06em; opacity: .65; margin-right: .3rem; }
-.dsc-note.stuck .dsc-now::after { content: "tap the screen to start"; display: block; font: .7rem/1.3 var(--mono); font-style: normal; opacity: .7; }
 .dsc-ym { margin: .6rem 0 0; font: .72rem/1.2 var(--mono); opacity: .6; }
 /* no cover (the burned CD): the text takes the whole width */
 .dsc-note:not(:has(.dsc-cover)) > * { grid-column: 1 / -1; }

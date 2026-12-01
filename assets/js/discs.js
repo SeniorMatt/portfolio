@@ -6,8 +6,8 @@
 //  - drag / swipe / shift+wheel / arrow keys spin it (up and down pick the shelf); it coasts and stops;
 //  - hover lifts a case a little; a click pulls it out of the rack, the lid opens, the disc slides out
 //    and spins, and a liner note says the artist, the album and the songs I like;
-//  - every song can be played right there: YouTube's own player as a little screen in the note
-//    (youtube-nocookie.com, and nothing from YouTube loads before the first press of a play button).
+//  - every song can be played right there: YouTube's player runs unseen in the background (owner's wish),
+//    the note shows a progress bar (youtube-nocookie.com; nothing from YouTube loads before a case is opened).
 //    The page's iPod music pauses when a song starts, and a song pauses when the iPod starts;
 //  - Esc, the close button or a click anywhere else puts it back (and stops the song).
 // Speed: the rack cases are instanced (one draw call per part of the model for all of them, ~10 in all) and
@@ -115,7 +115,8 @@ function fillNote(note, a) {
       '<div class="dsc-ctl"><button class="dsc-prev" type="button" aria-label="Previous song"><i aria-hidden="true"></i></button>' +
       '<button class="dsc-pp" type="button" aria-label="Pause"><i class="dsc-ico" aria-hidden="true"></i></button>' +
       '<button class="dsc-next" type="button" aria-label="Next song"><i aria-hidden="true"></i></button>' +
-      '<p class="dsc-now" aria-live="polite"></p></div></div>' : '') +
+      '<p class="dsc-now" aria-live="polite"></p></div>' +
+      '<p class="dsc-pos" aria-hidden="true"><span class="dsc-bar"><i></i></span><span class="dsc-time">0:00</span></p></div>' : '') +
     (songs ? `<ol class="dsc-songs">${songs}</ol>` : '') +
     (a.songs.some((s) => s.id) ? '<p class="dsc-ym">&#9656; plays it here &middot; &nearr;&#xFE0E; opens it on YouTube Music</p>' : '');
 }
@@ -185,7 +186,7 @@ function makePlayer(note) {
           onReady: () => { ready = true; try { yt.getIframe().title = `${a.artist}: ${a.songs[want].t} (YouTube player)`; } catch (e) {} if (a.songs[want].id !== currentId()) yt.loadVideoById(a.songs[want].id); else yt.playVideo(); armStuck(); },
           onStateChange: (e) => {
             const S = window.YT.PlayerState;
-            if (e.data === S.PLAYING) { playing = true; errs = 0; clearTimeout(stuckT); note.classList.remove('stuck'); hush(); sync(); }
+            if (e.data === S.PLAYING) { playing = true; errs = 0; clearTimeout(stuckT); note.classList.remove('stuck'); hush(); sync(); pos(); }
             else if (e.data === S.PAUSED) { playing = false; }
             else if (e.data === S.ENDED) { playing = false; step(1, true); }
             ui();
@@ -206,7 +207,20 @@ function makePlayer(note) {
   }
   const currentId = () => { try { const u = yt.getVideoUrl(); return (u.match(/[?&]v=([\w-]{11})/) || [])[1]; } catch (e) { return null; } };
   // phones sometimes refuse to start a player the page made; then the visitor taps YouTube's own button
-  function armStuck() { clearTimeout(stuckT); stuckT = setTimeout(() => { if (!playing) note.classList.add('stuck'); }, 2500); }
+  function armStuck() { clearTimeout(stuckT); stuckT = setTimeout(() => { if (!playing) { note.classList.add('stuck'); const now = q('.dsc-now'); if (now && k >= 0) now.innerHTML = `<span>press &#9656; again</span> ${esc(a.songs[k].t)}`; } }, 4000); }
+  const mmss = (t) => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  let posT = 0;
+  function pos() {
+    clearInterval(posT);
+    const tick = () => {
+      if (!yt || !ready) return;
+      let c = 0, d = 0; try { c = yt.getCurrentTime(); d = yt.getDuration(); } catch (e) {}
+      const bar = q('.dsc-bar i'), tm = q('.dsc-time');
+      if (bar) bar.style.width = (d ? Math.min(100, (c / d) * 100) : 0) + '%';
+      if (tm) tm.textContent = mmss(c) + (d ? ' / ' + mmss(d) : '');
+    };
+    tick(); posT = setInterval(tick, 500);
+  }
   function sync() { window.dispatchEvent(new CustomEvent('discs:play', { detail: { album: a.slug, song: a.songs[k].t } })); }
   function step(d, auto) {
     if (!a) return;
@@ -222,7 +236,7 @@ function makePlayer(note) {
     if (playing) { try { yt.pauseVideo(); } catch (e) {} } else { hush(); try { yt.playVideo(); } catch (e) {} }
   }
   function stop() {
-    clearTimeout(stuckT);
+    clearTimeout(stuckT); clearInterval(posT);
     if (yt) { try { yt.stopVideo(); } catch (e) {} try { yt.destroy(); } catch (e) {} }
     yt = null; ready = false; playing = false; k = -1; want = -1; errs = 0;
     note.classList.remove('tv', 'stuck');
@@ -235,7 +249,7 @@ function makePlayer(note) {
     else if (b.classList.contains('dsc-prev')) { e.preventDefault(); step(-1); }
   });
   return {
-    show(album) { stop(); a = album; fillNote(note, album); },
+    show(album) { stop(); a = album; fillNote(note, album); if (album.songs.some((s) => s.play)) loadYT().catch(() => {}); },
     stop() { stop(); a = null; },
   };
 }
