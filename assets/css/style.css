@@ -488,3 +488,34 @@ body { overflow-x: clip; }
 /* shelves: no arrow buttons (swipe / click the cases); they only show up for keyboard focus */
 .work .shelf-btn, .work .shelf-btn[aria-disabled] { opacity: 0; pointer-events: none; }
 .work .shelf-btn:focus-visible { opacity: 1; pointer-events: auto; }
+
+/* the "17 · Almaty" strip is a sticker on the hero, not a line above it (pixel.css gives every kraft strip
+   position: relative for its ::after layer; that pushed it to the top of the hero, over the header) */
+.hero > .hero-note { position: absolute; }
+
+/* footer credits: open on wide screens (no summary line), folded into "Credits" on phones (main.js) */
+.credits > summary { display: none; }
+@media (max-width: 700px) {
+  .credits { margin: .9rem auto 0; max-width: 30rem; }
+  .credits > summary { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: 0 1rem;
+    font: 600 .9rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; text-decoration: underline;
+    text-underline-offset: 4px; list-style: none; cursor: pointer; }
+  .credits > summary::-webkit-details-marker { display: none; }
+  .credits > summary::after { content: "+"; display: inline-block; }
+  .credits[open] > summary::after { content: "\2212"; }
+  .end-text .credits[open] .small { margin: .3rem 0 0; padding: .9rem 1rem; text-align: left; font-size: .8rem; line-height: 1.65;
+    background: rgba(12, 22, 8, .62); text-shadow: none; opacity: 1; }
+  /* links in the footer: finger-sized */
+  .end-text .end-links a, .end-text .end-mail a { display: inline-block; padding: .45rem .1rem; }
+  .end-text .end-links { line-height: 1.3; }
+  /* the header: name and links finger-sized */
+  .top { align-items: center; row-gap: 0; }
+  .top a { display: inline-block; padding-block: .55rem; }
+  .top nav { gap: 0 1rem; flex-wrap: wrap; }
+  /* hero: the grass reaches down to the owl and the "17 · Almaty" strip, so they stand on it, not on bare paper */
+  .hero { height: 900px; }
+  .hero .hill { top: 42%; width: 310%; left: -105%; }
+  .hero-note { bottom: 6%; }
+  .owl { bottom: 9%; }
+  .sub-back a { padding-block: .7rem; }
+}

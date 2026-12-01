@@ -31,6 +31,13 @@
 .ipod-x:hover, .ipod-x:focus-visible { background: #c9ef4b; border-color: #c9ef4b; color: #2a2927; outline: none; }
 html.ipod-open, html.ipod-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .ipod-dim { transition: none; } }
+/* phones (every page loads this file): the corner iPod is a small thing peeking up from the bottom edge,
+   only its screen and the top of the wheel show; a tap anywhere on it picks it up (ps1.js). The big one
+   is placed by inline styles, so none of this reaches it */
+@media (max-width: 700px) {
+  html .ps1.ipod3d { width: 74px; height: 112px; right: 0; bottom: -42px; }
+  html .dk-bar .ps1.ipod3d { bottom: calc(var(--tb, 0px) - 42px); }
+}
 
 /* ---------- Windows XP cursor, in big pixels (assets/img/cursor, drawn 2x). Mouse only; phones never see it ---------- */
 @media (pointer: fine) {

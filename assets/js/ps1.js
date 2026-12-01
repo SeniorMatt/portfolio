@@ -7,6 +7,7 @@ import { createScreen, LCD_W } from './ipod.js';
 const BASE = new URL('./', import.meta.url);
 const asset = (p) => new URL('../' + p, BASE).href; // assets/<p>
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COARSE = matchMedia('(pointer: coarse)');
 const TAU = Math.PI * 2;
 // Clean, modern rendering by default (soft light, real-resolution textures, full DPR).
 // Set window.PS1_RETRO = true before the module loads for the old PS1 look (snap, dither, pixelation).
@@ -967,7 +968,9 @@ function makeIpodGlb(ctx, gltf, opt) {
       }, { passive: true });
       // corner, touch: no hover, so a tap is caught on its way to the page
       addEventListener('click', (e) => {
-        if (big || busy || e.target === c || !mm.visible || mm.failed || !inside(mm, e) || !pick(ndcOf(mm, e))) return;
+        // (a finger on a phone: anywhere on the small corner mount counts, the model alone is too small to hit)
+        if (big || busy || e.target === c || !mm.visible || mm.failed || !inside(mm, e)) return;
+        if (!(COARSE.matches && innerWidth <= 700) && !pick(ndcOf(mm, e))) return;
         e.preventDefault(); e.stopPropagation(); open();
       }, true);
       c.addEventListener('pointerdown', (e) => {
@@ -1419,7 +1422,8 @@ async function makeShelf(ctx, el) {
   return {
     group,
     setup(aspect) {
-      fitCamera(m.camera, 2.9, 1.95, aspect, -0.3); m.camera.userData.elev = 0.05;
+      // phones (a tall-ish shelf): frame tighter, so the picked case is bigger and its neighbours only peek in
+      fitCamera(m.camera, aspect < 1.4 ? 2.3 : 2.9, 1.95, aspect, -0.3); m.camera.userData.elev = 0.05;
       // the shelf runs across the whole window: spread the side cases so the 4th one out reaches the
       // window's edge and the rest are cut off by it (narrow screens keep the tight stack)
       step = Math.min(2.2, Math.max(FLOW.step, (Math.max(2.9, 1.95 * aspect) * 1.08 - FLOW.gap) / 3));
@@ -1931,6 +1935,9 @@ async function boot() {
   const els = [...document.querySelectorAll('.ps1[data-model]')].slice(0, 8);
   if (!els.length) return;
   if (!initRenderer()) return;
+  // the shelves will be 3D: give them their 3D height now, so the tall card list doesn't show and then
+  // collapse under the reader when the cases load (every failure path takes shelf-3d off again)
+  els.filter((el) => el.dataset.model === 'shelf').forEach((el) => el.classList.add('shelf-3d'));
   const make = (el) => createMount(el).catch((e) => { console.warn('ps1 mount failed', e); el.classList.remove('shelf-3d'); });
   const now = els.filter((el) => EAGER.includes(el.dataset.model)), later = els.filter((el) => !now.includes(el));
   if (later.length && 'IntersectionObserver' in window) {

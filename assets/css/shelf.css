@@ -78,3 +78,10 @@
 @media (max-width: 700px) { .g-games:has(.shelf-3d.ps1-live) .click2 { top: -6.6rem; width: 7.5rem; }   /* above the pill, clear of its text */ .click2 b { font-size: 1.2rem; } .click2 b + b { font-size: 1.45rem; } }
 @media (prefers-reduced-motion: reduce) { .g-games:has(.shelf-3d.ps1-live) .click2, .click2 .burst, .click2 .cur, .click2 .hit i { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .g-games.touched .click2 { display: none !important; } }
+/* touch screens: a finger taps, so the sticker says TAP and shows no mouse pointer */
+.click2 .c2-t { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .click2 .c2-m { display: none; }
+  .click2 .c2-t { display: inline; }
+  .click2 .hit { display: none; }
+}
