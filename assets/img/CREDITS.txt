@@ -42,3 +42,20 @@ fav/kraft-sheet.webp: craft/kraft-card.webp, shrunk to 360 x 300 to be shown wit
 fav/field.webp  (the field behind "favourite games" on the main page)
   Grass field photo, CC0 (via Openverse), Flickr photo id 2369385977
   https://live.staticflickr.com/3004/2369385977_6ea39e539c_b.jpg   (changes: less saturated, pink haze in CSS)
+
+snow/*.webp  (snow mode: the "let it snow" switch in the header; only downloaded while snow mode is on)
+  snow/field.webp  (the snowy field behind "favourite games")
+    "Lone tree and snowy hills in Hayden Valley" by YellowstoneNPS, Public Domain Mark 1.0 (via Openverse)
+    https://www.flickr.com/photos/80223459@N05/32669158965   (changes: shrunk to 1024 px, a little colder and softer)
+  snow/frost.webp  (ice ferns on the edges of the work and music bands)
+    "tracery on a frosted window" by pj_vanf, CC BY 2.0 (via Openverse)
+    https://www.flickr.com/photos/48066826@N02/5400926408   (changes: grey turned into transparency, shrunk to a third,
+    4 alpha steps with an ordered dither)
+  snow/flake.webp  (the paper snowflake next to "Case file")
+    "paper snowflake 1" by lisafree54, CC0 1.0 (via Openverse)
+    https://www.flickr.com/photos/136594255@N06/28599053160   (changes: cut out round, shrunk to 132 px, retoned)
+  snow/lights.webp  (the strip of fairy lights under the header)
+    "String Light" by felixtsao, CC BY 2.0 (via Openverse)
+    https://www.flickr.com/photos/43163345@N06/6860634857   (changes: one row cropped, mirrored into a tile, torn edges,
+    24 colours, three colour frames with shifted hues)
+  snow/hill-cap.webp  (the snow cap on the hero hill): made from the site's own hill-hero.webp (its torn top edge).

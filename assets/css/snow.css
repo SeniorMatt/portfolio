@@ -1,0 +1,105 @@
+/* Snow mode (assets/js/snow.js). The switch is in the header; everything else hangs on html.snow, so with
+   snow mode off the page is exactly as it was and none of the pictures below are even downloaded.
+   Pictures (assets/img/snow, see assets/img/CREDITS.txt): a torn strip of real fairy lights, ice ferns from a
+   frosted window, a paper snowflake, a snowy hill for "My taste", and a snow cap cut along the hero hill's
+   own torn edge. All shown in hard pixels like the rest of the site; no blur anywhere. */
+
+/* ---------- the switch: a word in the nav like the others, with a pixel snowflake ---------- */
+.snow-btn {
+  display: inline-flex; align-items: center; gap: .32em; margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; white-space: nowrap; cursor: url("../img/cursor/hand.png") 11 0, pointer;
+}
+.snow-btn svg { width: .72em; height: .72em; flex: none; }
+.snow-btn:hover .snow-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.snow-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.snow-btn[aria-pressed="true"] .snow-t { background: #dfeaf8; box-shadow: -.2em 0 0 #dfeaf8, .2em 0 0 #dfeaf8; }
+.snow-btn[aria-pressed="true"] svg { color: var(--blue); }
+@media (max-width: 820px) { .snow-btn { padding-block: .55rem; } }
+
+.snow-only { display: none; }
+
+/* ---------- the falling snow (drawn by snow.js) ---------- */
+.snow-cv { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; image-rendering: crisp-edges; }
+@supports (image-rendering: pixelated) { .snow-cv { image-rendering: pixelated; } }
+
+/* ---------- header: a torn strip of fairy lights under it, blinking through three colours (12 fps steps) ---------- */
+.snow-lights { display: none; }
+html.snow header.top { position: relative; }
+html.snow .snow-lights {
+  display: block; position: absolute; z-index: 7; left: clamp(.4rem, 2.5vw, 2.4rem); right: clamp(.4rem, 2.5vw, 2.4rem);
+  top: calc(100% + .3rem); height: 44px; pointer-events: none; rotate: -.35deg;
+  background: url(../img/snow/lights.webp) 0 0 / auto 300% repeat-x; image-rendering: pixelated;
+  filter: drop-shadow(0 5px 4px rgba(30, 25, 10, .28));
+  animation: snow-blink 1.5s steps(1, end) infinite;
+}
+@keyframes snow-blink { 0% { background-position-y: 0; } 33.34% { background-position-y: 50%; } 66.67% { background-position-y: 100%; } }
+@media (max-width: 700px) { html.snow .snow-lights { height: 32px; top: calc(100% + .1rem); } }
+
+/* ---------- hero: a snow cap on the hill, the grass gone cold ---------- */
+html.snow .hero .hill, html.snow .end .hill { filter: drop-shadow(0 6px 8px rgba(30, 25, 10, .22)) saturate(.55) hue-rotate(16deg) brightness(1.06); }
+html.snow .hero::after {
+  content: ""; position: absolute; left: 0; top: 46%; width: 100%; aspect-ratio: 1400 / 546; transform: rotate(.6deg);
+  background: url(../img/snow/hill-cap.webp) 0 0 / 100% 100% no-repeat; pointer-events: none;
+}
+@media (max-width: 820px) { html.snow .hero::after { top: 50%; width: 230%; left: -70%; } }
+@media (max-width: 700px) { html.snow .hero::after { top: 42%; width: 310%; left: -105%; } }
+
+/* ---------- work: ice ferns grow in from the sides of the dark green, like on a cold window ---------- */
+html.snow .work-bg::after {
+  content: ""; position: absolute; z-index: 1; inset: 170px 0; pointer-events: none;
+  background: url(../img/snow/frost.webp) 0 0 / 1026px auto; image-rendering: pixelated; opacity: .85;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 24%, transparent 76%, #000 100%);
+          mask-image: linear-gradient(90deg, #000 0, transparent 24%, transparent 76%, #000 100%);
+}
+@media (max-width: 700px) {
+  html.snow .work-bg::after { background-size: 684px auto;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 30%, transparent 70%, #000 100%);
+            mask-image: linear-gradient(90deg, #000 0, transparent 30%, transparent 70%, #000 100%); }
+}
+
+/* ---------- the board: a paper snowflake stuck up next to "Case file" ---------- */
+html.snow .board-head > div:first-child { position: relative; }
+html.snow .board-head > div:first-child::after {
+  content: ""; position: absolute; left: calc(100% + 1.4rem); top: -1.4rem; width: clamp(84px, 9vw, 128px); aspect-ratio: 1;
+  background: url(../img/snow/flake.webp) center / contain no-repeat; image-rendering: pixelated;
+  rotate: 14deg; filter: drop-shadow(3px 4px 0 rgba(22, 33, 63, .3)); pointer-events: none;
+}
+@media (max-width: 700px) { html.snow .board-head > div:first-child::after { left: auto; right: -.4rem; top: -3.6rem; width: 72px; } }
+
+/* ---------- my taste: the games stand in a snowy field under a cold white haze ---------- */
+html.snow .fav-games { background-image: url(../img/snow/field.webp); background-color: #d7e2ec; }
+html.snow .fav-games::before {
+  background:
+    linear-gradient(180deg, var(--paper) 0, rgba(239, 232, 211, 0) 4.5rem),
+    radial-gradient(ellipse 70% 45% at 50% 6%, rgba(255, 255, 255, .7), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(236, 242, 250, .9) 0, rgba(224, 236, 252, .3) 32%, rgba(255, 255, 255, 0) 62%, rgba(214, 228, 246, .25) 100%);
+}
+html.snow .fav-say:not(.snow-only) { display: none; }
+html.snow .fav-say.snow-only { display: block; }
+html.snow .fav-say { color: #fff; text-shadow: 0 1px 0 rgba(22, 50, 100, .75), 0 0 3px rgba(22, 50, 100, .55), 0 0 16px rgba(60, 110, 180, .6); }
+html.snow .fav-label { text-shadow: 0 0 8px rgba(255, 255, 255, .9), 0 1px 2px rgba(25, 55, 100, .7); }
+html.snow .fclip a { box-shadow: 0 0 calc(var(--h) * .28) rgba(90, 130, 185, .6); }
+html.snow .fclip::after { background: rgba(40, 70, 115, .3); }
+
+/* ---------- the music band: the aqua plastic gone to ice ---------- */
+html.snow .fav-music.dsc {
+  --aq-deep: #1d4a6c; --aq-blue: #356f99; --aq-ring: #8dbfdc;
+  --aq-gel: linear-gradient(180deg, #f4fbff 0, #9ccbe6 52%, #5d95bd 100%);
+  --aq-ball: radial-gradient(circle at 50% 26%, #fff 0, #cfe9f7 30%, #6fa6cc 68%, #3f7199 100%);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .36) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #f4fafd 0, #cfe4f0 50%, #8fb9d3 100%);
+  box-shadow: inset 0 3px 0 #fff, inset 0 -3px 0 rgba(70, 120, 165, .45);
+}
+html.snow .fav-music.dsc::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url(../img/snow/frost.webp) 0 0 / 1026px auto; image-rendering: pixelated;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, transparent 26%, transparent 74%, #000 100%);
+          mask-image: linear-gradient(90deg, #000 0, transparent 26%, transparent 74%, #000 100%);
+}
+
+/* ---------- footer: the hill goes cold, and a small new-year line ---------- */
+html.snow .end-text .ny { display: block; margin: 0 0 .8rem; font: italic clamp(1.15rem, 2.2vw, 1.6rem)/1.2 var(--serif); }
+
+@media (prefers-reduced-motion: reduce) { html.snow .snow-lights { animation: none; } }
+@media print { .snow-cv, .snow-lights { display: none !important; } }

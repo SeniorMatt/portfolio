@@ -76,6 +76,19 @@
       if (!audio()) return; const t = ac.currentTime;
       noise(t, 0.32, 400, 3800, 0.06, 0.8, 0.14); tone(t + 0.1, 1568, 1568, 0.3, 0.026, "sine", true); tone(t + 0.16, 2349.3, 2349.3, 0.34, 0.018, "sine", true);
     },
+    snow() {     // snow mode on (snow.js): a shake of little sleigh bells, a few metal hits with off-key overtones
+      if (!audio()) return; const t = ac.currentTime + 0.01, base = [2093, 2637, 2349.3, 3136, 2637, 3520];
+      for (let i = 0; i < base.length; i++) {
+        const at = t + i * 0.042 + Math.random() * 0.012, f = base[i] * (0.99 + Math.random() * 0.02), v = 0.022 - i * 0.002;
+        tone(at, f, f, 0.16, v, "sine", true); tone(at, f * 2.76, f * 2.76, 0.07, v * 0.5, "sine"); tone(at, f * 5.4, f * 5.4, 0.04, v * 0.3, "sine");
+        noise(at, 0.03, 6500, 6000, 0.018, 3);
+      }
+    },
+    melt() {     // snow mode off: the bells' two lowest notes going down, and a breath out
+      if (!audio()) return; const t = ac.currentTime + 0.01;
+      tone(t, 2637, 2637, 0.14, 0.022, "sine", true); tone(t + 0.07, 1760, 1760, 0.24, 0.024, "triangle", true);
+      noise(t, 0.2, 2200, 600, 0.025, 0.9, 0.04);
+    },
   };
   // real recordings of real things (a mouse button, a scroll wheel, a DVD case, paper; Freesound, CC0) replace the
   // synth once they are loaded; the synth stays as the fallback. Hover is the quietest, the case sounds the loudest.
