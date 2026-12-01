@@ -140,7 +140,7 @@
   }
   async function build() {
     const THREE = await import(U("vendor/three.module.min.js"));
-    const { GLTFLoader } = await import(U("vendor/addons/loaders/GLTFLoader.js"));
+    const { gltfLoader } = await import(U("gltf.js"));   // GLTFLoader + the meshopt decoder
     const glc = document.createElement("canvas");
     const gl = glc.getContext("webgl2", { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: !!window.CV_SHOT });   // CV_SHOT: test screenshots only
     if (!gl) return null;
@@ -148,7 +148,7 @@
     renderer.setPixelRatio(1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.autoClear = false;
-    const gltf = await new GLTFLoader().loadAsync(U("../3d/models/xbox_one_case.glb"));
+    const gltf = await gltfLoader().loadAsync(U("../3d/models/xbox_one_case.glb"));
 
     const scene = new THREE.Scene();
     // the shelf's light (ps1.js createMount, calmed down by makeShelf); open() copies the live values over

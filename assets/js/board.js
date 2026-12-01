@@ -12,7 +12,7 @@
 // Click: the photo is torn off toward the camera for TEAR_MS, then the page goes.
 // Test hook: window.BOARD.hover("about" | "linux" | "contrib" | null), window.BOARD.tear(id).
 import * as THREE from './vendor/three.module.min.js';
-import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
+import { gltfLoader } from './gltf.js';   // GLTFLoader + the meshopt decoder
 
 let PX = 1, ANISO = 1; const FPS = 12, DEG = Math.PI / 180;
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -210,7 +210,7 @@ async function start(host) {
     document.fonts.load('italic 40px Instrument').catch(() => {}),
   ]);
   const [gltf, I] = await Promise.all([
-    new GLTFLoader().loadAsync(A('3d/models/corkboard_icevanilla.glb')),
+    gltfLoader().loadAsync(A('3d/models/corkboard_icevanilla.glb')),
     Promise.all([['me', 'img/me-drawing.webp'], ['playdate', 'img/playdate.webp'], ['guitar', 'img/guitar.webp'], ['tux', 'img/icons/tux.png'], ['kde', 'img/icons/kde.png']]
       .map(([k, s]) => load(s).then((im) => [k, im]))).then(Object.fromEntries),
     fontsReady,
@@ -554,12 +554,21 @@ async function start(host) {
   window.dispatchEvent(new CustomEvent('board:ready'));
 }
 
-// load only when the board comes near the screen
+// load when the board comes near the screen, or earlier in the background: once the hero models and the
+// shelves are in (ps1.js 'ps1:warmed'; 6 s after the page's load event at the latest) and the browser is idle
 const host = document.querySelector('.board3d');
 if (host) {
-  const go = () => start(host).catch((e) => console.warn('board: no 3D', e && (e.message || e)));
+  let started = false;
+  const go = () => { if (started) return; started = true; start(host).catch((e) => console.warn('board: no 3D', e && (e.message || e))); };
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '900px 0px' });
     io.observe(host);
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2000 }) : setTimeout(go, 200));
+    if (window.PS1?.warmed) idle();
+    else {
+      addEventListener('ps1:warmed', idle, { once: true });
+      const late = () => setTimeout(idle, 6000);
+      if (document.readyState === 'complete') late(); else addEventListener('load', late, { once: true });
+    }
   } else go();
 }
