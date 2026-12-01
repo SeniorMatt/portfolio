@@ -30,3 +30,11 @@ All other images in proj/ (bitit-*, blenda-*, scroll-2..5, steam-art, kk-*) are 
 
 Fonts added for the project pages (assets/fonts, SIL Open Font License 1.1): VT323 (OFL-vt323.txt), Jost (OFL-jost.txt),
 Silkscreen Bold (OFL-silkscreen.txt).
+
+fav/*.webp (the "Things I love" wall on index.html)
+  Game art © its publishers, used only to show which games I like; each one links to the game's page.
+  Steam games: the store header image from the Steam CDN (store.steampowered.com/app/<id>/).
+  Nintendo games (Breath of the Wild, Super Mario Odyssey, Super Mario Bros., Super Mario World, Link's Awakening):
+  box art from the English Wikipedia articles.
+  All shrunk to 96 x 45 (boxes 64 tall) and dithered with ffmpeg (palettegen + paletteuse bayer), lossless webp.
+fav/kraft-sheet.webp: craft/kraft-card.webp, shrunk to 360 x 300 to be shown with hard pixels.

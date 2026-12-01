@@ -1,0 +1,88 @@
+/* "Things I love" (index.html #loves): my favourite games, cut out small and taped onto a sheet of kraft paper.
+   The art is Steam store art and box art, shrunk and dithered on disk (assets/img/fav, 96 x 45) and shown at 2x,
+   pixelated. Paper moves on twos (12 fps): the hover lift uses steps(), the dealing-in uses stopMo (loves.js).
+   The music part (.fav-music) comes later. */
+
+.loves { padding-top: clamp(2rem, 5vw, 4rem); }
+.loves-head .kicker { max-width: 34rem; }
+
+.fav-games {
+  position: relative; isolation: isolate; margin-top: clamp(2rem, 4vw, 3rem);
+  padding: clamp(2.6rem, 5vw, 3.6rem) clamp(.4rem, 2vw, 1.6rem) clamp(2.4rem, 4vw, 3.4rem);
+}
+/* the sheet: crumpled kraft paper with torn edges, kept small on disk and blown up with hard pixels */
+.fav-games::before {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background: url(../img/fav/kraft-sheet.webp) center / 100% 100% no-repeat;
+  image-rendering: pixelated; rotate: -.4deg;
+}
+
+/* the label on top of the sheet, a strip of lighter tape */
+.fav-label {
+  position: absolute; top: -.9rem; left: clamp(1.4rem, 6vw, 4rem); z-index: 2; margin: 0; isolation: isolate;
+  padding: .5rem .3rem; font: 700 .95rem/1 var(--mono); color: var(--ink); text-transform: lowercase; rotate: -2deg;
+}
+.fav-label::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 -22px;
+  border: 0 solid transparent; border-width: 0 22px;
+  border-image: url(../img/craft/strip-1.webp) 0 60 fill / 0 22px stretch; filter: url(#px);
+}
+.fav-label small { font: inherit; opacity: .7; }
+
+.fav-wall {
+  --h: 90px;                                   /* 45 art pixels, 2 screen pixels each */
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 26px 20px;
+}
+.fclip { position: relative; flex: none; }
+/* not a neat grid: each clipping was stuck on by hand, a little off */
+.fclip:nth-child(3n) { top: 5px; }
+.fclip:nth-child(4n+1) { top: -4px; left: 3px; }
+.fclip:nth-child(5n+2) { left: -4px; }
+.fclip:nth-child(7n+3) { top: 7px; }
+.fclip a {
+  position: relative; display: block; padding: 4px; background: var(--paper-2); text-decoration: none;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .18), 0 7px 10px -5px rgba(30, 25, 10, .55);
+  rotate: var(--r, 0deg);
+  transition: translate .25s steps(3, end), rotate .25s steps(3, end), scale .25s steps(3, end);
+}
+.fclip img { width: calc(var(--h) * var(--a, 2.1333)); height: var(--h); max-width: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+@supports (image-rendering: pixelated) { .fclip img { image-rendering: pixelated; } }
+.fclip.box img { height: calc(var(--h) * 64 / 45); width: calc(var(--h) * 64 / 45 * var(--a)); }   /* the Nintendo boxes are 64 art pixels tall */
+
+/* a bit of tape: across the top, or over a corner */
+.fclip .tp {
+  position: absolute; z-index: 2; top: -9px; left: calc(50% - 27px); width: 54px; height: 17px;
+  background: url(../img/craft/tape-0.webp) center / 100% 100% no-repeat; rotate: -4deg; filter: url(#px); pointer-events: none;
+}
+.fclip .tp.t1 { background-image: url(../img/craft/tape-1.webp); rotate: 3deg; }
+.fclip .tp.t2 { background-image: url(../img/craft/tape-2.webp); }
+.fclip .tp.l { left: -14px; top: -4px; width: 46px; rotate: -38deg; }
+.fclip .tp.r { left: auto; right: -14px; top: -4px; width: 46px; rotate: 38deg; }
+
+/* hover / keyboard focus: the clipping is lifted off the paper and its name shows on a strip of tape */
+.fclip a:hover, .fclip a:focus-visible { z-index: 3; translate: 0 -6px; rotate: 0deg; scale: 1.07; }
+.fclip a:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
+.fclip .tag {
+  position: absolute; z-index: 4; left: 50%; top: 100%; translate: -50% 4px; white-space: nowrap;
+  isolation: isolate; padding: .35rem .2rem; font: 700 .8rem/1 var(--mono); color: var(--ink);
+  display: none; rotate: -2deg; pointer-events: none;   /* not just hidden: a hidden long name would still widen the page */
+}
+.fclip .tag::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 -16px;
+  border: 0 solid transparent; border-width: 0 16px;
+  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 16px stretch; filter: url(#px) drop-shadow(0 3px 2px rgba(0, 0, 0, .3));
+}
+.fclip a:hover .tag, .fclip a:focus-visible .tag { display: block; }
+/* phones have no hover: the art carries the names (and the links have them for screen readers) */
+@media (hover: none) { .fclip a:hover .tag { display: none; } }
+
+@media (max-width: 700px) {
+  .fav-wall { --h: 46px; gap: 16px 8px; }      /* three across on a 390 px phone */
+  .fclip a { padding: 3px; }
+  .fclip .tp { width: 38px; height: 12px; top: -6px; left: calc(50% - 19px); }
+  .fclip .tp.l { left: -9px; width: 32px; }
+  .fclip .tp.r { left: auto; right: -9px; width: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .fclip a { transition: none; } }
