@@ -17,6 +17,16 @@
 <link rel="stylesheet" href="assets/css/pixel.css">
 <link rel="stylesheet" href="assets/css/board.css">
 <link rel="stylesheet" href="assets/css/transitions.css">
+<!-- the 3D: ps1.js and its modules, and the .glb files it loads at once (fetched the way GLTFLoader fetches them) -->
+<link rel="modulepreload" href="assets/js/vendor/three.module.min.js">
+<link rel="modulepreload" href="assets/js/ps1.js">
+<link rel="modulepreload" href="assets/js/ipod.js">
+<link rel="modulepreload" href="assets/js/gltf.js">
+<link rel="modulepreload" href="assets/js/vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="assets/js/vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="preload" href="assets/3d/models/thinkpad_sf.glb" as="fetch" crossorigin>
+<link rel="preload" href="assets/3d/models/owl_ai.glb" as="fetch" crossorigin>
+<link rel="preload" href="assets/3d/models/ipod_sf.glb" as="fetch" crossorigin>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="px" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood x="1" y="1" width="1" height="1"/><feComposite width="3" height="3"/><feTile result="dots"/><feComposite in="SourceGraphic" in2="dots" operator="in"/><feMorphology operator="dilate" radius="1"/></filter><filter id="sel" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood flood-color="#000080" x="0" y="0" width="2" height="2" result="a"/><feFlood flood-color="#000080" x="2" y="2" width="2" height="2" result="b"/><feMerge x="0" y="0" width="4" height="4" result="c"><feMergeNode in="a"/><feMergeNode in="b"/></feMerge><feTile in="c" result="d"/><feComposite in="d" in2="SourceAlpha" operator="in" result="e"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="e"/></feMerge></filter></svg>
@@ -150,7 +160,7 @@
   </div>
   <div class="board-wrap">
     <div class="board3d">
-      <img class="board-still" src="assets/img/board.webp" alt="A cork board with three pinned photos tied together by red thread: a drawing of me, Tux, and a Notepad window that says merged" width="480" height="296" loading="lazy">
+      <picture><source media="(max-width: 700px)" srcset="assets/img/board-tall.webp" width="358" height="559"><img class="board-still" src="assets/img/board.webp" alt="A cork board with three pinned photos tied together by red thread: a drawing of me, Tux, and a Notepad window that says merged" width="1144" height="706" loading="lazy"></picture>
     </div>
     <ul class="board-links">
       <li><a data-pin="about" href="about.html">About me<span class="tag" aria-hidden="true">about me &rarr;</span></a></li>

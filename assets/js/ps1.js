@@ -1108,8 +1108,8 @@ function makeCutout(ctx, data, name) {
 let gltfLoader = null;
 async function loadGlb(url) {
   try {
-    const mod = await import('./vendor/addons/loaders/GLTFLoader.js');
-    gltfLoader = gltfLoader || new mod.GLTFLoader();
+    const mod = await import('./gltf.js');   // GLTFLoader + the meshopt decoder the .glb files need
+    gltfLoader = gltfLoader || mod.gltfLoader();
     return await gltfLoader.loadAsync(new URL(url, document.baseURI).href);
   } catch (e) { console.warn('ps1: glb failed', url, e && (e.message || e)); return null; }
 }
@@ -1277,9 +1277,12 @@ async function makeShelf(ctx, el) {
     const shadow = blobShadow(ctx.snap, 2.2, 0.9); shadow.position.y = FLOOR_Y + 0.01; group.add(shadow); st.shadow = shadow;
     // the project's own cover; on error the model's own texture stays. The files are 1536 px wide (caseview.js
     // measures its panels in that size); the texture gets half of that, which is still more than a case ever
-    // shows on screen (the mipmaps would sample that level anyway), at a quarter of the GPU memory
+    // shows on screen (the mipmaps would sample that level anyway), at a quarter of the GPU memory. So the shelf
+    // loads the half-size copy (covers/768/<slug>.webp, tools/make_covers.py): ~2.6x fewer bytes; the full file
+    // only if that copy is missing
     const url = a.dataset.cover && new URL(a.dataset.cover, document.baseURI).href;
-    if (url) loadImg(url).then((img) => {
+    const half = url && url.replace(/\/([^/]+)$/, '/768/$1');
+    if (url) loadImg(half).then((img) => img || loadImg(url)).then((img) => {
       if (!img) return;
       const iw = img.naturalWidth, ih = img.naturalHeight, k = Math.min(1, COVER_W / iw);
       const cc = document.createElement('canvas'); cc.width = Math.round(iw * k); cc.height = Math.round(ih * k);
@@ -1928,9 +1931,25 @@ function renderMount(m) {
 }
 
 /* ------------------------------------------------------------------ boot */
-// The hero laptop, the owl and the iPod load at once; the other models (shelves, guitar, Playdate, gamepad)
-// load when they come within 1.5 screens. Until a model is in, its mount shows its fallback content.
-const EAGER = ['laptop', 'owl', 'ipod'];
+// The hero laptop, the owl and the iPod load at once. Once they are in and the page has loaded, the shelves
+// are built in the background while the browser is idle (nearest first), so they are ready before the reader
+// scrolls down to them; board.js waits for 'ps1:warmed' and then does the same with the cork board. The other
+// models (guitar, Playdate, gamepad) load when they come within 1.5 screens. Until a model is in, its mount
+// shows its fallback content.
+const EAGER = ['laptop', 'owl', 'ipod'], WARM = ['shelf'];
+// fn runs when the browser is idle after the pictures on the first screen are in (or the page's load event,
+// whichever comes first: on a slow line that event also waits for pictures far down the page)
+const whenIdle = (fn) => {
+  let done = false;
+  const go = () => {
+    if (done) return; done = true;
+    if (window.requestIdleCallback) requestIdleCallback(() => fn(), { timeout: 2000 }); else setTimeout(fn, 200);
+  };
+  if (document.readyState === 'complete') return go();
+  addEventListener('load', go, { once: true });
+  const first = [...document.images].filter((i) => !i.complete && i.getBoundingClientRect().top < innerHeight);
+  Promise.all(first.map((i) => new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))).then(go);
+};
 async function boot() {
   const els = [...document.querySelectorAll('.ps1[data-model]')].slice(0, 8);
   if (!els.length) return;
@@ -1938,10 +1957,16 @@ async function boot() {
   // the shelves will be 3D: give them their 3D height now, so the tall card list doesn't show and then
   // collapse under the reader when the cases load (every failure path takes shelf-3d off again)
   els.filter((el) => el.dataset.model === 'shelf').forEach((el) => el.classList.add('shelf-3d'));
-  const make = (el) => createMount(el).catch((e) => { console.warn('ps1 mount failed', e); el.classList.remove('shelf-3d'); });
+  const started = new Set();
+  const make = (el) => {
+    if (started.has(el)) return null;   // the warm-up and the scroll can both ask for the same mount
+    started.add(el);
+    return createMount(el).catch((e) => { console.warn('ps1 mount failed', e); el.classList.remove('shelf-3d'); });
+  };
   const now = els.filter((el) => EAGER.includes(el.dataset.model)), later = els.filter((el) => !now.includes(el));
+  let io = null;
   if (later.length && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => {
+    io = new IntersectionObserver((es) => {
       for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); make(e.target); }
     }, { rootMargin: '150% 0px' });
     later.forEach((el) => io.observe(el));
@@ -1956,5 +1981,10 @@ async function boot() {
     __tilt: (beta, gamma) => tiltRead(beta, gamma),   // test hook: feed a device-orientation reading
   };
   window.dispatchEvent(new CustomEvent('ps1:ready'));
+  whenIdle(async () => {
+    for (const el of later) if (WARM.includes(el.dataset.model)) { io?.unobserve(el); await make(el); }
+    window.PS1.warmed = true;
+    window.dispatchEvent(new CustomEvent('ps1:warmed'));
+  });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

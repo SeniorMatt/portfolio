@@ -347,11 +347,14 @@ def main():
         out = args[args.index("--blank") + 1]
         blank(up).resize((768, 512), Image.LANCZOS).save(out, quality=85)
         print("wrote", out); return
-    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "768").mkdir(parents=True, exist_ok=True)
     only = [a for a in args if not a.startswith("--")]
     for p in P:
         if only and p["slug"] not in only: continue
-        build(p, up).save(OUT / (p["slug"] + ".webp"), quality=84, method=6)
+        im = build(p, up)
+        im.save(OUT / (p["slug"] + ".webp"), quality=84, method=6)
+        # half size for the shelf (ps1.js draws the cover into a 768 px texture; caseview.js uses the full file)
+        im.resize((W // 2, H // 2), Image.LANCZOS).save(OUT / "768" / (p["slug"] + ".webp"), quality=84, method=6)
         print("wrote", p["slug"])
 
 

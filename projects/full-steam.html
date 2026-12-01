@@ -10,6 +10,14 @@
 <link rel="stylesheet" href="../assets/css/project.css">
 <link rel="stylesheet" href="../assets/css/p-full-steam.css">
 <link rel="stylesheet" href="../assets/css/ps1.css">
+<!-- the 3D: ps1.js and its modules, and the .glb files it loads at once (fetched the way GLTFLoader fetches them) -->
+<link rel="modulepreload" href="../assets/js/vendor/three.module.min.js">
+<link rel="modulepreload" href="../assets/js/ps1.js">
+<link rel="modulepreload" href="../assets/js/ipod.js">
+<link rel="modulepreload" href="../assets/js/gltf.js">
+<link rel="modulepreload" href="../assets/js/vendor/addons/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="../assets/js/vendor/addons/libs/meshopt_decoder.module.js">
+<link rel="preload" href="../assets/3d/models/ipod_sf.glb" as="fetch" crossorigin>
 </head>
 <body class="pp" data-page="full-steam">
 
