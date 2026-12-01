@@ -67,7 +67,7 @@ function build(host) {
   still.alt = ''; still.loading = 'lazy'; still.decoding = 'async';
   const tall = matchMedia('(max-width: 700px)').matches;
   still.src = A(tall ? 'img/discs/still-tall.webp' : 'img/discs/still.webp');
-  still.width = tall ? 390 : 720; still.height = tall ? 328 : 265;
+  still.width = tall ? 390 : 720; still.height = tall ? 440 : 310;
   still.onerror = () => still.remove();
   stage.append(still);
   const cap = el('p', 'dsc-cap'); cap.setAttribute('aria-hidden', 'true');
@@ -310,7 +310,7 @@ async function start(ui) {
   const tileUV = (t) => [((t % AC) * T + 1) / atlas.width, (Math.floor(t / AC) * T + 1) / atlas.height, (T - 2) / atlas.width, (T - 2) / atlas.height];
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xefe8d3, 10, 10 + RADIUS * 1.1);   // the far side of the rack fades into the paper
+  scene.fog = new THREE.Fog(0xc4effd, 10, 10 + RADIUS * 1.1);   // the far side of the rack fades into the aqua band
   scene.add(new THREE.HemisphereLight(0xfff8ea, 0x8a8070, 1.5));
   const key = new THREE.DirectionalLight(0xfff1dc, 2.2); key.position.set(-3, 5, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0xdfeeff, 1.0); rim.position.set(4, 2, -5); scene.add(rim);

@@ -142,3 +142,108 @@ li.playing button.dsc-play { background: var(--lime); }
 @media (prefers-reduced-motion: reduce) { .dsc-note.in { animation: none; } }
 .dsc-t small { display: block; margin: -.1rem 0 .1rem 1.2rem; font: .68rem/1.2 var(--mono); font-style: normal; opacity: .6; }
 .dsc-t small i { font: inherit; font-style: italic; }
+
+/* ================================================================ AQUA (owner picked "B · aqua plastic", 2026-12-01)
+   The music part is a band of iMac-G3 blue: pinstriped light-cyan plastic with a few bubbles; the note, the
+   buttons and the bar are glossy see-through blue plastic. No blur anywhere (only gradients). */
+@font-face { font-family: "Aqua Jost"; src: url(../fonts/jost.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+.fav-music.dsc {
+  --aq-ink: #08304a; --aq-deep: #05456e; --aq-blue: #0b6fa8; --aq-ring: #3aa9d6;
+  --aq-gel: linear-gradient(180deg, #bff3ff 0, #29a8e6 52%, #0d7cc2 100%);
+  --aq-ball: radial-gradient(circle at 50% 26%, #f2fdff 0, #8fe2ff 30%, #1a8fd6 68%, #0b5f9e 100%);
+  margin-inline: calc(50% - 50vw); padding: clamp(2rem, 4vw, 3rem) 0 clamp(1.6rem, 3vw, 2.4rem);
+  color: var(--aq-ink); isolation: isolate; overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .34) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #e9fbff 0, #c4effd 55%, #86d8f2 100%);
+  box-shadow: inset 0 3px 0 #fff, inset 0 -3px 0 rgba(13, 124, 194, .45);
+}
+/* bubbles: drawn once, behind the rack */
+.fav-music.dsc::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(150px circle at 7% 80%, #fff 0, rgba(255,255,255,.45) 14px, rgba(120,210,240,.2) 100px, rgba(255,255,255,.8) 140px, transparent 150px),
+    radial-gradient(60px circle at 17% 92%, #fff 0, rgba(255,255,255,.45) 6px, rgba(120,210,240,.2) 40px, rgba(255,255,255,.8) 56px, transparent 60px),
+    radial-gradient(90px circle at 92% 12%, #fff 0, rgba(255,255,255,.45) 9px, rgba(120,210,240,.2) 60px, rgba(255,255,255,.8) 84px, transparent 90px),
+    radial-gradient(34px circle at 85% 30%, #fff 0, rgba(255,255,255,.45) 4px, rgba(120,210,240,.2) 22px, rgba(255,255,255,.8) 31px, transparent 34px);
+}
+.fav-music.dsc .dsc-stage { margin-inline: 0; }
+
+/* the label: an aqua pill instead of tape */
+.fav-music .dsc-label {
+  margin-left: max(1rem, calc(50% - 600px)); padding: .5rem 1.1rem .55rem; rotate: none; border-radius: 999px;
+  font: 600 1.15rem/1 "Aqua Jost", var(--display); text-transform: none; color: #fff;
+  background: var(--aq-gel); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--aq-ring), 0 6px 12px rgba(0, 70, 110, .3);
+  text-shadow: 0 1px 0 rgba(0, 60, 100, .45);
+}
+.fav-music .dsc-label::after { content: none; }
+.fav-music .dsc-label small { opacity: .85; font-weight: 400; }
+
+.fav-music .dsc-cap, .fav-music.dsc.live .dsc-cap {
+  rotate: none; border-radius: 999px; padding: .35rem 1rem .4rem; color: var(--aq-deep);
+  background: linear-gradient(180deg, #fff, #d8f5ff); box-shadow: 0 0 0 2px var(--aq-ring), 0 6px 12px rgba(0, 70, 110, .25);
+  font-family: "Aqua Jost", var(--mono);
+}
+.fav-music .dsc-cap i { font-family: "Aqua Jost", var(--serif); font-weight: 400; }
+.fav-music.dsc.live .dsc-hint { color: var(--aq-blue); opacity: .85; font-family: "Aqua Jost", var(--mono); font-size: .9rem; }
+.fav-music .dsc-stage:focus-visible { outline-color: var(--aq-blue); }
+
+/* the note: a slab of glossy blue plastic */
+.fav-music .dsc-note {
+  rotate: none; border-radius: 26px; color: var(--aq-ink); scrollbar-width: thin;
+  background: linear-gradient(180deg, #fff 0, #e4f8ff 30%, #a9e6fa 64%, #4cbde9 100%);
+  box-shadow: inset 0 2px 0 #fff, inset 0 -2px 0 rgba(13, 124, 194, .35), 0 0 0 2px #fff, 0 0 0 4px var(--aq-ring), 0 16px 30px rgba(0, 70, 110, .35);
+}
+.fav-music .dsc-note .tape { display: none; }
+@keyframes dsc-in { from { scale: .9; opacity: 0; } }
+.fav-music .dsc-x { border-radius: 999px; color: var(--aq-deep); font-family: "Aqua Jost", var(--mono); font-size: .85rem; }
+.fav-music .dsc-x:hover, .fav-music .dsc-x:focus-visible { background: var(--aq-gel); color: #fff; }
+.fav-music .dsc-no { font-family: "Aqua Jost", var(--mono); color: var(--aq-blue); opacity: 1; }
+.fav-music .dsc-cover { border-radius: 12px; box-shadow: 0 0 0 3px #fff, 0 6px 12px rgba(0, 70, 110, .3); }
+.fav-music .dsc-artist { color: var(--aq-deep); }
+.fav-music .dsc-album { font-family: "Aqua Jost", var(--mono); color: var(--aq-blue); }
+.fav-music .dsc-album i { font: 500 1.1rem/1.15 "Aqua Jost", var(--serif); font-style: normal; }
+.fav-music .dsc-songs { border-top: 1px solid rgba(11, 111, 168, .3); font: 1.02rem/1.3 "Aqua Jost", var(--serif); }
+.fav-music .dsc-songs .n { font-family: "Aqua Jost", var(--mono); color: var(--aq-blue); }
+.fav-music .dsc-songs li { padding: .14rem .2rem; border-radius: 999px; }
+.fav-music .dsc-songs li.on { background: var(--aq-gel); color: #fff; text-shadow: 0 1px 0 rgba(0, 60, 100, .4); }
+.fav-music .dsc-songs li.on .dsc-t { background: none; box-shadow: none; }
+.fav-music .dsc-songs li.on .n, .fav-music .dsc-songs li.on .dsc-yt { color: #fff; opacity: .9; }
+.fav-music .dsc-yt { color: var(--aq-blue); border-radius: 999px; }
+.fav-music .dsc-yt:hover, .fav-music .dsc-yt:focus-visible { background: #fff; color: var(--aq-deep); }
+
+/* buttons: glossy blue balls with a white triangle */
+.fav-music .dsc-note button.dsc-play, .fav-music .dsc-ctl button {
+  width: 1.6rem; height: 1.6rem; border-radius: 50%; color: #fff; background: var(--aq-ball);
+  box-shadow: inset 0 -3px 5px rgba(255, 255, 255, .55), 0 2px 4px rgba(0, 60, 100, .45);
+}
+.fav-music .dsc-ctl button { width: 2.5rem; height: 2.5rem; }
+.fav-music .dsc-play.off { width: 1.6rem; }
+.fav-music .dsc-note button.dsc-play:hover, .fav-music .dsc-note button.dsc-play:focus-visible,
+.fav-music .dsc-ctl button:hover, .fav-music .dsc-ctl button:focus-visible {
+  background: radial-gradient(circle at 50% 26%, #fff 0, #b5efff 32%, #38b0f0 68%, #0d74bd 100%);
+}
+.fav-music .dsc-note button.dsc-play:focus-visible, .fav-music .dsc-ctl button:focus-visible { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--aq-deep); }
+.fav-music .dsc-note button.dsc-play:active, .fav-music .dsc-ctl button:active { translate: 0 1px; box-shadow: inset 0 -2px 4px rgba(255, 255, 255, .5), 0 1px 2px rgba(0, 60, 100, .45); }
+.fav-music li.playing button.dsc-play { background: var(--aq-ball); box-shadow: 0 0 0 2px #fff, inset 0 -3px 5px rgba(255, 255, 255, .55); }
+.fav-music .dsc-ctl .dsc-ico { border-width: .38rem 0 .38rem .6rem; }
+.fav-music .dsc-ctl .playing > .dsc-ico { width: .52rem; height: .72rem; border-width: 0 .17rem; }
+.fav-music .dsc-ctl { gap: .5rem; }
+.fav-music .dsc-now { font: 1rem/1.15 "Aqua Jost", var(--serif); color: var(--aq-deep); }
+.fav-music .dsc-now span { font-family: "Aqua Jost", var(--mono); color: var(--aq-blue); opacity: 1; }
+
+/* the progress bar: a gel capsule in a white groove */
+.fav-music .dsc-pos { order: -1; margin: 0 0 .55rem; font-family: "Aqua Jost", var(--mono); font-size: .8rem; color: var(--aq-blue); }
+.fav-music .dsc-bar { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .75); box-shadow: inset 0 1px 3px rgba(0, 60, 100, .45); overflow: hidden; }
+.fav-music .dsc-bar i { border-radius: 6px; background: var(--aq-gel); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7); }
+.fav-music .dsc-screen { display: flex; flex-direction: column; }
+.fav-music .dsc-screen[hidden] { display: none; }
+.fav-music .dsc-ym { font-family: "Aqua Jost", var(--mono); color: var(--aq-blue); opacity: 1; }
+
+/* without WebGL: rounded plastic tiles */
+.fav-music .dsc-item { border-radius: 14px; padding: 6px 6px 8px; background: linear-gradient(180deg, #fff, #d8f5ff); color: var(--aq-deep); box-shadow: 0 0 0 2px var(--aq-ring), 0 6px 12px rgba(0, 70, 110, .25); }
+.fav-music .dsc-item img, .fav-music .dsc-cdr { border-radius: 9px; width: 100px; height: 100px; }
+.fav-music .dsc-item:hover, .fav-music .dsc-item:focus-visible { background: var(--aq-gel); color: #fff; }
+@media (max-width: 700px) { .fav-music .dsc-note { rotate: none; } }
+.fav-music .dsc-ctl .dsc-prev i { border-width: .38rem .52rem .38rem 0; box-shadow: -3px 0 0 currentColor; margin-left: 3px; }
+.fav-music .dsc-ctl .dsc-next i { border-width: .38rem 0 .38rem .52rem; box-shadow: 3px 0 0 currentColor; margin-right: 3px; }
