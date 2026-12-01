@@ -287,7 +287,7 @@ async function start(host) {
   }
 
   // ---------------------------------------------------------------- canvases, camera, layout
-  const cam = new THREE.PerspectiveCamera(28, 1, 0.05, 30);
+  const cam = new THREE.PerspectiveCamera(28, 1, 0.3, 12);
   const out = document.createElement('canvas');           // what the page shows
   out.className = 'board-canvas'; out.setAttribute('aria-hidden', 'true');
   const g2 = out.getContext('2d');
@@ -371,10 +371,11 @@ async function start(host) {
     for (const [id, p] of Object.entries(P)) {
       const at = p.at, m = M[id];
       if (!at) continue;
-      const k = m.k, big = BIG.includes(id);
+      const k = m.k,   // the lift spring overshoots below 0 when let go: never sink the photo into the cork (it flashed)
+        big = BIG.includes(id);
       const r0 = at.r * DEG;
       let rz = (big ? r0 * (1 - 0.6 * Math.min(1, Math.max(0, k))) : r0) + m.th;
-      let s = at.s * (1 + (big ? 0.05 : 0.03) * k), z = p.z + k * (big ? 0.06 : 0.02), rx = 0, dy = 0;
+      let s = at.s * (1 + (big ? 0.05 : 0.03) * k), z = p.z + Math.max(0, k) * (big ? 0.06 : 0.02), rx = 0, dy = 0;
       if (m.tear >= 0) {   // torn off: it jumps at the camera, turning, and tips over its top edge
         const e = 1 - (1 - m.tear) ** 3;
         z += e * 0.34; rz += m.dir * e * 0.32; rx = -e * 0.42; s *= 1 + 0.12 * e; dy = -e * 0.03;
