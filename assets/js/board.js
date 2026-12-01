@@ -8,13 +8,13 @@
 // PS1 look like the shelf: rendered at a third of the CSS size (3 px blocks; 2 px on phones), copied into a 2D canvas
 // that the page shows with image-rendering: pixelated. Stop motion at 12 frames a second, and only while
 // the board is on screen. prefers-reduced-motion: a still board. No WebGL: the <img> and the plain links stay.
-// Hover: the photo lifts and swings on its pin (damped springs, still stepped at 12 fps), its threads twitch.
+// Hover: the photo lifts and swings on its pin (damped springs, smooth, 60 fps: the owner found 12 fps laggy), its threads twitch.
 // Click: the photo is torn off toward the camera for TEAR_MS, then the page goes.
 // Test hook: window.BOARD.hover("about" | "linux" | "contrib" | null), window.BOARD.tear(id).
 import * as THREE from './vendor/three.module.min.js';
 import { gltfLoader } from './gltf.js';   // GLTFLoader + the meshopt decoder
 
-let PX = 1, ANISO = 1; const FPS = 12, DEG = Math.PI / 180;
+let PX = 1, ANISO = 1; const FPS = 60, DEG = Math.PI / 180;
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ASSETS = new URL('../', import.meta.url);
 const A = (p) => new URL(p, ASSETS).href;
@@ -325,7 +325,7 @@ async function start(host) {
   // ---------------------------------------------------------------- state
   const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
   // motion of every piece: th/w = swing on its pin (rad, rad/s), k/kv = lift off the cork (0..1),
-  // tear = 0..1 while it is being torn off (-1: on the board). Springs, stepped once per 1/12 s frame.
+  // tear = 0..1 while it is being torn off (-1: on the board). Springs, stepped once per 1/60 s frame.
   const M = {};
   for (const id of Object.keys(P)) M[id] = { th: 0, w: 0, k: 0, kv: 0, tear: -1, t0: 0, dir: 1 };
   const TW = Array.from({ length: 8 }, () => ({ o: 0, v: 0 }));   // the threads' twitch (part of their length)
@@ -334,7 +334,7 @@ async function start(host) {
 
   const spring = (x, v, to, om, z, dt) => { v += (-om * om * (x - to) - 2 * z * om * v) * dt; return [x + v * dt, v]; };
   function physics() {
-    const SUB = 6, dt = 1 / FPS / SUB;
+    const SUB = 2, dt = 1 / FPS / SUB;
     let moving = false;
     for (const [id, m] of Object.entries(M)) {
       if (!P[id].at) continue;
@@ -437,7 +437,7 @@ async function start(host) {
     }
   }
   function frame(now) {
-    // stop motion: everything moves on whole 1/12 s frames
+    // everything moves on whole 1/60 s frames
     const t = STILL ? 0 : Math.floor(now / (1000 / FPS)) / FPS;
     let moving = false;
     if (!STILL) {
