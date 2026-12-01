@@ -20,5 +20,9 @@ Logos are trademarks of their owners; used here only to name the software.
 | arch.png | Simple Icons 13.21.0 `archlinux.svg` (CC0 path), coloured #1793d1 |
 | neovim.png | Simple Icons 13.21.0 `neovim.svg` (CC0 path), coloured #57a143 |
 | cachyos.png | CachyOS website repo, public/favicon.svg (github.com/CachyOS/website) |
+| debian.png | Simple Icons 13.21.0 `debian.svg` (CC0 path), coloured #a81d33 |
+| ubuntu.png | Simple Icons 13.21.0 `ubuntu.svg` (CC0 path), coloured #e95420 |
+| kubuntu.png | Simple Icons 13.21.0 `kubuntu.svg` (CC0 path), coloured #0079c1 |
+| opensuse.png | Simple Icons 13.21.0 `opensuse.svg` (CC0 path), coloured #73ba25 |
 | niri.png | Drawn by hand as a pixel sprite (scrolling columns), not the official logo |
 | guitar.png, piano.png, school.png, almaty.png, thinkpad.png | Drawn by hand as pixel sprites |
