@@ -1,0 +1,120 @@
+/* My music (index.html .fav-music, assets/js/discs.js): a turning rack of CD jewel cases, pixelated 3D like the
+   board. The liner note of the album that is out is paper taped onto the page. Without WebGL: a wall of covers. */
+
+.fav-music.dsc { position: relative; margin-top: clamp(3rem, 6vw, 4.5rem); }
+
+/* the label: a strip of tape, like the games' one */
+.dsc-label {
+  position: relative; z-index: 4; display: inline-block; margin: 0 0 .4rem clamp(1.4rem, 6vw, 4rem); isolation: isolate;
+  padding: .5rem .3rem; font: 700 .95rem/1 var(--mono); color: var(--ink); text-transform: lowercase; rotate: 1.5deg;
+}
+.dsc-label::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 -22px;
+  border: 0 solid transparent; border-width: 0 22px;
+  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch; filter: url(#px);
+}
+.dsc-label small { font: inherit; opacity: .7; }
+
+/* the stage: the 3D canvas, or the still picture of it until the first frame */
+.dsc-stage { position: relative; height: clamp(330px, 37vw, 470px); outline: none;
+  margin-inline: calc(50% - 50vw); }   /* the whole window wide, like the shelves: the window's edges cut the rack off */
+.dsc-stage:focus-visible { outline: 3px dashed var(--ink); outline-offset: 6px; }
+.dsc-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+.dsc.live .dsc-still { display: none; }
+.dsc-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  image-rendering: pixelated; image-rendering: crisp-edges; cursor: grab;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+@supports (image-rendering: pixelated) { .dsc-canvas { image-rendering: pixelated; } }
+
+/* turn buttons: two paper squares, like the shelves' */
+.dsc-btn { display: none; }
+.dsc.live .dsc-btn {
+  position: absolute; z-index: 3; top: 46%; translate: 0 -50%; display: grid; place-items: center;
+  width: 2.6rem; height: 3.4rem; padding: 0 0 .25rem; border: 0;
+  font: 700 2.3rem/1 var(--mono); color: var(--ink); background: var(--paper-2);
+  box-shadow: 3px 4px 0 rgba(22, 33, 63, .3); cursor: url("../img/cursor/hand.png") 11 0, pointer;
+}
+.dsc-btn.prev { left: max(.6rem, calc(50% - 610px)); rotate: -3deg; } .dsc-btn.next { right: max(.6rem, calc(50% - 610px)); rotate: 2deg; }
+.dsc-btn:hover, .dsc-btn:focus-visible { background: var(--lime); outline: none; }
+.dsc-btn:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
+.dsc-btn:active { translate: 2px calc(-50% + 2px); box-shadow: 1px 2px 0 rgba(22, 33, 63, .3); }
+.dsc-open .dsc-btn { visibility: hidden; }
+
+/* the name of the case in front (or under the mouse), on a little paper tag */
+.dsc-cap { display: none; }
+.dsc.live .dsc-cap {
+  position: absolute; z-index: 2; left: 50%; bottom: .2rem; translate: -50% 0; display: block; margin: 0;
+  max-width: calc(100% - 7rem); padding: .3rem .7rem .35rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: var(--paper-2); color: var(--ink); box-shadow: 3px 4px 0 rgba(22, 33, 63, .3); rotate: -1deg;
+  font: 400 .95rem/1.2 var(--mono); pointer-events: none;
+}
+.dsc-cap b { font: 800 1.15rem/1 var(--display); font-variation-settings: 'wdth' 75; text-transform: uppercase; letter-spacing: .01em; }
+.dsc-cap i { font: italic 1.05rem/1 var(--serif); margin-left: .35rem; }
+.dsc-open .dsc-cap { visibility: hidden; }
+
+.dsc-hint { display: none; }
+.dsc.live .dsc-hint { display: block; margin: .7rem 0 0; text-align: center; font: .8rem/1.2 var(--mono); color: var(--ink); opacity: .6; text-transform: lowercase; }
+.dsc-hint .t { display: none; }
+@media (hover: none) and (pointer: coarse) { .dsc-hint .m { display: none; } .dsc-hint .t { display: inline; } }
+
+/* the liner note of the album that is out: paper, taped on, a hard shadow */
+.dsc-note[hidden] { display: none; }
+.dsc-note {
+  position: absolute; z-index: 5; right: max(.6rem, calc(50% - 600px)); top: 50%; translate: 0 -50%;
+  width: min(23rem, 44%); max-height: calc(100% - 1rem); overflow: auto; padding: 1.4rem 1.3rem 1.1rem;
+  display: grid; grid-template-columns: 6.5rem 1fr; column-gap: 1rem; align-items: start;
+  background: var(--paper-2); color: var(--ink); box-shadow: 5px 6px 0 rgba(22, 33, 63, .3); rotate: 1.2deg; outline: none;
+}
+.dsc-note > * { grid-column: 2; }
+.dsc-note .tape { top: -13px; }
+/* it is slapped on in three steps, like the paper on the rest of the page (12 fps) */
+.dsc-note.in { animation: dsc-in .25s steps(3, end); }
+@keyframes dsc-in { from { scale: .9; rotate: -3deg; opacity: 0; } }
+.dsc-x {
+  position: absolute; top: .35rem; right: .45rem; padding: .2rem .35rem; border: 0; background: none;
+  font: .78rem/1 var(--mono); color: var(--ink); text-transform: lowercase; cursor: url("../img/cursor/hand.png") 11 0, pointer;
+}
+.dsc-x b { font-size: 1rem; }
+.dsc-x:hover, .dsc-x:focus-visible { background: var(--lime); outline: none; }
+.dsc-no { margin: 0 0 .5rem; font: .72rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .65; }
+.dsc-cover { grid-column: 1; grid-row: 2 / span 4; width: 6.5rem; height: 6.5rem; box-shadow: 2px 3px 0 rgba(22, 33, 63, .25); }
+.dsc-artist { margin: 0; font: 800 clamp(1.6rem, 2.6vw, 2.1rem)/.92 var(--display); font-variation-settings: 'wdth' 75; text-transform: uppercase; overflow-wrap: anywhere; }
+.dsc-album { margin: .35rem 0 0; font: 1rem/1.25 var(--mono); }
+.dsc-album i { font: italic 1.2rem/1.1 var(--serif); }
+.dsc-songs { list-style: none; margin: .8rem 0 0; padding: .55rem 0 0; border-top: 1px dashed rgba(22, 33, 63, .35); font: italic 1.15rem/1.35 var(--serif); }
+.dsc-songs .n { font: .78rem/1 var(--mono); font-style: normal; opacity: .6; margin-right: .2rem; }
+.dsc-songs a { text-decoration-thickness: 1px; }
+.dsc-songs a:hover, .dsc-songs a:focus-visible { background: var(--lime); color: var(--ink); }
+.dsc-ym { margin: .6rem 0 0; font: .72rem/1.2 var(--mono); opacity: .6; }
+/* no cover (the burned CD): the text takes the whole width */
+.dsc-note:not(:has(.dsc-cover)) > * { grid-column: 1 / -1; }
+
+/* the list: out of sight with the 3D (still there for keyboards and screen readers) */
+.dsc-sr, .dsc.live .dsc-list {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+.dsc-list { list-style: none; margin: 0; padding: 0; }
+
+/* without WebGL (or before the 3D, if the still is missing): a wall of covers that opens the same note */
+.dsc.flat .dsc-stage { height: auto; position: static; }
+.dsc.flat .dsc-still, .dsc.flat .dsc-canvas { display: none; }
+.dsc.flat .dsc-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 1rem; }
+.dsc-item { display: block; padding: 4px 4px 6px; border: 0; background: var(--paper-2); color: var(--ink); width: 112px; cursor: url("../img/cursor/hand.png") 11 0, pointer; box-shadow: 3px 4px 0 rgba(22, 33, 63, .25); }
+.dsc-item img, .dsc-cdr { display: block; width: 104px; height: 104px; }
+.dsc-cdr { background: #f4f1e8; border: 1px dashed rgba(22, 33, 63, .4); }
+.dsc-item-t { display: block; margin-top: 4px; font: .75rem/1.15 var(--mono); text-align: left; }
+.dsc-item:hover, .dsc-item:focus-visible { background: var(--lime); outline: none; }
+.dsc.flat .dsc-note { position: fixed; z-index: 50; top: 50%; left: 50%; right: auto; translate: -50% -50%; width: min(24rem, calc(100vw - 2rem)); }
+
+/* phones: the case comes out to the top, the note covers the bottom of the stage */
+@media (max-width: 700px) {
+  .dsc-stage { height: 430px; }
+  .dsc-note { left: .4rem; right: .4rem; top: auto; bottom: .4rem; translate: none; width: auto; max-height: 58%; grid-template-columns: 5rem 1fr; padding: 1.2rem 1rem .9rem; }
+  .dsc-cover { width: 5rem; height: 5rem; }
+  .dsc.live .dsc-btn { width: 2.2rem; height: 3rem; font-size: 1.9rem; top: 40%; }
+  .dsc.live .dsc-cap { max-width: calc(100% - 1rem); bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .dsc-note.in { animation: none; } }
