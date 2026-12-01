@@ -134,6 +134,7 @@ window.AsciiRing = (host, opt = {}) => {
     if (paper.size) moRaf = requestAnimationFrame(moTick);
   }
   function endMo(j) { paper.delete(j); try { j.a.cancel(); } catch (e) {} j.res(); }  // the element's own style is the last frame
+  window.stopMo = stopMo;   // other scripts (loves.js) move their paper the same way; not set with reduced motion
 
   // ---------- 3D models (ps1.js): spin = a push on their drag inertia (they turn back to the front by
   // themselves); lockYaw = hold the model at an exact angle (null lets go, leaving it at `rest`)
