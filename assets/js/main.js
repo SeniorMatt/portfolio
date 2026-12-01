@@ -14,7 +14,7 @@ const tracks = [
 // the moving pixel cursor + quiet click sounds live in cursor.js; every page with the iPod gets it from here
 { const cs = document.createElement("script"); cs.src = new URL("cursor.js", here).href; document.head.append(cs); }
 // phones: the footer credits fold into a "Credits" line (open on wider screens, where they fit)
-if (matchMedia("(max-width: 700px)").matches) document.querySelectorAll("details.credits").forEach((d) => { d.open = false; });
+if (matchMedia("(max-width: 820px)").matches) document.querySelectorAll("details.credits").forEach((d) => { d.open = false; });
 const pod = document.querySelector(".ipod");
 const audio = pod.querySelector("audio");
 const title = pod.querySelector(".title");

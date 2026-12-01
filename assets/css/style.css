@@ -495,7 +495,7 @@ body { overflow-x: clip; }
 
 /* footer credits: open on wide screens (no summary line), folded into "Credits" on phones (main.js) */
 .credits > summary { display: none; }
-@media (max-width: 700px) {
+@media (max-width: 820px) {
   .credits { margin: .9rem auto 0; max-width: 30rem; }
   .credits > summary { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: 0 1rem;
     font: 600 .9rem/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; text-decoration: underline;
@@ -512,10 +512,16 @@ body { overflow-x: clip; }
   .top { align-items: center; row-gap: 0; }
   .top a { display: inline-block; padding-block: .55rem; }
   .top nav { gap: 0 1rem; flex-wrap: wrap; }
+}
+@media (max-width: 700px) {
   /* hero: the grass reaches down to the owl and the "17 · Almaty" strip, so they stand on it, not on bare paper */
   .hero { height: 900px; }
   .hero .hill { top: 42%; width: 310%; left: -105%; }
   .hero-note { bottom: 6%; }
   .owl { bottom: 9%; }
   .sub-back a { padding-block: .7rem; }
+}
+/* tablets: the strip goes under the dream note, off the laptop's keyboard */
+@media (min-width: 701px) and (max-width: 820px) {
+  .hero-note { top: 34%; bottom: auto; right: 6%; }
 }

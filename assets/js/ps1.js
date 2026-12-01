@@ -970,7 +970,7 @@ function makeIpodGlb(ctx, gltf, opt) {
       addEventListener('click', (e) => {
         // (a finger on a phone: anywhere on the small corner mount counts, the model alone is too small to hit)
         if (big || busy || e.target === c || !mm.visible || mm.failed || !inside(mm, e)) return;
-        if (!(COARSE.matches && innerWidth <= 700) && !pick(ndcOf(mm, e))) return;
+        if (!(COARSE.matches && innerWidth <= 820) && !pick(ndcOf(mm, e))) return;
         e.preventDefault(); e.stopPropagation(); open();
       }, true);
       c.addEventListener('pointerdown', (e) => {
