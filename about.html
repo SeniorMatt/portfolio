@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{if(localStorage.getItem("snow")==="1")document.documentElement.classList.add("snow")}catch(e){}</script>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <title>About me — Matthew</title>
 <meta name="description" content="Matthew, 17, from Almaty: how I got to Godot, my Playdate and my guitar.">
 <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/snow.css">
 <link rel="stylesheet" href="assets/css/ps1.css">
 <link rel="stylesheet" href="assets/css/motion.css">
 <script src="assets/js/motion.js"></script>
@@ -37,6 +39,7 @@
     <a href="linux.html">Linux</a>
     <a href="contributions.html">Fixes</a>
     <a href="#contact">Contact</a>
+    <button class="snow-btn" type="button" aria-pressed="false"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM3 6h1v1h-1z"/></svg><span class="snow-t">let it snow</span></button>
   </nav>
 </header>
 <p class="sub-back"><a href="index.html#board">&larr; back to the board</a></p>
@@ -135,5 +138,6 @@
 <script src="assets/js/pixel.js" defer></script>
 <script src="assets/js/desktop.js" defer></script>
 <script type="module" src="assets/js/ps1.js"></script>
+<script src="assets/js/snow.js" defer></script>
 </body>
 </html>
