@@ -38,3 +38,7 @@ fav/*.webp (the "Things I love" wall on index.html)
   box art from the English Wikipedia articles.
   All shrunk to 96 x 45 (boxes 64 tall) and dithered with ffmpeg (palettegen + paletteuse bayer), lossless webp.
 fav/kraft-sheet.webp: craft/kraft-card.webp, shrunk to 360 x 300 to be shown with hard pixels.
+
+fav/field.webp  (the field behind "favourite games" on the main page)
+  Grass field photo, CC0 (via Openverse), Flickr photo id 2369385977
+  https://live.staticflickr.com/3004/2369385977_6ea39e539c_b.jpg   (changes: less saturated, pink haze in CSS)

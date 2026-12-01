@@ -1,88 +1,86 @@
-/* "My taste" (index.html #taste): my favourite games, cut out small and taped onto a sheet of kraft paper.
-   The art is Steam store art and box art, shrunk and dithered on disk (assets/img/fav, 96 x 45) and shown at 2x,
-   pixelated. Paper moves on twos (12 fps): the hover lift uses steps(), the dealing-in uses stopMo (loves.js).
-   The music part (.fav-music) comes later. */
+/* "My taste" (index.html #taste): my favourite games standing in a field (dreamcore, owner picked "A · the field",
+   2026-12-01). A real CC0 photo of green hills under a pink haze; the games stand in rows that get smaller up the
+   hill, white-framed and glowing a little, each with a shadow on the grass. The art is Steam store art and box art,
+   shrunk and dithered on disk (assets/img/fav, 96 x 45) and shown pixelated. They rise out of the grass when the
+   field first comes into view (loves.js, 12 fps). */
 
 .loves { padding-top: clamp(2rem, 5vw, 4rem); }
 .loves-head .kicker { max-width: 34rem; }
 
+/* the field: the whole window wide */
 .fav-games {
-  position: relative; isolation: isolate; margin-top: clamp(2rem, 4vw, 3rem);
-  padding: clamp(2.6rem, 5vw, 3.6rem) clamp(.4rem, 2vw, 1.6rem) clamp(2.4rem, 4vw, 3.4rem);
+  position: relative; isolation: isolate; overflow: hidden;
+  margin: clamp(2rem, 4vw, 3rem) calc(50% - 50vw) 0;
+  padding: clamp(8rem, 14vw, 12rem) 1rem clamp(3.5rem, 6vw, 5rem);
+  background: url(../img/fav/field.webp) center 8% / cover no-repeat #7fae4a;
+  color: #fff;
 }
-/* the sheet: crumpled kraft paper with torn edges, kept small on disk and blown up with hard pixels */
+/* pink haze over the sky, a bright bloom from above, and the hill fading into the paper at the top */
 .fav-games::before {
-  content: ""; position: absolute; z-index: -1; inset: 0;
-  background: url(../img/fav/kraft-sheet.webp) center / 100% 100% no-repeat;
-  image-rendering: pixelated; rotate: -.4deg;
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    linear-gradient(180deg, var(--paper) 0, rgba(239, 232, 211, 0) 4.5rem),
+    radial-gradient(ellipse 70% 45% at 50% 6%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(255, 206, 232, .7) 0, rgba(255, 228, 244, .35) 32%, rgba(255, 255, 255, .08) 62%, rgba(255, 240, 248, .2) 100%);
 }
 
-/* the label on top of the sheet, a strip of lighter tape */
+.fav-say {
+  position: absolute; left: 0; right: 0; top: clamp(3.6rem, 7vw, 5.4rem); margin: 0; text-align: center;
+  font: italic clamp(1.4rem, 2.6vw, 2.1rem)/1.2 "Times New Roman", Times, serif; color: #fff;
+  text-shadow: 0 1px 2px rgba(140, 60, 100, .55), 0 0 14px rgba(190, 90, 140, .45), 0 0 4px rgba(255, 255, 255, .9);
+}
 .fav-label {
-  position: absolute; top: -.9rem; left: clamp(1.4rem, 6vw, 4rem); z-index: 2; margin: 0; isolation: isolate;
-  padding: .5rem .3rem; font: 700 .95rem/1 var(--mono); color: var(--ink); text-transform: lowercase; rotate: -2deg;
+  position: absolute; left: max(1rem, calc(50% - 640px)); bottom: 1.1rem; margin: 0;
+  font: 400 .95rem/1 Arial, Helvetica, sans-serif; color: #fff; text-transform: lowercase;
+  text-shadow: 0 0 8px rgba(255, 255, 255, .9), 0 1px 2px rgba(20, 50, 10, .45);
 }
-.fav-label::after {
-  content: ""; position: absolute; z-index: -1; inset: 0 -22px;
-  border: 0 solid transparent; border-width: 0 22px;
-  border-image: url(../img/craft/strip-1.webp) 0 60 fill / 0 22px stretch; filter: url(#px);
-}
-.fav-label small { font: inherit; opacity: .7; }
+.fav-label small { font: inherit; opacity: .85; }
 
-.fav-wall {
-  --h: 90px;                                   /* 45 art pixels, 2 screen pixels each */
-  list-style: none; margin: 0; padding: 0;
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 26px 20px;
-}
+/* the rows: far up the hill small and close together, near the bottom big */
+.fav-wall { display: flex; flex-direction: column; align-items: center; }
+.frow { display: flex; justify-content: center; align-items: flex-end; }
+.frow:nth-child(1) { --h: min(36px, 2.8vw); gap: min(14px, 1vw); }
+.frow:nth-child(2) { --h: min(43px, 3.3vw); gap: min(17px, 1.2vw); margin-top: min(18px, 1.3vw); }
+.frow:nth-child(3) { --h: min(51px, 3.9vw); gap: min(20px, 1.4vw); margin-top: min(22px, 1.6vw); }
+.frow:nth-child(4) { --h: min(61px, 4.6vw); gap: min(24px, 1.7vw); margin-top: min(27px, 1.9vw); }
+.frow:nth-child(5) { --h: min(73px, 5.5vw); gap: min(28px, 2vw); margin-top: min(32px, 2.3vw); }
+.frow:nth-child(6) { --h: min(87px, 6.6vw); gap: min(33px, 2.4vw); margin-top: min(38px, 2.7vw); }
+.frow:nth-child(7) { --h: min(104px, 7.9vw); gap: min(40px, 2.9vw); margin-top: min(46px, 3.3vw); }
+
 .fclip { position: relative; flex: none; }
-/* not a neat grid: each clipping was stuck on by hand, a little off */
-.fclip:nth-child(3n) { top: 5px; }
-.fclip:nth-child(4n+1) { top: -4px; left: 3px; }
-.fclip:nth-child(5n+2) { left: -4px; }
-.fclip:nth-child(7n+3) { top: 7px; }
 .fclip a {
-  position: relative; display: block; padding: 4px; background: var(--paper-2); text-decoration: none;
-  box-shadow: 0 1px 1px rgba(0, 0, 0, .18), 0 7px 10px -5px rgba(30, 25, 10, .55);
-  rotate: var(--r, 0deg);
-  transition: translate .25s steps(3, end), rotate .25s steps(3, end), scale .25s steps(3, end);
+  position: relative; display: block; padding: max(2px, calc(var(--h) * .05)); background: #fff; text-decoration: none;
+  box-shadow: 0 0 calc(var(--h) * .28) rgba(255, 255, 255, .7);
+  transition: translate .25s steps(3, end), scale .25s steps(3, end);
+}
+/* its shadow on the grass */
+.fclip::after {
+  content: ""; position: absolute; z-index: -1; left: 8%; right: 8%; bottom: calc(var(--h) * -.16); height: calc(var(--h) * .14);
+  border-radius: 50%; background: rgba(24, 52, 12, .38); pointer-events: none;
 }
 .fclip img { width: calc(var(--h) * var(--a, 2.1333)); height: var(--h); max-width: none; image-rendering: pixelated; image-rendering: crisp-edges; }
 @supports (image-rendering: pixelated) { .fclip img { image-rendering: pixelated; } }
 .fclip.box img { height: calc(var(--h) * 64 / 45); width: calc(var(--h) * 64 / 45 * var(--a)); }   /* the Nintendo boxes are 64 art pixels tall */
 
-/* a bit of tape: across the top, or over a corner */
-.fclip .tp {
-  position: absolute; z-index: 2; top: -9px; left: calc(50% - 27px); width: 54px; height: 17px;
-  background: url(../img/craft/tape-0.webp) center / 100% 100% no-repeat; rotate: -4deg; filter: url(#px); pointer-events: none;
-}
-.fclip .tp.t1 { background-image: url(../img/craft/tape-1.webp); rotate: 3deg; }
-.fclip .tp.t2 { background-image: url(../img/craft/tape-2.webp); }
-.fclip .tp.l { left: -14px; top: -4px; width: 46px; rotate: -38deg; }
-.fclip .tp.r { left: auto; right: -14px; top: -4px; width: 46px; rotate: 38deg; }
-
-/* hover / keyboard focus: the clipping is lifted off the paper and its name shows on a strip of tape */
-.fclip a:hover, .fclip a:focus-visible { z-index: 3; translate: 0 -6px; rotate: 0deg; scale: 1.07; }
-.fclip a:focus-visible { outline: 3px dashed var(--ink); outline-offset: 4px; }
+/* hover / keyboard focus: it floats up a little and its name shows under it, glowing */
+.fclip a:hover, .fclip a:focus-visible { z-index: 3; translate: 0 -6px; scale: 1.06; outline: none; box-shadow: 0 0 0 2px #fff, 0 0 calc(var(--h) * .5) rgba(255, 255, 255, .95); }
+.fclip a:focus-visible { box-shadow: 0 0 0 3px #ff8fc8, 0 0 calc(var(--h) * .5) rgba(255, 255, 255, .95); }
 .fclip .tag {
-  position: absolute; z-index: 4; left: 50%; top: 100%; translate: -50% 4px; white-space: nowrap;
-  isolation: isolate; padding: .35rem .2rem; font: 700 .8rem/1 var(--mono); color: var(--ink);
-  display: none; rotate: -2deg; pointer-events: none;   /* not just hidden: a hidden long name would still widen the page */
-}
-.fclip .tag::after {
-  content: ""; position: absolute; z-index: -1; inset: 0 -16px;
-  border: 0 solid transparent; border-width: 0 16px;
-  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 16px stretch; filter: url(#px) drop-shadow(0 3px 2px rgba(0, 0, 0, .3));
+  position: absolute; z-index: 4; left: 50%; top: 100%; translate: -50% 8px; white-space: nowrap;
+  font: 400 .9rem/1 Arial, Helvetica, sans-serif; color: #fff;
+  text-shadow: 0 0 8px rgba(255, 255, 255, .95), 0 1px 2px rgba(20, 50, 10, .6);
+  display: none; pointer-events: none;   /* not just hidden: a hidden long name would still widen the page */
 }
 .fclip a:hover .tag, .fclip a:focus-visible .tag { display: block; }
 /* phones have no hover: the art carries the names (and the links have them for screen readers) */
 @media (hover: none) { .fclip a:hover .tag { display: none; } }
 
+/* phones: no rows, one size, three across; the field stays behind them */
 @media (max-width: 700px) {
-  .fav-wall { --h: 46px; gap: 16px 8px; }      /* three across on a 390 px phone */
-  .fclip a { padding: 3px; }
-  .fclip .tp { width: 38px; height: 12px; top: -6px; left: calc(50% - 19px); }
-  .fclip .tp.l { left: -9px; width: 32px; }
-  .fclip .tp.r { left: auto; right: -9px; width: 32px; }
+  .fav-games { padding-top: 6.5rem; padding-bottom: 3.4rem; background-position: 30% 8%; }
+  .fav-wall { display: flex; flex-flow: row wrap; justify-content: center; gap: 18px 10px; --h: 46px; }
+  .fav-wall .frow { display: contents; --h: 46px; }
+  .fclip a { padding: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) { .fclip a { transition: none; } }
