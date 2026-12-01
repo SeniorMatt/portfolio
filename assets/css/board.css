@@ -19,9 +19,12 @@
 .board3d {
   position: relative; width: 100%; aspect-ratio: 1.62 / 1; max-height: 86vh; margin: 0 auto;
 }
-/* without WebGL (or before it is ready): a still picture of the board */
-.board-still { display: block; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
-.board-wrap.live .board-still { visibility: hidden; }
+/* without WebGL (or before it is ready): a still picture of the board, taken from the live one at its full
+   size (board.webp 1144 x 706, board-tall.webp 358 x 559 for phones), so the swap to the live board is invisible.
+   Once the live board is in, the still is not shown, and not even downloaded if it was not yet */
+.board3d > picture { display: contents; }
+.board-still { display: block; width: 100%; height: 100%; object-fit: contain; }
+.board-wrap.live .board-still { display: none; }
 .board-canvas { position: absolute; image-rendering: pixelated; image-rendering: crisp-edges; pointer-events: none; }
 
 /* the three ways in. Without the 3D they are a plain list under the picture; with it they sit on the photos */
