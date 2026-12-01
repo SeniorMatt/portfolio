@@ -166,6 +166,7 @@
     root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(model);   // the closed case, in the root's own units
     const upper = model.getObjectByName("upper"), inlay = model.getObjectByName("inlay"), disc = model.getObjectByName("disc");
+    const logo = model.getObjectByName("logo"); if (logo) logo.visible = false;   // owner: the band must not say "XBOX ONE" (the shelf cases are 360 ones)
     const mats = {};
     model.traverse((o) => {
       if (!o.isMesh) return;
