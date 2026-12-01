@@ -1,8 +1,9 @@
 // tree.js - a little Christmas tree that only grows in snow mode (index.html #winter).
-// The tree is a downloaded model, "Christmas Tree" by Alex Safayan (CC-BY 3.0, Poly Pizza), packed into
-// assets/3d/models/christmas_tree.glb by tools/build_tree_glb.mjs (parts named, nothing modelled).
+// The tree is a downloaded model, "Christmas tree" by CHL (Sketchfab, CC BY 4.0), packed into
+// assets/3d/models/christmas_tree.glb by tools/build_tree_glb.py (its loose parts cut apart and named; nothing
+// modelled). Its painted texture is only 64 px and shown with hard texels, like a PS1 prop.
 //  - drag / swipe / arrow keys spin it; it coasts and slows down, and turns slowly by itself while nobody touches it;
-//  - every ornament (14 baubles, 8 candy canes, the star) is a bell: a click rings the NEXT note of "Jingle Bells"
+//  - every ornament (the baubles, candy canes and the little presents under it) is a bell: a click rings the NEXT note of "Jingle Bells"
 //    (the chorus, public domain), so clicking around plays the tune. The bauble lights up, the light runs over
 //    the rest of the tree, and the tree rocks a little, as if poked. Enter / Space ring the next note too;
 //  - the words of the chorus stand next to it and fill in with the highlighter as the tune goes.
@@ -131,11 +132,13 @@ async function start(ui) {
   const gltf = await gltfLoader().loadAsync(A('3d/models/christmas_tree.glb'));
   const model = gltf.scene.getObjectByName('tree') || gltf.scene;
 
-  // simple lights, like the CD tower: a warm sky, a key light from the upper left, a cool rim behind
+  // the same lights as the 3D shelves (ps1.js, pixel mode)
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight(0xfff8ea, 0x6d6656, 1.7));
-  const key = new THREE.DirectionalLight(0xfff1dc, 2.4); key.position.set(-3, 5, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xdfeeff, 1.2); rim.position.set(4, 2, -5); scene.add(rim);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  scene.add(new THREE.HemisphereLight(0xcfe6ff, 0xb9cf9a, 1.7));
+  const key = new THREE.DirectionalLight(0xfff3dc, 2.1); key.position.set(-3, 5, 6); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xa8ccff, 0.8); fill.position.set(5, 1, 4); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xdfeeff, 1.4); rim.position.set(2, 3, -6); scene.add(rim);
 
   // base: sits at the foot of the tree, so a poke rocks it on its foot, not around its middle.
   // spinner: turns about the trunk (build_tree_glb.mjs put the trunk's axis at x = z = 0).
@@ -144,16 +147,25 @@ async function start(ui) {
   model.position.y += 0.5; spinner.add(model);
   scene.updateMatrixWorld(true);
 
-  // the ornaments: every bauble, cane and the star gets its own material (so it can light up on its own) and a
+  // the ornaments: every bauble, cane and present gets its own material (so it can light up on its own) and a
   // pivot at its middle (so it can swell a little when rung; its mesh is placed relative to the whole tree)
   const orns = [];
   const meshes = [];
   const _b = new THREE.Box3(), _c = new THREE.Vector3();
   model.traverse((o) => { if (o.isMesh) meshes.push(o); });
-  for (const o of meshes) for (const m of [].concat(o.material)) { m.flatShading = true; m.needsUpdate = true; }   // flat, like the source (no normals in the file)
+  // matte, with the 64 px texture shown texel by texel
+  const tex = meshes[0].material.map;
+  if (tex) { tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false; tex.needsUpdate = true; }
+  const matte = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide, emissive: 0x141414 });
+  for (const o of meshes) o.material = matte;
+  let reach = 0;                                   // how far it sticks out from the trunk (the presents), to fit the camera
+  for (const o of meshes) {
+    const a = o.geometry.attributes.position;
+    for (let k = 0; k < a.count; k++) reach = Math.max(reach, Math.hypot(a.getX(k), a.getZ(k)));
+  }
   for (const part of [...model.children]) {
     const name = part.name;
-    if (!/^(bauble|cane|star)/.test(name)) continue;
+    if (!/^(bauble|cane|gift)/.test(name)) continue;
     _b.setFromObject(part).getCenter(_c);
     const pivot = new THREE.Group(); spinner.worldToLocal(pivot.position.copy(_c));
     spinner.add(pivot); pivot.attach(part);
@@ -162,16 +174,14 @@ async function start(ui) {
       if (!m.isMesh) return;
       m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone();
       for (const x of [].concat(m.material)) {
-        if (/^bauble/.test(name)) x.roughness = 0.42;      // the balls are glossy: they catch the key light
-        x.emissive = x.color.clone().lerp(new THREE.Color(0xffffff), 0.35);
+        x.emissive = new THREE.Color(0xffffff); x.emissiveMap = tex;   // lit up = its own colours, brighter
         x.emissiveIntensity = 0;
         own.push(x);
       }
       m.userData.orn = orns.length;
     });
-    orns.push({ part, pivot, mats: own, star: name === 'star', glow: 0, pop: 0, popV: 0, wave: -1, waveAmp: 0 });
+    orns.push({ part, pivot, mats: own, glow: 0, pop: 0, popV: 0, wave: -1, waveAmp: 0 });
   }
-  const starI = orns.findIndex((o) => o.star);
 
   // ---------------------------------------------------------------- canvas, camera, layout
   const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
@@ -191,7 +201,7 @@ async function start(ui) {
     renderer.setSize(W, H, false);
     // keep the whole tree in view whatever the stage's shape: fit its height, or its width on narrow stages
     cam.aspect = W / H;
-    const half = 0.56, halfW = 0.34;               // half the height and half the width to keep in view (+ room to rock)
+    const half = 0.56, halfW = reach + 0.04;               // half the height and half the width to keep in view (+ room to rock)
     const tan = Math.tan((cam.fov / 2) * Math.PI / 180);
     const d = Math.max(half / tan, halfW / (tan * cam.aspect)) + 0.15;
     cam.position.set(0, 0.1, d); cam.lookAt(0, -0.02, 0); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
@@ -202,8 +212,15 @@ async function start(ui) {
   // ---------------------------------------------------------------- motion
   let ang = 0.6, vel = 0, wob = 0, wobV = 0, touchedAt = -1e9, visible = false, on = true, raf = 0, last = 0, hoverI = -1;
   const IDLE = 0.32;                               // rad/s: a full turn in about 20 s
+  let blinkAt = 0;
   function step(dt, now) {
     let moving = false;
+    // like a garland: now and then one ornament blinks by itself
+    if (!STILL && orns.length && now > blinkAt) {
+      blinkAt = now + 260 + Math.random() * 520;
+      const o = orns[(Math.random() * orns.length) | 0];
+      o.glow = Math.max(o.glow, 0.55);
+    }
     if (!drag) {
       // coasting slows down toward the slow idle turn (or to a stop, right after a touch and with reduced motion)
       const want = !STILL && now - touchedAt > 2500 ? IDLE : 0;
@@ -238,7 +255,7 @@ async function start(ui) {
     base.rotation.z = wob;
     for (const o of orns) {
       o.pivot.scale.setScalar(1 + o.pop);
-      for (const m of o.mats) m.emissiveIntensity = o.glow * 1.25;
+      for (const m of o.mats) m.emissiveIntensity = o.glow * 0.9;
     }
   }
   function render() {
@@ -270,19 +287,19 @@ async function start(ui) {
     bell(n.hz);
     noteI++;
     showSong();
-    // the rung one lights up and swells; the light runs over the rest of the tree from it; the star always answers
+    // the rung one lights up and swells; the light runs over the rest of the tree from it
     o.glow = 1; if (!STILL) o.popV += 6;
     o.pivot.getWorldPosition(_p);
     const now = performance.now();
     orns.forEach((x, k) => {
       if (k === i) return;
       x.pivot.getWorldPosition(_q);
-      x.wave = now + _p.distanceTo(_q) * 520; x.waveAmp = x.star ? 0.75 : 0.3;
+      x.wave = now + _p.distanceTo(_q) * 520; x.waveAmp = 0.3;
     });
     // rock away from the side it was poked on
     if (!STILL) { _p.project(cam); wobV += (_p.x > 0 ? 1 : -1) * 0.55; }
     touchedAt = Math.max(touchedAt, now - 1500);
-    // the end of the chorus: the whole tree lights up from the foot to the star, a soft chord, and it starts over
+    // the end of the chorus: the whole tree lights up from the foot to the top, a soft chord, and it starts over
     if (noteI >= NOTES.length) {
       noteI = 0;
       orns.forEach((x) => { x.pivot.getWorldPosition(_q); x.wave = now + 450 + (_q.y + 0.5) * 900; x.waveAmp = 1; });
