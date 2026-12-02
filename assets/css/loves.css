@@ -11,7 +11,7 @@
 .fav-games {
   position: relative; isolation: isolate; overflow: hidden;
   margin: clamp(2rem, 4vw, 3rem) calc(50% - 50vw) 0;
-  padding: clamp(8rem, 14vw, 12rem) 1rem clamp(3.5rem, 6vw, 5rem);
+  padding: clamp(7rem, 11vw, 9rem) 1rem clamp(3.5rem, 6vw, 5rem);
   background: url(../img/fav/field.webp) center 8% / cover no-repeat #7fae4a;
   color: #fff;
   --fade-to: #e9fbff;   /* the top of the music band right under it: the hill melts into it, no paper between */
@@ -52,6 +52,12 @@
 .frow:nth-child(7) { --h: min(104px, 7.9vw); gap: min(40px, 2.9vw); margin-top: min(46px, 3.3vw); }
 
 .fclip { position: relative; flex: none; }
+
+/* the path (loves.js places every game on it, big ones near, tiny ones up the hill) */
+.fav-wall.path { display: block; position: relative; }
+.fav-wall.path .frow { display: contents; }
+.fav-wall.path .fclip { position: absolute; translate: -50% -100%; rotate: calc(var(--r, 0deg) * .5); }
+.fav-wall.path .fclip:has(a:hover), .fav-wall.path .fclip:has(a:focus-visible) { z-index: 2000 !important; }
 .fclip a {
   position: relative; display: block; padding: max(2px, calc(var(--h) * .05)); background: #fff; text-decoration: none;
   box-shadow: 0 0 calc(var(--h) * .28) rgba(255, 255, 255, .7);
