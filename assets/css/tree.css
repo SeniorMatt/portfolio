@@ -47,3 +47,7 @@
   .tr-stage { height: clamp(300px, 88vw, 380px); }
   .tr-song { margin-top: 1.4rem; }
 }
+
+/* clicking around the tree (fast, many times: it is a toy) must not paint the words blue with a text selection */
+.winter { -webkit-user-select: none; user-select: none; }
+.winter ::selection { background: transparent; }
