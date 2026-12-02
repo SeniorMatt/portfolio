@@ -51,7 +51,6 @@
   //   box:  the element's box     rel: a part of the box ([left, right, top] as fractions)
   const TARGETS = [
     ["header.top .name, header.top nav a, .snow-btn .snow-t", "text", 0.24],
-    [".snow-lights", "box", 5, 2],            // (extra here: px down to the torn edge; last: the tallest pile)
     [".hero .headline .l1", "text", 0.22],
     [".hero .headline .l2", "text", 0.4],
     [".hero .headline .l3, .hero .dream, .hero .hero-note", "box"],
@@ -322,6 +321,12 @@
       const top = document.querySelector("header.top");
       if (top && !top.querySelector(".snow-lights")) {
         const s = document.createElement("span"); s.className = "snow-lights"; s.setAttribute("aria-hidden", "true"); top.append(s);
+      }
+      // more garlands over the bands further down (snow.css places them)
+      for (const [sel, k] of [[".work-bg", "g-work"], [".fav-games", "g-games"], ["#winter", "g-winter"], ["footer.end", "g-end"]]) {
+        const host = document.querySelector(sel);
+        if (!host || host.querySelector(":scope > .snow-garland")) continue;
+        const g = document.createElement("span"); g.className = "snow-garland " + k; g.setAttribute("aria-hidden", "true"); host.append(g);
       }
       cv = document.createElement("canvas");
       cv.className = "snow-cv"; cv.setAttribute("aria-hidden", "true");

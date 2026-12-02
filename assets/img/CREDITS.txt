@@ -54,8 +54,9 @@ snow/*.webp  (snow mode: the "let it snow" switch in the header; only downloaded
   snow/flake.webp  (the paper snowflake next to "Case file")
     "paper snowflake 1" by lisafree54, CC0 1.0 (via Openverse)
     https://www.flickr.com/photos/136594255@N06/28599053160   (changes: cut out round, shrunk to 132 px, retoned)
-  snow/lights.webp  (the strip of fairy lights under the header)
-    "String Light" by felixtsao, CC BY 2.0 (via Openverse)
-    https://www.flickr.com/photos/43163345@N06/6860634857   (changes: one row cropped, mirrored into a tile, torn edges,
-    24 colours, three colour frames with shifted hues)
+  snow/garland.webp  (the sagging garlands of bulbs in snow mode: under the header, over the work and music bands,
+  the tree and the footer)
+    "String of Lights with Blue Sky in Background" by Image Catalog, CC0 1.0
+    https://www.flickr.com/photos/132795455@N08/18134072695   (changes: cut out, made into a sagging tile, few colours,
+    three frames with different bulbs lit)
   snow/hill-cap.webp  (the snow cap on the hero hill): made from the site's own hill-hero.webp (its torn top edge).

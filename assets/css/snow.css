@@ -23,17 +23,26 @@
 @supports (image-rendering: pixelated) { .snow-cv { image-rendering: pixelated; } }
 
 /* ---------- header: a torn strip of fairy lights under it, blinking through three colours (12 fps steps) ---------- */
-.snow-lights { display: none; }
+.snow-lights, .snow-garland { display: none; }
 html.snow header.top { position: relative; }
-html.snow .snow-lights {
-  display: block; position: absolute; z-index: 7; left: clamp(.4rem, 2.5vw, 2.4rem); right: clamp(.4rem, 2.5vw, 2.4rem);
-  top: calc(100% + .3rem); height: 44px; pointer-events: none; rotate: -.35deg;
-  background: url(../img/snow/lights.webp) 0 0 / auto 300% repeat-x; image-rendering: pixelated;
-  filter: drop-shadow(0 5px 4px rgba(30, 25, 10, .28));
+/* garlands of real bulbs (a CC0 photo, cut out): they sag between pieces of tape, and the bulbs light in turn,
+   three frames on a 1.5 s loop (stop-motion like the rest). One under the header, more over the bands below
+   (snow.js adds them). */
+html.snow .snow-lights, html.snow .snow-garland {
+  display: block; position: absolute; z-index: 7; left: 0; right: 0; height: 98px; pointer-events: none;
+  background: url(../img/snow/garland.webp) 0 0 / auto 300% repeat-x; image-rendering: pixelated;
+  filter: drop-shadow(0 5px 3px rgba(30, 25, 10, .3));
   animation: snow-blink 1.5s steps(1, end) infinite;
 }
+html.snow .snow-lights { top: calc(100% - 4px); }
+html.snow .snow-garland { z-index: 5; top: 0; }
+html.snow .snow-garland.g-work { top: 128px; }
+html.snow .snow-garland.g-games { top: auto; bottom: 0; animation-delay: -.25s; }
+html.snow .fav-label { bottom: clamp(7rem, 9vw, 8rem); }
+html.snow .snow-garland.g-winter { left: calc(50% - 50vw); right: auto; width: 100vw; animation-delay: -.5s; }
+html.snow .snow-garland.g-end { animation-delay: -1s; }
 @keyframes snow-blink { 0% { background-position-y: 0; } 33.34% { background-position-y: 50%; } 66.67% { background-position-y: 100%; } }
-@media (max-width: 700px) { html.snow .snow-lights { height: 32px; top: calc(100% + .1rem); } }
+@media (max-width: 700px) { html.snow .snow-lights, html.snow .snow-garland { height: 62px; } html.snow .snow-garland.g-work { top: 90px; } }
 
 /* ---------- hero: a snow cap on the hill, the grass gone cold ---------- */
 html.snow .hero .hill, html.snow .end .hill { filter: drop-shadow(0 6px 8px rgba(30, 25, 10, .22)) saturate(.55) hue-rotate(16deg) brightness(1.06); }
@@ -102,5 +111,6 @@ html.snow .fav-music.dsc::after {
 /* ---------- footer: the hill goes cold, and a small new-year line ---------- */
 html.snow .end-text .ny { display: block; margin: 0 0 .8rem; font: italic clamp(1.15rem, 2.2vw, 1.6rem)/1.2 var(--serif); }
 
-@media (prefers-reduced-motion: reduce) { html.snow .snow-lights { animation: none; } }
-@media print { .snow-cv, .snow-lights { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { html.snow .snow-lights, html.snow .snow-garland { animation: none; } }
+@media print { .snow-cv, .snow-lights, .snow-garland { display: none !important; } }
+html.snow .winter { position: relative; }
