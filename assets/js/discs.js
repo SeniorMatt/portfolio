@@ -79,7 +79,7 @@ function build(host) {
   still.alt = ''; still.loading = 'lazy'; still.decoding = 'async';
   const tall = matchMedia('(max-width: 700px)').matches;
   still.src = A(tall ? 'img/discs/still-tall.webp' : 'img/discs/still.webp');
-  still.width = tall ? 390 : 720; still.height = tall ? 440 : 310;
+  still.width = tall ? 390 : 720; still.height = tall ? 440 : 380;
   still.onerror = () => still.remove();
   stage.append(still);
   const cap = el('p', 'dsc-cap'); cap.setAttribute('aria-hidden', 'true');
@@ -764,8 +764,9 @@ function plain(ui) {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ui.note.hidden) shut(); });
 }
 
-// ---------------------------------------------------------------- mount: when the section comes near the screen,
-// or earlier in the background, once the board is in (board.js 'board:ready') and the browser is idle
+// ---------------------------------------------------------------- mount: right after the page has loaded (when the
+// browser is idle; the rack is small: ~0.5 MB to fetch, ~0.2 s to build), or at once when the section comes near
+// the screen. It used to wait for the board (board:ready), which held it back ~4 s for nothing.
 const host = document.querySelector('.fav-music');
 if (host) {
   const ui = build(host);
@@ -775,14 +776,9 @@ if (host) {
     start(ui).then((ok) => { if (!ok) plain(ui); }).catch((e) => { console.warn('discs: no 3D', e && (e.message || e)); plain(ui); });
   };
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '700px 0px' });
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '1500px 0px' });
     io.observe(host);
-    const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 300));
-    if (window.BOARD) idle();
-    else {
-      addEventListener('board:ready', idle, { once: true });
-      const late = () => setTimeout(idle, 9000);
-      if (document.readyState === 'complete') late(); else addEventListener('load', late, { once: true });
-    }
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 300 }) : setTimeout(go, 300));
+    if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
   } else go();
 }
