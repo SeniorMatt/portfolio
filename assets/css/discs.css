@@ -16,7 +16,7 @@
 .dsc-label small { font: inherit; opacity: .7; }
 
 /* the stage: the 3D canvas, or the still picture of it until the first frame */
-.dsc-stage { position: relative; height: clamp(440px, 46vw, 640px); outline: none;
+.dsc-stage { position: relative; height: clamp(440px, 54vw, 760px); outline: none;
   margin-inline: calc(50% - 50vw); }   /* the whole window wide, like the shelves: the window's edges cut the rack off */
 .dsc-stage:focus-visible { outline: 3px dashed var(--ink); outline-offset: 6px; }
 .dsc-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; pointer-events: none; }

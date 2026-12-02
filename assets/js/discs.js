@@ -1,8 +1,11 @@
 // discs.js - my music: a turning CD tower of jewel cases in "My taste" (index.html .fav-music).
 // The case is a downloaded model, "CD + Jewel Case" by bloobloo (CC BY 4.0, Sketchfab), packed into
 // assets/3d/models/cd_jewel_case.glb (the open lid shut on its own hinge, the CD put into its tray; nothing
-// modelled). Every album gets a copy of the case with its cover on the paper insert. The cases stand in a
-// ring two shelves high that turns like the CD carousel in a music shop.
+// modelled). Every album gets a copy of the case with its cover on the paper insert. The cases stand on the
+// boards of a round shop rack that turns like the CD carousel in a music shop: a ring of bookcases, every one a
+// copy of "PSX Style Wooden Bookshelf" by profileFromHere (CC BY 4.0, Sketchfab; assets/3d/models/psx_bookshelf.glb,
+// packed by tools/build_bookshelf_glb.py: only its texture shrunk to 128 px, nothing modelled), stretched to hold
+// three columns of cases on its three middle boards; its painted books show above, below and in the free spots.
 //  - drag / swipe / shift+wheel / arrow keys spin it (up and down pick the shelf); it coasts and stops;
 //  - hover lifts a case a little; a click pulls it out of the rack, the lid opens, the disc slides out
 //    and spins, and a liner note says the artist, the album and the songs I like;
@@ -12,7 +15,8 @@
 //  - Esc, the close button or a click anywhere else puts it back (and stops the song).
 // Speed: the rack cases are instanced (one draw call per part of the model for all of them, ~10 in all) and
 // their covers come from one picture (assets/img/discs/atlas.webp, 128 px each); only the case that is
-// out is a full copy, with the 256 px cover.
+// out is a full copy, with the 256 px cover. The bookcases are one more InstancedMesh (one draw call, 76
+// triangles each, nearest-filtered texture), never picked: the mouse only finds cases.
 // Look: like the board, rendered small (2 CSS px per pixel on big screens) and scaled up with hard edges,
 // with the hard pixel shadow of the windows on the page. Motion is smooth (every frame); the rack drifts
 // slowly while nobody touches it. Only drawn while on screen. prefers-reduced-motion: no drift, no glides.
@@ -40,15 +44,23 @@ const SONGS = ALBUMS.reduce((n, a) => n + a.songs.length, 0);
 const pad = (n) => String(n).padStart(2, '0');
 
 // ---------------------------------------------------------------- the rack's shape
-const TIERS = 3;                            // three shelves, one on another
-const COLS = Math.ceil(N / TIERS);
+const TIERS = 3;                            // three shelves of cases, one on another
+const PER = 3;                              // columns of cases on one bookcase
+const COLS = Math.ceil(N / TIERS / PER) * PER;  // (the last bookcase may have a free column: books show there)
+const UNITS = COLS / PER;                   // bookcases in the ring
 const STEP = (Math.PI * 2) / COLS;          // angle between two columns
-const RADIUS = (1.3 * COLS) / (Math.PI * 2); // a case is 1.11 wide (height 1): 1.3 between their middles
-const TIER_Y = [1.2, 0, -1.2];              // album i: column i / 3, shelf i % 3 (top first)
+// the bookcase model (psx_bookshelf.glb, its own units): front +x, up +y, centred; 10.12 wide, 11.84 tall; the
+// painted back board (the books) at x 0.613, the boards' front edge at 0.863; the tops of the three middle boards.
+// The two outer shelves (top and bottom) keep only their painted books.
+const BK = { w: 10.124, inner: 9.678, back: 0.613, front: 0.863, boards: [1.374, -0.823, -3.072] };
+const SY = 0.54, SX = 0.54, SZ = (PER * 1.3) / BK.w;   // a case is 1.11 wide (height 1): 1.3 of the front each
+const RADIUS = (PER * 1.3) / (2 * Math.tan(Math.PI / UNITS)); // from the middle to the bookcases' fronts
+const PITCH = (BK.inner * SZ) / PER;        // between the middles of two cases on one board
+const TIER_Y = BK.boards.map((b) => b * SY); // album i: column i / 3, shelf i % 3 (top first); its bottom on the board
 const colOf = (i) => Math.floor(i / TIERS), tierOf = (i) => i % TIERS;
 // camera per stage shape: wide (desktop) and tall (phones). open: where a pulled-out case goes, in NDC + distance
-const WIDE = { fov: 30, cam: [0, 1.5, 8.6], look: [0, -0.05, -0.6], open: { x: -0.3, y: -0.02, d: 4.4, turn: 16 } };
-const TALL = { fov: 40, cam: [0, 1.2, 7.4], look: [0, -0.05, -0.6], open: { x: 0, y: 0.05, d: 4.2, turn: 8 } };
+const WIDE = { fov: 30, cam: [0, 1.8, 12.6], look: [0, -0.05, -0.6], open: { x: -0.3, y: -0.02, d: 4.4, turn: 16 } };
+const TALL = { fov: 40, cam: [0, 1.6, 10.0], look: [0, -0.1, -0.6], open: { x: 0, y: 0.05, d: 4.2, turn: 8 } };
 
 // ---------------------------------------------------------------- page bits
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -287,10 +299,11 @@ async function start(ui) {
   const ANISO = Math.min(4, renderer.capabilities.getMaxAnisotropy());
 
   const loadImg = (url) => new Promise((res) => { const im = new Image(); im.decoding = 'async'; im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
-  const [gltf, atlasImg] = await Promise.all([
+  const [gltf, atlasImg, , shelfGltf] = await Promise.all([
     gltfLoader().loadAsync(A('3d/models/cd_jewel_case.glb')),
     loadImg(A('img/discs/atlas.webp')),
     document.fonts.load('italic 62px Instrument').catch(() => {}),
+    gltfLoader().loadAsync(A('3d/models/psx_bookshelf.glb')).catch(() => null),
   ]);
   const proto = gltf.scene.getObjectByName('case');
   if (!proto) throw new Error('discs: no case in the model');
@@ -310,7 +323,7 @@ async function start(ui) {
   const tileUV = (t) => [((t % AC) * T + 1) / atlas.width, (Math.floor(t / AC) * T + 1) / atlas.height, (T - 2) / atlas.width, (T - 2) / atlas.height];
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xc4effd, 10, 10 + RADIUS * 1.1);   // the far side of the rack fades into the aqua band
+  scene.fog = new THREE.Fog(0xc4effd, 14, 14 + RADIUS * 1.1);   // the sides of the rack fade into the aqua band (set in layout)
   scene.add(new THREE.HemisphereLight(0xfff8ea, 0x8a8070, 1.5));
   const key = new THREE.DirectionalLight(0xfff1dc, 2.2); key.position.set(-3, 5, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0xdfeeff, 1.0); rim.position.set(4, 2, -5); scene.add(rim);
@@ -350,6 +363,24 @@ async function start(ui) {
   boxGeo.translate(...bb.getCenter(new THREE.Vector3()).toArray());
   const picker = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial(), N);
   picker.frustumCulled = false;
+  // where a case stands: its bottom on the board, its back against the painted back board
+  const seat = -bb.min.y + 0.004, deep = RADIUS - (BK.front - BK.back) * SX - bb.min.z + 0.01;
+
+  // the bookcases: one InstancedMesh (one draw call), a copy for every three columns. Scenery only: never picked
+  let shelves = null, shelfRel = null;
+  const shelfMesh = shelfGltf && (() => { let m = null; shelfGltf.scene.traverse((o) => { if (o.isMesh && !m) m = o; }); return m; })();
+  if (shelfMesh) {
+    shelfGltf.scene.updateMatrixWorld(true);
+    shelfRel = shelfMesh.matrixWorld.clone();
+    const mat = shelfMesh.material;
+    if (mat.map) { mat.map.magFilter = mat.map.minFilter = THREE.NearestFilter; mat.map.generateMipmaps = false; mat.map.anisotropy = 1; }
+    mat.metalness = 0; mat.roughness = 1;
+    shelves = new THREE.InstancedMesh(shelfMesh.geometry, mat, UNITS);
+    shelves.frustumCulled = false;
+    shelves.raycast = () => {};
+    rack.add(shelves);
+  }
+  const _s = new THREE.Vector3(SX, SY, SZ);
 
   const cases = ALBUMS.map((a) => ({ a, lift: 0, liftT: 0, out: 0, outT: 0, spin: 0, hero: null, m: new THREE.Matrix4() }));
 
@@ -411,6 +442,8 @@ async function start(ui) {
     cam.fov = L.fov; cam.aspect = W / H;
     cam.position.set(...L.cam); cam.lookAt(...L.look); cam.updateProjectionMatrix();
     cam.updateMatrixWorld(true);
+    const far = cam.position.distanceTo(_p.set(0, 0, 0)) + 1;   // fog starts just behind the front of the ring
+    scene.fog.near = far; scene.fog.far = far + RADIUS * 1.1;
     dirty = true;
     return true;
   }
@@ -474,11 +507,14 @@ async function start(ui) {
     tgt.set(ot.x, ot.y, 0.5).unproject(cam).sub(cam.position).normalize().multiplyScalar(ot.d).add(cam.position);
     for (const c of cases) {
       const i = c.a.i;
-      const phi = colOf(i) * STEP + ang;
+      const col = colOf(i), u = Math.floor(col / PER);
+      const phi = (u * PER + (PER - 1) / 2) * STEP + ang;     // the way its bookcase faces
+      const t = (col - u * PER - (PER - 1) / 2) * PITCH;       // left or right on the board
       const k = c.lift;
-      // on the rack: standing on its shelf of the ring, facing out
-      _p.set(Math.sin(phi) * RADIUS, TIER_Y[tierOf(i)] + 0.09 * k, Math.cos(phi) * RADIUS - RADIUS);
-      _p.addScaledVector(_v.set(Math.sin(phi), 0, Math.cos(phi)), 0.18 * k);
+      // on the rack: standing on its board of the bookcase, facing out
+      const sn = Math.sin(phi), cs = Math.cos(phi);
+      _p.set(sn * deep + cs * t, TIER_Y[tierOf(i)] + seat + 0.09 * k, cs * deep - sn * t - RADIUS);
+      _p.addScaledVector(_v.set(sn, 0, cs), 0.18 * k);
       _q.setFromAxisAngle(Y, phi);
       _q2.setFromAxisAngle(X, -0.12 * k); _q.multiply(_q2);
       const o = c.out;
@@ -506,6 +542,16 @@ async function start(ui) {
     }
     for (const pt of parts) pt.im.instanceMatrix.needsUpdate = true;
     picker.instanceMatrix.needsUpdate = true;
+    if (shelves) {
+      const r = RADIUS - BK.front * SX;
+      for (let u = 0; u < UNITS; u++) {
+        const th = (u * PER + (PER - 1) / 2) * STEP + ang;
+        _p.set(Math.sin(th) * r, 0, Math.cos(th) * r - RADIUS);
+        _q.setFromAxisAngle(Y, th - Math.PI / 2);              // the model's front (+x) out
+        shelves.setMatrixAt(u, _m.compose(_p, _q, _s).multiply(shelfRel));
+      }
+      shelves.instanceMatrix.needsUpdate = true;
+    }
   }
 
   function render() {
