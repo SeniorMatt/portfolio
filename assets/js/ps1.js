@@ -679,6 +679,21 @@ const WHEEL_FS = `
 }
 #endif
 `;
+// snow mode (html.snow, snow.js): the iPod turns Christmas red with a green click wheel and a cream centre
+// button. Only pale, grey parts of the texture are recoloured (the casing, the wheel); the dark bezel, the
+// labels and the live screen keep theirs. uXmas eases 0..1 so the switch is a quick fade, not a jump.
+const XMAS_FS = `
+{ vec3 c = gl_FragColor.rgb; float l = dot(c, vec3(.299, .587, .114));
+  float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+  float pale = smoothstep(0.32, 0.55, l) * (1.0 - smoothstep(0.08, 0.2, sat));
+  vec3 tint = vec3(0.74, 0.06, 0.10);
+#ifdef USE_MAP
+  float r2 = length(vMapUv - vec2(${f3(IPOD_UV.wc[0])}, ${f3(IPOD_UV.wc[1])}));
+  if (r2 < ${f3(IPOD_UV.wr)}) tint = r2 < ${f3(IPOD_UV.cr)} ? vec3(0.98, 0.90, 0.72) : vec3(0.05, 0.46, 0.18);
+#endif
+  gl_FragColor.rgb = mix(c, min(tint * l * 1.12, vec3(1.0)), pale * uXmas);
+}
+`;
 // the wheel's parts as UV directions (u grows towards MENU, v towards the back button)
 const WHEEL_DIR = { menu: [1, 0], play: [-1, 0], prev: [0, 1], next: [0, -1] };
 
@@ -739,11 +754,18 @@ function makeIpodGlb(ctx, gltf, opt) {
 
   /* click wheel feedback: uniforms on the body's material, eased in update() and drawn only while they move */
   const uGlow = new THREE.Vector4(1, 0, 0, 0), uPress = new THREE.Vector4(1, 0, 0, 0);
+  const isSnow = () => document.documentElement.classList.contains('snow');
+  const uXmas = { value: isSnow() ? 1 : 0 };
+  addEventListener('snowmode', () => {
+    const to = isSnow() ? 1 : 0, from = uXmas.value, t0 = performance.now();
+    const go = () => { const f = REDUCED ? 1 : Math.min(1, (performance.now() - t0) / 400); uXmas.value = from + (to - from) * f; kick(); if (f < 1) requestAnimationFrame(go); };
+    go();
+  });
   if (body && !Array.isArray(body.material)) {
     const bm = body.material;
     bm.onBeforeCompile = (sh) => {
-      sh.uniforms.uWGlow = { value: uGlow }; sh.uniforms.uWPress = { value: uPress };
-      sh.fragmentShader = 'uniform vec4 uWGlow;\nuniform vec4 uWPress;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + WHEEL_FS);
+      sh.uniforms.uWGlow = { value: uGlow }; sh.uniforms.uWPress = { value: uPress }; sh.uniforms.uXmas = uXmas;
+      sh.fragmentShader = 'uniform vec4 uWGlow;\nuniform vec4 uWPress;\nuniform float uXmas;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n' + XMAS_FS + WHEEL_FS);
     };
     bm.customProgramCacheKey = () => 'ipod-wheel';
     bm.needsUpdate = true;
