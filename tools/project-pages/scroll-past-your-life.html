@@ -2,49 +2,45 @@
   <!-- Photos: cloud-f (Flickr 18072340719) and grass-d (Flickr 18320861278), both CC0 via Openverse; see assets/img/CREDITS.txt -->
   <section class="sp-hero" aria-labelledby="sp-title">
     <img class="sp-sky" src="../assets/img/proj/scroll-sky.webp" alt="" width="1024" height="577">
-    <div class="sp-cols" aria-hidden="true">
-      <p>Game jam<br>GMTK 2026</p>
-      <p>Theme<br>Count Down</p>
-      <p>Made with friends<br>in 4 days</p>
-      <p>Play it<br>on itch.io</p>
+    <div class="sp-hero-text">
+      <p class="sp-kind">Game jam · GMTK 2026</p>
+      <h1 id="sp-title" class="sp-title"><span>scroll</span> <span>past your</span> <span>life</span></h1>
+      <p class="sp-line">Doom-scroll for five minutes. By the end you are eighty.</p>
+      <p class="sp-play"><a class="sp-btn" href="https://matthewo-0.itch.io/scroll-past-your-life">Play on itch.io</a></p>
     </div>
-    <p class="sp-kind">Game jam · GMTK 2026</p>
-    <h1 id="sp-title" class="sp-title"><span>scroll</span> <span>past your</span> <span>life</span></h1>
-    <p class="sp-badge sp-badge-1" aria-hidden="true">5<small>minutes</small></p>
-    <p class="sp-badge sp-badge-2" aria-hidden="true">80<small>years old</small></p>
     <figure class="sp-boy"><img src="../assets/img/jam-scroll.webp" alt="Scroll past your life: a tired boy staring at his phone" width="900" height="534"></figure>
   </section>
 
-  <p class="sp-strip" aria-hidden="true"><span>manage your brain rotting · doom-scroll · count down · manage your brain rotting · doom-scroll · count down ·</span></p>
-
-  <section class="sp-blue" aria-labelledby="sp-pitch">
-    <h2 id="sp-pitch" class="sp-pitch">Doom-scroll for five minutes. <em>By the end you are eighty.</em></h2>
-    <p class="sp-play"><a class="sp-btn" href="https://matthewo-0.itch.io/scroll-past-your-life">Play on itch.io</a></p>
-
-    <div class="sp-phones">
-      <figure class="sp-ph sp-ph-1"><img src="../assets/img/proj/scroll-3.webp" alt="The title screen on a red phone: Start and Credits" width="960" height="538" loading="lazy"></figure>
-      <figure class="sp-ph sp-ph-2"><img src="../assets/img/proj/scroll-2.webp" alt="A hand holding the phone with a food app open" width="960" height="539" loading="lazy"></figure>
-      <figure class="sp-ph sp-ph-3"><img src="../assets/img/proj/scroll-4.webp" alt="The phone showing chat messages" width="960" height="539" loading="lazy"></figure>
-      <figure class="sp-ph sp-ph-4"><img src="../assets/img/proj/scroll-5.webp" alt="The phone playing a short video" width="960" height="539" loading="lazy"></figure>
-    </div>
-
-    <div class="sp-how">
-      <p class="sp-how-h">Keep four things in balance with the apps on your phone: TakTok, News, Food, Settings.</p>
-      <ul class="sp-meters">
-        <li>boredom</li><li>fatigue</li><li>hunger</li><li>anxiety</li>
-      </ul>
-    </div>
-
-    <figure class="sp-room"><img src="../assets/img/jam-scroll-2.webp" alt="Scroll past your life, later in the game" width="900" height="505" loading="lazy"></figure>
-
+  <section class="sp-blue">
     <dl class="sp-facts">
       <div><dt>Jam</dt><dd>GMTK Game Jam 2026</dd></div>
       <div><dt>Team</dt><dd>me + friends</dd></div>
       <div><dt>Time</dt><dd>4 days</dd></div>
+      <div><dt>Made in</dt><dd>Godot, GDScript</dd></div>
     </dl>
 
-    <div class="sp-make">
-      <h2 id="sp-make-h" class="sp-make-h">how i made it</h2>
+    <div class="sp-what" aria-labelledby="sp-pitch">
+      <h2 id="sp-pitch" class="sp-h">What it is</h2>
+      <p>Doom-scroll for five minutes. By the end you are eighty. Keep four things in balance with the apps on your phone: TakTok, News, Food, Settings.</p>
+    </div>
+
+    <div class="sp-lights" role="list">
+      <figure class="sp-light" role="listitem">
+        <img src="../assets/img/proj/scroll-2.webp" alt="A hand holding the phone with a food app open" width="960" height="539" loading="lazy">
+        <figcaption>The phone has four apps: TakTok, News, Food, Settings.</figcaption>
+      </figure>
+      <figure class="sp-light" role="listitem">
+        <img src="../assets/img/jam-scroll-2.webp" alt="Scroll past your life, later in the game" width="900" height="505" loading="lazy">
+        <figcaption>Four meters: boredom, fatigue, hunger, anxiety.</figcaption>
+      </figure>
+      <figure class="sp-light" role="listitem">
+        <img src="../assets/img/proj/scroll-5.webp" alt="The phone playing a short video" width="960" height="539" loading="lazy">
+        <figcaption>Every TakTok video and news post is a resource file, so adding one is adding a file, not code.</figcaption>
+      </figure>
+    </div>
+
+    <div class="sp-make" aria-labelledby="sp-make-h">
+      <h2 id="sp-make-h" class="sp-h">How I made it</h2>
       <p class="sp-make-lede">With friends, in Godot with GDScript, in four days. My commit messages tell the story: “Day 3”, “4 hours til the end....”, “45 minutes”.</p>
       <ul class="sp-make-list">
         <li><b>One bar, four needs.</b> Each need is a small resource file with a name, a colour and an icon. They all grow their own coloured piece of the same bar. If the bar fills up, you fail. If the clock gets to zero first, you made it.</li>
@@ -58,6 +54,6 @@
   <section class="sp-grass" aria-label="Touch grass">
     <img src="../assets/img/proj/scroll-grass.webp" alt="" width="1024" height="680" loading="lazy">
     <p class="sp-touch" aria-hidden="true">touch grass</p>
-    <p class="sp-end"><a class="sp-btn sp-btn-blue" href="https://matthewo-0.itch.io/scroll-past-your-life">Play on itch.io</a></p>
+    <p class="sp-end"><a class="sp-btn" href="https://matthewo-0.itch.io/scroll-past-your-life">Play on itch.io</a></p>
   </section>
 </main>

@@ -10,14 +10,6 @@
 <link rel="stylesheet" href="../assets/css/project.css">
 <link rel="stylesheet" href="../assets/css/p-bit-it.css">
 <link rel="stylesheet" href="../assets/css/ps1.css">
-<!-- the 3D: ps1.js and its modules, and the .glb files it loads at once (fetched the way GLTFLoader fetches them) -->
-<link rel="modulepreload" href="../assets/js/vendor/three.module.min.js">
-<link rel="modulepreload" href="../assets/js/ps1.js">
-<link rel="modulepreload" href="../assets/js/ipod.js">
-<link rel="modulepreload" href="../assets/js/gltf.js">
-<link rel="modulepreload" href="../assets/js/vendor/addons/loaders/GLTFLoader.js">
-<link rel="modulepreload" href="../assets/js/vendor/addons/libs/meshopt_decoder.module.js">
-<link rel="preload" href="../assets/3d/models/ipod_sf.glb" as="fetch" crossorigin>
 </head>
 <body class="pp" data-page="bit-it">
 
@@ -32,6 +24,7 @@
 
 <main class="projpage p-bit-it" data-vibe="H">
   <section class="bi-hero" aria-labelledby="bi-title">
+    <div class="dither-field" aria-hidden="true" data-cell="6" data-dot="3" data-radius="120" data-bg="#2a2927" data-dim="#4a4842" data-ink="#e9e4d4"><canvas></canvas></div>
     <div class="bi-hud" aria-hidden="true"><span>1P</span><span>Steam game · in development</span><span>2P</span></div>
     <p class="bi-kind pj-vh">Steam game · in development</p>
     <h1 id="bi-title" class="bi-logo"><img src="../assets/img/bitit-logo.webp" alt="Bit It" width="900" height="515"></h1>
@@ -42,18 +35,18 @@
     </p>
   </section>
 
-  <section class="bi-split" aria-label="Two players">
-    <div class="bi-half bi-p1">
-      <p class="bi-big" aria-hidden="true">1P</p>
-      <figure class="bi-frame"><img src="../assets/img/bitit-1.webp" alt="Bit It: a staircase of blocks in the rain" width="900" height="506" loading="lazy"></figure>
-      <p class="bi-say">Grab a friend</p>
-    </div>
-    <div class="bi-half bi-p2">
-      <p class="bi-big" aria-hidden="true">2P</p>
-      <figure class="bi-frame"><img src="../assets/img/bitit-6.webp" alt="A Bit It level of block towers, colours swapped" width="900" height="506" loading="lazy"></figure>
-      <p class="bi-say">Work as a team</p>
-    </div>
-    <p class="bi-together"><span>You only get through together.</span><span class="bi-together-inv" aria-hidden="true">You only get through together.</span></p>
+  <section class="bi-facts" aria-label="Facts">
+    <dl>
+      <div><dt>Genre</dt><dd>co-op platformer</dd></div>
+      <div><dt>Players</dt><dd>2</dd></div>
+      <div><dt>Engine</dt><dd>Godot 4 · C#</dd></div>
+      <div><dt>Status</dt><dd>coming soon on Steam</dd></div>
+    </dl>
+  </section>
+
+  <section class="bi-what" aria-labelledby="bi-what-h">
+    <h2 id="bi-what-h" class="bi-h2">What it is</h2>
+    <p class="bi-lede">A two-player platformer in a one-bit world. You only get through together. Made in Godot 4 with C#, and the demo is out on Steam.</p>
   </section>
 
   <section class="bi-trailer" aria-labelledby="bi-trailer-h">
@@ -61,46 +54,45 @@
     <div class="bi-frame bi-frame-lg">
       <video controls preload="none" poster="../assets/video/bit-it-poster.jpg" width="1280" height="720"><source src="../assets/video/bit-it-trailer.mp4" type="video/mp4"></video>
     </div>
-  </section>
-
-  <section class="bi-cards" aria-labelledby="bi-cards-h">
-    <h2 id="bi-cards-h" class="bi-h2">From the trailer</h2>
-    <ol class="bi-grid">
-      <li><figure class="bi-frame"><img src="../assets/img/proj/bitit-t01.webp" alt="Grab a friend" width="960" height="540" loading="lazy"></figure><span>01 Grab a friend</span></li>
-      <li><figure class="bi-frame"><img src="../assets/img/proj/bitit-t07.webp" alt="Fly around" width="960" height="540" loading="lazy"></figure><span>02 Fly around</span></li>
-      <li><figure class="bi-frame"><img src="../assets/img/proj/bitit-t13.webp" alt="Work as a team" width="960" height="540" loading="lazy"></figure><span>03 Work as a team</span></li>
-      <li><figure class="bi-frame"><img src="../assets/img/proj/bitit-t20.webp" alt="Get ready for challenges" width="960" height="540" loading="lazy"></figure><span>04 Get ready for challenges</span></li>
-    </ol>
-  </section>
-
-  <section class="bi-stats" aria-labelledby="bi-stats-h">
-    <div class="bi-box">
-      <h2 id="bi-stats-h" class="bi-h2">Status</h2>
-      <dl>
-        <div><dt>Genre</dt><dd>co-op platformer</dd></div>
-        <div><dt>Players</dt><dd>2</dd></div>
-        <div><dt>Engine</dt><dd>Godot 4 · C#</dd></div>
-        <div><dt>Status</dt><dd>coming soon on Steam</dd></div>
-      </dl>
-    </div>
+    <ul class="bi-hl">
+      <li>
+        <figure class="bi-frame"><img src="../assets/img/bitit-1.webp" alt="Bit It: a staircase of blocks in the rain" width="900" height="506" loading="lazy"></figure>
+        <h3>Grab a friend</h3>
+        <p>Two players, one world. You only get through together.</p>
+      </li>
+      <li>
+        <figure class="bi-frame"><img src="../assets/img/bitit-2.webp" alt="Bit It level with ladders and towers in the rain" width="900" height="506" loading="lazy"></figure>
+        <h3>Hits feel like hits</h3>
+        <p>Hits slow time, shake the camera and knock back based on how strong the shot is.</p>
+      </li>
+      <li>
+        <figure class="bi-frame"><img src="../assets/img/bitit-5.webp" alt="Bit It co-op puzzle room" width="900" height="506" loading="lazy"></figure>
+        <h3>Work as a team</h3>
+        <p>Each level gives a power: hook, jetpack, shoot, scale or upside-down.</p>
+      </li>
+    </ul>
   </section>
 
   <section class="bi-make" aria-labelledby="bi-make-h">
     <h2 id="bi-make-h" class="bi-h2">How it’s made</h2>
     <p class="bi-make-lede">Godot 4 and C#. The whole game renders at 640×360 and scales up in whole steps, so every pixel stays sharp. The log below is from my devlog.</p>
     <ol class="bi-log">
-      <li><b>Jun 2025</b><p>First commit.</p></li>
       <li><b>Mar 2026</b><p>100 wishlists. Locking the game to 640×360 made a simple resolution setting surprisingly hard. I learned shaders: the shockwave effect alone took me about three days. Hits now slow time, shake the camera and knock back based on how strong the shot is. For that I had to rewrite the whole player, because I hadn’t used deltaTime from the start.</p></li>
       <li><b>Jun 2026</b><p>The demo came out on Steam on 6 June. Steam Next Fest took it to 200 wishlists.</p></li>
       <li><b>Jul 2026</b><p>The grappling hook. Its rope wraps around objects, and that was a lot harder than I expected.</p></li>
       <li><b>Sep 2026</b><p>A player from Reddit wrote an 18-page essay about the demo, plus a 20-minute commentary. I fixed a lot because of it. “I guess now I see how important playtest can be.” Steam multiplayer started working, across Windows and Linux. 300 wishlists.</p></li>
-      <li><b>Oct 2026</b><p>Emotes with a picking wheel for controllers, smear frames, and Steam achievements with hand-drawn icons.</p></li>
     </ol>
-    <div class="bi-box bi-make-code">
+    <details class="bi-notes">
+      <summary>All notes</summary>
+      <ol class="bi-log">
+      <li><b>Jun 2025</b><p>First commit.</p></li>
+      <li><b>Oct 2026</b><p>Emotes with a picking wheel for controllers, smear frames, and Steam achievements with hand-drawn icons.</p></li>
+      </ol>
+      <div class="bi-box bi-make-code">
       <h3 class="bi-h2">Under the hood</h3>
       <p>The player is a state machine for the body (idle, walk, jump, fall, sleep) plus one ability slot for the level’s power: hook, jetpack, shoot, scale or upside-down. Input, sound, camera, particles and emotes each live in their own small controller, so the player script doesn’t grow into one giant file.</p>
     </div>
-    <div class="bi-feel" role="group" aria-labelledby="bi-feel-h">
+      <div class="bi-feel" role="group" aria-labelledby="bi-feel-h">
       <h3 id="bi-feel-h" class="bi-h2">Game feel</h3>
       <p class="bi-feel-lede">How I make a hit feel like a hit. Open a card.</p>
       <div class="bi-cards-f">
@@ -146,18 +138,17 @@
         </details>
       </div>
     </div>
+    </details>
   </section>
 
-  <section class="bi-shots" aria-label="Screenshots">
-    <figure class="bi-frame"><img src="../assets/img/bitit-2.webp" alt="Bit It level with ladders and towers in the rain" width="900" height="506" loading="lazy"></figure>
-    <figure class="bi-frame"><img src="../assets/img/bitit-3.webp" alt="Bit It cutscene: a character says Hey… Dudes" width="900" height="506" loading="lazy"></figure>
-    <figure class="bi-frame"><img src="../assets/img/bitit-5.webp" alt="Bit It co-op puzzle room" width="900" height="506" loading="lazy"></figure>
+  <section class="bi-end" aria-label="Links">
     <p class="bi-links bi-links-end">
       <a class="bi-btn" href="https://store.steampowered.com/app/4069270/">Wishlist on Steam</a>
       <a class="bi-btn bi-btn-alt" href="https://store.steampowered.com/app/4672550/">Demo on Steam</a>
     </p>
   </section>
 </main>
+<script src="../assets/js/dither.js" defer></script>
 
 <nav class="proj-next" aria-label="More work">
   <a href="../index.html#work">← All work</a>

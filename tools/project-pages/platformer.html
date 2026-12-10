@@ -18,19 +18,30 @@
       <div class="pad3d ps1" data-model="gamepad" aria-label="My Xbox 360 controller in 3D. Drag to turn it."><img src="../assets/img/gamepad.webp" alt="My white Xbox 360 controller" width="888" height="645" loading="lazy"></div>
     </div>
 
-    <dl class="pf-facts">
-      <div><dt>Kind</dt><dd>prototype</dd></div>
-      <div><dt>Feel</dt><dd>3D platforming</dd></div>
-    </dl>
+  </section>
+
+
+  <dl class="pf-facts" aria-label="Facts">
+    <div><dt>Kind</dt><dd>prototype</dd></div>
+    <div><dt>Engine</dt><dd>Godot 4, C#</dd></div>
+    <div><dt>Started</dt><dd>11 Oct 2026</dd></div>
+    <div><dt>Took</dt><dd>about a month</dd></div>
+    <div><dt>Feel</dt><dd>3D platforming</dd></div>
+  </dl>
+
+  <section class="pf-what" aria-labelledby="pf-what-h">
+    <div class="pf-col">
+      <h2 id="pf-what-h" class="pf-h2">What it is</h2>
+      <p class="pf-lede">A small 3D platformer test in Godot 4 with C#, with Mario 64’s moves on top. It began as a two-day remake of Celeste’s little movement tricks and grew into a month of work.</p>
+    </div>
   </section>
 
   <section class="pf-build" aria-labelledby="pf-build-h">
     <div class="pf-col">
       <p class="pf-kind">Notes</p>
       <h2 id="pf-build-h" class="pf-h2">How I built it</h2>
-      <p class="pf-lede">On 11 October 2026 I gave myself two days to remake all the little Celeste movement tricks. The two days became a month, and the test grew into this: a small 3D platformer in Godot 4 with C#, with Mario 64’s moves on top.</p>
       <p>I had been reading the open-source C# code of <b>Celeste 64</b>, the 3D game the Celeste team made. In my words from that week: “it feels so great to just read the way the game’s built in the language you already understand.”</p>
-      <p class="pf-hint">Every card below is one idea. Open the ones you like. The numbers are the real ones from my code.</p>
+      <p class="pf-hint">Five ideas first. Open the ones you like. The numbers are the real ones from my code.</p>
     </div>
 
     <figure class="pf-diagram">
@@ -86,12 +97,7 @@
       <figcaption>All nine states. Clouds are in the air, the rest are on the grass.</figcaption>
     </figure>
 
-    <!-- ===== the state machine ===== -->
-    <div class="pf-group" role="group" aria-labelledby="pf-g1">
-      <div class="pf-group-head">
-        <h3 id="pf-g1" class="pf-h3">The state machine</h3>
-        <p>How the code is put together, and why a new move is easy to add.</p>
-      </div>
+    <div class="pf-group" role="group" aria-label="Main ideas">
       <div class="pf-cards">
         <details class="pf-card">
           <summary><span class="pf-sum">One move, one small class</span><span class="pf-tag">9 states</span></summary>
@@ -103,6 +109,88 @@
             </dl>
           </div>
         </details>
+
+        <details class="pf-card">
+          <summary><span class="pf-sum">Freeze frames</span><span class="pf-tag">0.05 s</span></summary>
+          <div class="pf-body">
+            <dl class="pf-trick">
+              <dt>What it is</dt><dd>The whole game stops for a split second when you dash.</dd>
+              <dt>How I did it</dt><dd>Time scale goes to 0 for 0.05 s, then back to 1. The timer ignores the time scale, so it still runs out. A super dash freezes a second time.</dd>
+              <dt>Why it feels better</dt><dd>That tiny pause makes the dash hit hard, like an impact.</dd>
+            </dl>
+            <figure class="pf-code pf-snip">
+              <figcaption>Player.cs <span>· from my code</span></figcaption>
+<pre><code><span class="k">public async</span> <span class="t">Task</span> FreezeFrame(<span class="k">float</span> time)
+{
+    Engine.TimeScale = <span class="n">0</span>;
+    <span class="k">await</span> ToSignal(GetTree().CreateTimer(time, <span class="k">true</span>, <span class="k">false</span>, <span class="k">true</span>), <span class="s">"timeout"</span>);
+    Engine.TimeScale = <span class="n">1</span>;
+}</code></pre>
+            </figure>
+          </div>
+        </details>
+
+        <details class="pf-card">
+          <summary><span class="pf-sum">Coyote time</span><span class="pf-tag">0.25 s</span></summary>
+          <div class="pf-body">
+            <dl class="pf-trick">
+              <dt>What it is</dt><dd>You can still jump for a moment after you walk off a ledge, like a cartoon coyote.</dd>
+              <dt>How I did it</dt><dd>While you stand on the floor a timer stays full. In the air it counts down. As soon as you jump I set it to 0, so it can’t give you a free second jump.</dd>
+              <dt>Why it feels better</dt><dd>Jumping a tiny bit late at the edge still works, like you meant it to.</dd>
+            </dl>
+            <div class="pf-tl" role="img" aria-label="Timeline: on the ground, then the ledge, then 0.25 seconds where jump still works, then falling.">
+              <span class="pf-tl-a">ground</span><span class="pf-tl-b">0.25 s</span><span class="pf-tl-c">falling</span><i class="pf-tl-head"></i>
+            </div>
+            <p class="pf-tl-cap">The ledge is where green turns blue. Inside the blue part, jump still works.</p>
+            <figure class="pf-code pf-snip">
+              <figcaption>PlayerFallState.cs <span>· from my code</span></figcaption>
+<pre><code><span class="k">public override void</span> _PhysicsProcess(<span class="k">double</span> delta)
+{
+    <span class="k">base</span>._PhysicsProcess(delta);
+    <span class="k">if</span> (_player.IsOnFloor()) CoyoteTime = _player.CoyoteTime;
+    <span class="k">if</span> (CoyoteTime &gt; <span class="n">0</span>) CoyoteTime -= (<span class="k">float</span>)delta;
+}</code></pre>
+            </figure>
+          </div>
+        </details>
+
+        <details class="pf-card">
+          <summary><span class="pf-sum">Triple jump</span><span class="pf-tag">15 · 20 · 25</span></summary>
+          <div class="pf-body">
+            <dl class="pf-trick">
+              <dt>What it is</dt><dd>Jump again right as you land, and each jump goes higher, up to three.</dd>
+              <dt>How I did it</dt><dd>Each jump in a row adds 5 to the jump speed. Landing normally goes through Idle, which resets the count. But a buffered jump goes straight from Fall to Jump and skips Idle, so the count keeps going.</dd>
+              <dt>Why it feels better</dt><dd>It rewards rhythm. Each jump has its own animation and its own puff.</dd>
+            </dl>
+            <figure class="pf-code pf-snip">
+              <figcaption>PlayerJumpState.cs <span>· from my code</span></figcaption>
+<pre><code>JumpCount = Mathf.Clamp((JumpCount + <span class="n">1</span>) % <span class="n">4</span>, <span class="n">1</span>, <span class="n">3</span>);</code></pre>
+            </figure>
+          </div>
+        </details>
+
+        <details class="pf-card">
+          <summary><span class="pf-sum">Ground pound</span><span class="pf-tag">0.4 s hang</span></summary>
+          <div class="pf-body">
+            <dl class="pf-trick">
+              <dt>What it is</dt><dd>Stop in the air, then slam straight down. Jump right after for an extra-high jump.</dd>
+              <dt>How I did it</dt><dd>You hang still for 0.4 s, then fall at 100. The landing shakes the camera and bursts particles. Jump as you land and it starts at 32, more than twice a first jump. It also gives back your dash and double jump.</dd>
+              <dt>Why it feels better</dt><dd>The short hang lets you aim, and the slam feels heavy because of it.</dd>
+            </dl>
+          </div>
+        </details>
+
+      </div>
+    </div>
+
+    <details class="pf-all">
+      <summary>All notes<span>the rest of the tricks, and what I would change</span></summary>
+    <div class="pf-group pf-sub" role="group" aria-labelledby="pf-g1">
+      <div class="pf-group-head">
+        <h3 id="pf-g1" class="pf-h3">The state machine</h3>
+        <p>How the code is put together, and why a new move is easy to add.</p>
+      </div>
+      <div class="pf-cards">
 
         <details class="pf-card">
           <summary><span class="pf-sum">Each state picks its own way out</span><span class="pf-tag">first yes wins</span></summary>
@@ -155,32 +243,12 @@
       </div>
     </div>
 
-    <!-- ===== feel ===== -->
-    <div class="pf-group" role="group" aria-labelledby="pf-g2">
+    <div class="pf-group pf-sub" role="group" aria-labelledby="pf-g2">
       <div class="pf-group-head">
         <h3 id="pf-g2" class="pf-h3">Feel</h3>
         <p>The little things that make a jump feel like a jump.</p>
       </div>
       <div class="pf-cards">
-        <details class="pf-card">
-          <summary><span class="pf-sum">Freeze frames</span><span class="pf-tag">0.05 s</span></summary>
-          <div class="pf-body">
-            <dl class="pf-trick">
-              <dt>What it is</dt><dd>The whole game stops for a split second when you dash.</dd>
-              <dt>How I did it</dt><dd>Time scale goes to 0 for 0.05 s, then back to 1. The timer ignores the time scale, so it still runs out. A super dash freezes a second time.</dd>
-              <dt>Why it feels better</dt><dd>That tiny pause makes the dash hit hard, like an impact.</dd>
-            </dl>
-            <figure class="pf-code pf-snip">
-              <figcaption>Player.cs <span>· from my code</span></figcaption>
-<pre><code><span class="k">public async</span> <span class="t">Task</span> FreezeFrame(<span class="k">float</span> time)
-{
-    Engine.TimeScale = <span class="n">0</span>;
-    <span class="k">await</span> ToSignal(GetTree().CreateTimer(time, <span class="k">true</span>, <span class="k">false</span>, <span class="k">true</span>), <span class="s">"timeout"</span>);
-    Engine.TimeScale = <span class="n">1</span>;
-}</code></pre>
-            </figure>
-          </div>
-        </details>
 
         <details class="pf-card">
           <summary><span class="pf-sum">Camera shake</span><span class="pf-tag">trauma²</span></summary>
@@ -261,36 +329,12 @@
       </div>
     </div>
 
-    <!-- ===== fair ===== -->
-    <div class="pf-group" role="group" aria-labelledby="pf-g3">
+    <div class="pf-group pf-sub" role="group" aria-labelledby="pf-g3">
       <div class="pf-group-head">
         <h3 id="pf-g3" class="pf-h3">Small tricks that make it fair</h3>
         <p>You don’t notice them when they work. You notice when they’re missing.</p>
       </div>
       <div class="pf-cards">
-        <details class="pf-card">
-          <summary><span class="pf-sum">Coyote time</span><span class="pf-tag">0.25 s</span></summary>
-          <div class="pf-body">
-            <dl class="pf-trick">
-              <dt>What it is</dt><dd>You can still jump for a moment after you walk off a ledge, like a cartoon coyote.</dd>
-              <dt>How I did it</dt><dd>While you stand on the floor a timer stays full. In the air it counts down. As soon as you jump I set it to 0, so it can’t give you a free second jump.</dd>
-              <dt>Why it feels better</dt><dd>Jumping a tiny bit late at the edge still works, like you meant it to.</dd>
-            </dl>
-            <div class="pf-tl" role="img" aria-label="Timeline: on the ground, then the ledge, then 0.25 seconds where jump still works, then falling.">
-              <span class="pf-tl-a">ground</span><span class="pf-tl-b">0.25 s</span><span class="pf-tl-c">falling</span><i class="pf-tl-head"></i>
-            </div>
-            <p class="pf-tl-cap">The ledge is where green turns blue. Inside the blue part, jump still works.</p>
-            <figure class="pf-code pf-snip">
-              <figcaption>PlayerFallState.cs <span>· from my code</span></figcaption>
-<pre><code><span class="k">public override void</span> _PhysicsProcess(<span class="k">double</span> delta)
-{
-    <span class="k">base</span>._PhysicsProcess(delta);
-    <span class="k">if</span> (_player.IsOnFloor()) CoyoteTime = _player.CoyoteTime;
-    <span class="k">if</span> (CoyoteTime &gt; <span class="n">0</span>) CoyoteTime -= (<span class="k">float</span>)delta;
-}</code></pre>
-            </figure>
-          </div>
-        </details>
 
         <details class="pf-card">
           <summary><span class="pf-sum">Jump buffer</span><span class="pf-tag">0.25 s</span></summary>
@@ -381,27 +425,12 @@
       </div>
     </div>
 
-    <!-- ===== moves ===== -->
-    <div class="pf-group" role="group" aria-labelledby="pf-g4">
+    <div class="pf-group pf-sub" role="group" aria-labelledby="pf-g4">
       <div class="pf-group-head">
         <h3 id="pf-g4" class="pf-h3">Mario 64 moves</h3>
         <p>The moves I wanted to feel in my own hands.</p>
       </div>
       <div class="pf-cards">
-        <details class="pf-card">
-          <summary><span class="pf-sum">Triple jump</span><span class="pf-tag">15 · 20 · 25</span></summary>
-          <div class="pf-body">
-            <dl class="pf-trick">
-              <dt>What it is</dt><dd>Jump again right as you land, and each jump goes higher, up to three.</dd>
-              <dt>How I did it</dt><dd>Each jump in a row adds 5 to the jump speed. Landing normally goes through Idle, which resets the count. But a buffered jump goes straight from Fall to Jump and skips Idle, so the count keeps going.</dd>
-              <dt>Why it feels better</dt><dd>It rewards rhythm. Each jump has its own animation and its own puff.</dd>
-            </dl>
-            <figure class="pf-code pf-snip">
-              <figcaption>PlayerJumpState.cs <span>· from my code</span></figcaption>
-<pre><code>JumpCount = Mathf.Clamp((JumpCount + <span class="n">1</span>) % <span class="n">4</span>, <span class="n">1</span>, <span class="n">3</span>);</code></pre>
-            </figure>
-          </div>
-        </details>
 
         <details class="pf-card">
           <summary><span class="pf-sum">Double jump</span><span class="pf-tag">once per air</span></summary>
@@ -436,16 +465,6 @@
           </div>
         </details>
 
-        <details class="pf-card">
-          <summary><span class="pf-sum">Ground pound</span><span class="pf-tag">0.4 s hang</span></summary>
-          <div class="pf-body">
-            <dl class="pf-trick">
-              <dt>What it is</dt><dd>Stop in the air, then slam straight down. Jump right after for an extra-high jump.</dd>
-              <dt>How I did it</dt><dd>You hang still for 0.4 s, then fall at 100. The landing shakes the camera and bursts particles. Jump as you land and it starts at 32, more than twice a first jump. It also gives back your dash and double jump.</dd>
-              <dt>Why it feels better</dt><dd>The short hang lets you aim, and the slam feels heavy because of it.</dd>
-            </dl>
-          </div>
-        </details>
 
         <details class="pf-card">
           <summary><span class="pf-sum">Dash and super dash</span><span class="pf-tag">0.2 s</span></summary>
@@ -460,8 +479,7 @@
       </div>
     </div>
 
-    <!-- ===== next time ===== -->
-    <div class="pf-group" role="group" aria-labelledby="pf-g5">
+    <div class="pf-group pf-sub" role="group" aria-labelledby="pf-g5">
       <div class="pf-group-head">
         <h3 id="pf-g5" class="pf-h3">What I’d change next time</h3>
         <p>Most of these I already fixed in the <a href="movement.html">Movement</a> project a month later.</p>
@@ -489,5 +507,7 @@
         </details>
       </div>
     </div>
+
+    </details>
   </section>
 </main>

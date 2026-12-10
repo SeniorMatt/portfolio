@@ -11,44 +11,45 @@
       <img src="../assets/img/proj/blenda-cover.webp" alt="Blend'a Maniac title screen with angry fruit" width="1400" height="1060">
       <span class="bm-tape bm-tape-a" aria-hidden="true"></span><span class="bm-tape bm-tape-b" aria-hidden="true"></span>
     </figure>
-
-    <p class="bm-sticker bm-st-days" aria-hidden="true">7<small>days</small></p>
-    <p class="bm-sticker bm-st-team" aria-hidden="true">4<small>people</small></p>
     <p class="bm-play"><a class="bm-btn" href="https://matthewo-0.itch.io/blenda-maniac">Play on itch.io</a></p>
+  </section>
+
+  <section class="bm-facts-wrap" aria-label="Facts">
+    <dl class="bm-facts">
+      <div><dt>Jam</dt><dd>Juniper Dev Jam</dd></div>
+      <div><dt>Team</dt><dd>4 people</dd></div>
+      <div><dt>Time</dt><dd>7 days</dd></div>
+      <div><dt>Engine</dt><dd>Godot</dd></div>
+    </dl>
   </section>
 
   <section class="bm-how" aria-labelledby="bm-how-h">
     <div class="bm-note">
-      <h2 id="bm-how-h" class="bm-note-h">A Blend’em Up, inspired by Vampire Survivors</h2>
-      <ul>
-        <li>Spin to survive waves of fruit.</li>
-        <li>Smash them with your <b>Lid</b>.</li>
-        <li>Beat them with your <b>Cable</b>.</li>
-        <li>Keep the <b class="bm-juice">JUICE</b> meter up. Run out and you lose.</li>
-        <li>After each wave, pick 1 of 3 upgrades.</li>
-      </ul>
+      <h2 id="bm-how-h" class="bm-note-h">What it is: a Blend’em Up, inspired by Vampire Survivors</h2>
+      <p>Spin to survive waves of fruit. Smash them with your <b>Lid</b>, beat them with your <b>Cable</b>, and keep the <b class="bm-juice">JUICE</b> meter up. Run out and you lose. After each wave, pick 1 of 3 upgrades.</p>
     </div>
 
-    <figure class="bm-photo bm-shot-1">
-      <img src="../assets/img/jam-blenda-2.webp" alt="Blend'a Maniac gameplay" width="900" height="506" loading="lazy">
-      <span class="bm-tape bm-tape-c" aria-hidden="true"></span>
-      <figcaption>pick 1 of 3</figcaption>
-    </figure>
-    <figure class="bm-photo bm-shot-2">
-      <img src="../assets/img/proj/blenda-2.webp" alt="The blender spinning on a red and white checkered floor, fruit all around" width="960" height="540" loading="lazy">
-      <span class="bm-tape bm-tape-a" aria-hidden="true"></span>
-      <figcaption>spin!</figcaption>
-    </figure>
-    <figure class="bm-photo bm-shot-3">
-      <img src="../assets/img/proj/blenda-5.webp" alt="Game over screen: you've lost :&lt; Your score is 1800" width="960" height="540" loading="lazy">
-      <span class="bm-tape bm-tape-b" aria-hidden="true"></span>
-      <figcaption>you’ve lost :&lt;</figcaption>
-    </figure>
+    <div class="bm-shots">
+      <figure class="bm-photo">
+        <img src="../assets/img/jam-blenda-2.webp" alt="Blend'a Maniac gameplay" width="900" height="506" loading="lazy">
+        <span class="bm-tape bm-tape-c" aria-hidden="true"></span>
+        <figcaption>pick 1 of 3</figcaption>
+      </figure>
+      <figure class="bm-photo">
+        <img src="../assets/img/proj/blenda-2.webp" alt="The blender spinning on a red and white checkered floor, fruit all around" width="960" height="540" loading="lazy">
+        <span class="bm-tape bm-tape-c" aria-hidden="true"></span>
+        <figcaption>spin!</figcaption>
+      </figure>
+      <figure class="bm-photo">
+        <img src="../assets/img/proj/blenda-5.webp" alt="Game over screen: you've lost :&lt; Your score is 1800" width="960" height="540" loading="lazy">
+        <span class="bm-tape bm-tape-c" aria-hidden="true"></span>
+        <figcaption>you’ve lost :&lt;</figcaption>
+      </figure>
+    </div>
   </section>
 
   <section class="bm-make" aria-labelledby="bm-make-h">
     <div class="bm-note bm-make-note">
-      <span class="bm-tape bm-tape-a" aria-hidden="true"></span>
       <h2 id="bm-make-h" class="bm-note-h">How we made it</h2>
       <ul>
         <li>My first time writing GDScript, and my first 3D game.</li>
@@ -57,8 +58,8 @@
         <li>EroAxe made the blender itself: the model, the rig and the animations.</li>
       </ul>
     </div>
-    <div class="bm-recipe">
-      <span class="bm-tape bm-tape-b" aria-hidden="true"></span>
+    <details class="bm-recipe">
+      <summary class="bm-recipe-sum">All notes: the recipe for each wave</summary>
       <h3 class="bm-recipe-h">Recipe for wave <i>n</i></h3>
       <ul class="bm-recipe-list">
         <li><b>3 × n</b> blueberries</li>
@@ -68,7 +69,7 @@
       </ul>
       <p>Every 4th wave is a big one: twice the blueberries, apples and bananas, plus melons. Fruit also gets tougher and hits harder as the waves go up.</p>
       <p class="bm-recipe-note">Each upgrade is its own small resource file (lid damage, lasso range, juice magnet, black hole…), so adding one didn’t mean touching the code.</p>
-    </div>
+    </details>
   </section>
 
   <section class="bm-crew" aria-labelledby="bm-crew-h">
@@ -78,12 +79,6 @@
         <li>MatthewO_0</li><li>HM_Arabic404</li><li>METALmettle</li><li>EroAxe</li>
       </ul>
     </div>
-    <dl class="bm-facts">
-      <div><dt>Jam</dt><dd>Juniper Dev Jam</dd></div>
-      <div><dt>Team</dt><dd>4 people</dd></div>
-      <div><dt>Time</dt><dd>7 days</dd></div>
-      <div><dt>Engine</dt><dd>Godot</dd></div>
-    </dl>
     <p class="bm-play bm-play-end"><a class="bm-btn" href="https://matthewo-0.itch.io/blenda-maniac">Play on itch.io</a></p>
   </section>
 </main>

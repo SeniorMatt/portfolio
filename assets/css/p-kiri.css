@@ -113,3 +113,18 @@
   .p-kiri .ki-spec div { grid-template-columns: 1fr; gap: 0; padding: .3em 0; }
   .p-kiri .ki-screen { outline-width: 6px; box-shadow: 0 0 0 8px #2b251d; }
 }
+
+/* ---------- skeleton additions ---------- */
+.p-kiri .ki-term { margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+.p-kiri .ki-notes { margin-top: 1rem; }
+.p-kiri .ki-notes > summary { cursor: pointer; color: #8fc4ff; margin-bottom: .6rem; }
+.p-kiri .ki-notes > summary:focus-visible { outline: 2px dashed var(--amber); outline-offset: 3px; }
+.p-kiri .ki-links { padding: 0 clamp(1rem, 4vw, 3rem) clamp(3rem, 7vw, 5rem); max-width: 1040px; margin: 0 auto; }
+.p-kiri .ki-gh { margin-top: 0; }
+.p-kiri .ki-video { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+.p-kiri .ki-credit { font-size: 1rem; }
+.p-kiri .ki-bios-menu a, .p-kiri .ki-bios-keys > * { min-height: 1.6em; }
+@media (max-width: 720px) {
+  .p-kiri .ki-bios-menu a { padding: .3em 1rem; }
+  .p-kiri .ki-bios-keys { font-size: 1.3rem; }
+}

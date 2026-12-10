@@ -41,25 +41,16 @@
     </div>
   </section>
 
-  <section class="ki-term" id="ki-term" aria-labelledby="ki-term-h">
+  <section class="ki-term ki-what" id="ki-term" aria-labelledby="ki-term-h">
     <div class="ki-konsole">
-      <h2 id="ki-term-h" class="ki-konsole-bar">~/kiri : bash — Konsole</h2>
+      <h2 id="ki-term-h" class="ki-konsole-bar">What it is · ~/kiri : bash — Konsole</h2>
       <div class="ki-konsole-body">
-        <p><span class="ki-ps">~ $</span> git clone <a href="https://github.com/SeniorMatt/kiri">https://github.com/SeniorMatt/kiri</a></p>
         <p><span class="ki-ps">~ $</span> cat kiri/README</p>
         <p class="ki-out">Windows sit on an endless strip that you scroll sideways. It started as a fork of Karousel, and I keep working on it.</p>
         <p><span class="ki-ps">~ $</span> <span class="ki-dim"># I also contributed to KDE Plasma itself</span></p>
         <p class="ki-out">plasma-desktop !4081 “Fixed HJKL navigation in Kickoff.” <a href="https://invent.kde.org/plasma/plasma-desktop/-/merge_requests/4081">My merge request →</a></p>
-        <p><span class="ki-ps">~ $</span> <span class="ki-dim"># how it's built</span></p>
-        <p class="ki-out">The tiling itself is a KWin script in TypeScript. The overview, touchpad gestures, animations and rounded focus rings are KWin effects, some of them in C++, built against your own KWin.</p>
-        <p><span class="ki-ps">~ $</span> niri2kiri ~/.config/niri/config.kdl --apply</p>
-        <p class="ki-out">Coming from niri? This brings your settings over. <code>kiri-mode toggle</code> switches back to plain Plasma.</p>
-        <p><span class="ki-ps">~ $</span> <span class="ki-dim"># where to get it</span></p>
-        <p class="ki-out">The AUR (kwin-kiri, packaged by Joaquim Monteiro), a NixOS flake, or a lite version on the KDE Store. It checks for updates once a day.</p>
-        <p><span class="ki-ps">~ $</span> <span class="ki-cursor" aria-hidden="true">█</span></p>
       </div>
     </div>
-    <p class="ki-gh"><a class="ki-btn" href="https://github.com/SeniorMatt/kiri">See on GitHub</a></p>
   </section>
 
   <section class="ki-video" id="ki-video" aria-labelledby="ki-video-h">
@@ -67,5 +58,27 @@
     <div class="ki-monitor">
       <video data-loop-clip muted loop playsinline preload="none" controls poster="../assets/video/kiri.jpg" width="1280" height="720"><source src="../assets/video/kiri.mp4" type="video/mp4"></video>
     </div>
+  </section>
+
+  <section class="ki-term ki-how" aria-labelledby="ki-how-h">
+    <div class="ki-konsole">
+      <h2 id="ki-how-h" class="ki-konsole-bar">How it’s made · ~/kiri : bash — Konsole</h2>
+      <div class="ki-konsole-body">
+        <p><span class="ki-ps">~ $</span> <span class="ki-dim"># how it's built</span></p>
+        <p class="ki-out">The tiling itself is a KWin script in TypeScript. The overview, touchpad gestures, animations and rounded focus rings are KWin effects, some of them in C++, built against your own KWin.</p>
+        <details class="ki-notes">
+          <summary>All notes</summary>
+          <p><span class="ki-ps">~ $</span> niri2kiri ~/.config/niri/config.kdl --apply</p>
+          <p class="ki-out">Coming from niri? This brings your settings over. <code>kiri-mode toggle</code> switches back to plain Plasma.</p>
+          <p><span class="ki-ps">~ $</span> <span class="ki-dim"># where to get it</span></p>
+          <p class="ki-out">The AUR (kwin-kiri, packaged by Joaquim Monteiro), a NixOS flake, or a lite version on the KDE Store. It checks for updates once a day.</p>
+          <p><span class="ki-ps">~ $</span> git clone <a href="https://github.com/SeniorMatt/kiri">https://github.com/SeniorMatt/kiri</a></p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="ki-links" aria-label="Links">
+    <p class="ki-gh"><a class="ki-btn" href="https://github.com/SeniorMatt/kiri">See on GitHub</a></p>
   </section>
 </main>
