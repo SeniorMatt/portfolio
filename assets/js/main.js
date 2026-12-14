@@ -10,6 +10,7 @@ const tracks = [
   { title: "Underground", src: new URL("../audio/underground.mp3", here).href, artist: "Matthew" },
   { title: "Cosmic", src: new URL("../audio/cosmic.mp3", here).href, artist: "Matthew" },
   { title: "Funky, I Hope", src: new URL("../audio/funky-i-hope.mp3", here).href, artist: "Matthew" },
+  { title: "Wow", src: new URL("../audio/wow.mp3", here).href, artist: "Matthew" },
 ];
 // the moving pixel cursor + quiet click sounds live in cursor.js; every page with the iPod gets it from here
 { const cs = document.createElement("script"); cs.src = new URL("cursor.js", here).href; document.head.append(cs); }
