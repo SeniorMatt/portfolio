@@ -318,33 +318,34 @@ window.AsciiRing = (host, opt = {}) => {
     const foot = document.querySelector("footer.end");
     const fHill = foot && foot.querySelector(".piece.hill");
     const big = foot && foot.querySelector(".end-text .big");
-    let stamped = false;
     function footerFrame(r) {
       if (!r) return;
       if (r.top > innerHeight + 50 || r.bottom < -50) return;
       const p = clamp((innerHeight - r.top) / (r.height * 0.95));
       if (fHill) fHill.style.translate = `0 ${((1 - out3(p)) * 38).toFixed(2)}%`;
-      if (big && !stamped && p > 0.55) { stamped = true; stampThanks(); }
     }
-    function stampThanks() {
-      big.classList.remove("mo-wait");
-      const { letters, restore } = split(big);
-      const jobs = letters.map((s, i) => stopMo(s, [
+    // the thanks are stamped letter by letter as the footer comes up (scrubbed, held frames)
+    if (big && window.Scrub) {
+      const { letters } = split(big);
+      const n = letters.length, d = Math.min(0.05, 0.5 / Math.max(1, n - 1));
+      letters.forEach((s, i) => window.Scrub.play(s, [
         { opacity: 0, scale: 2.4, rotate: `${rnd(-18, 18)}deg`, translate: "0 -30%" },
         { opacity: 1, scale: 0.9, rotate: "0deg", translate: "0 0", offset: 0.55 },
         { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
-      ], { duration: 340, delay: i * 42, easing: OUT }));
-      Promise.all(jobs.map((j) => j.done)).then(restore);
+      ], { trigger: big, from: 1, to: 0.55, win: [i * d, 1 - (n - 1 - i) * d], steps: 12, easing: OUT }));
     }
-    if (big) big.classList.add("mo-wait");
 
-    // ======================= one-shot reveals =======================
-    const reveals = [];
-    const reveal = (el, fn, at = 0.25) => { if (el) { el.classList.add("mo-wait"); reveals.push([el, fn, at]); } };
+    // ======================= scroll-scrubbed reveals (scrub.js) =======================
+    // Every piece moves WITH the scroll: scroll down and it lands, scroll back and it lifts off again. Nothing runs on a
+    // timer, so nothing makes you wait. Paper keeps its stop-motion feel: the scroll progress is held in frames (steps).
+    const SC = window.Scrub;
+    const SLAM = "cubic-bezier(.55, 0, .9, .45)";
+    const PAPER = 18;                       // held frames over one piece's entrance
+    const play = (el, kf, o = {}) => SC && SC.play(el, kf, { steps: PAPER, easing: SLAM, ...o });
 
-    // "Work": slams in with a comic burst behind it
+    // "Work": slams in with a comic burst behind it; the impact knocks the section (a short one-shot, never blocking)
     const workH = document.querySelector("#work > h2");
-    reveal(workH, (el) => {
+    if (workH && SC) {
       const b = document.createElement("span");
       b.className = "mo-burst"; b.setAttribute("aria-hidden", "true");
       const pts = [];
@@ -353,34 +354,34 @@ window.AsciiRing = (host, opt = {}) => {
         pts.push(`${(50 + Math.cos(a) * rr).toFixed(1)}% ${(50 + Math.sin(a) * rr).toFixed(1)}%`);
       }
       b.style.clipPath = `polygon(${pts.join(",")})`;
-      el.append(b);
-      stopMo(b, [
+      workH.append(b);
+      const o = { trigger: workH, from: 1, to: 0.35 };
+      play(workH, [
+        { opacity: 0, scale: 3.2, rotate: "-8deg", translate: "6% 0" },
+        { opacity: 1, scale: 0.94, rotate: "1deg", translate: "0 0", offset: 0.55 },
+        { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
+      ], { ...o, win: [0, 0.62] });
+      play(b, [
         { opacity: 0, scale: 0.2, rotate: "-30deg" },
         { opacity: 1, scale: 1.15, rotate: "0deg", offset: 0.35 },
         { opacity: 1, scale: 1, offset: 0.7 },
         { opacity: 0, scale: 1.05, rotate: "6deg" },
-      ], { duration: 840, delay: 250, easing: "ease-out", fill: "both" }).done.then(() => b.remove());
-      stopMo(el, [
-        { opacity: 0, scale: 3.2, rotate: "-8deg", translate: "6% 0" },
-        { opacity: 1, scale: 0.94, rotate: "1deg", translate: "0 0", offset: 0.55 },
-        { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
-      ], { duration: 500, easing: "cubic-bezier(.55, 0, .9, .45)" });
-      // the impact shakes the section (held frames, like a camera knocked on the table)
-      stopMo(document.querySelector("#work"), [
-        { translate: "0 0" }, { translate: "-6px 4px" }, { translate: "5px -3px" }, { translate: "-2px 1px" }, { translate: "0 0" },
-      ], { duration: 330, delay: 280 });
-    }, 0.6);
+      ], { ...o, win: [0.3, 1], easing: "ease-out" });
+      const work = document.querySelector("#work");
+      let hit = true;
+      SC.on(workH, (t) => {
+        if (t >= 1 && !hit) {
+          hit = true;
+          stopMo(work, [{ translate: "0 0" }, { translate: "-6px 4px" }, { translate: "5px -3px" }, { translate: "-2px 1px" }, { translate: "0 0" }], { duration: 330 });
+        } else if (t < 0.5) hit = false;
+      }, { ...o, win: [0.34, 0.36] });
+    }
 
-    // shelf groups: the label is slapped on (paper), then the game cases are dealt onto the shelf
-    // by ps1.js (3D): data-deal="wait" holds them off screen, "go" deals them. Without WebGL the
-    // attribute does nothing and the plain cards are just there.
-    document.querySelectorAll("#work .shelf-group").forEach((g, gi) => {
+    // shelf groups: the label slides in with the scroll, then the game cases are dealt onto the shelf by ps1.js (3D):
+    // data-deal="wait" holds them off screen, "go" deals them (the 3D deal stays a one-shot, it never blocks)
+    document.querySelectorAll("#work .shelf-group").forEach((g) => {
       const h3 = g.querySelector("h3"), shelf = g.querySelector(".shelf");
-      // plain label: slides in from the left in 12 fps steps
-      reveal(h3, (el) => {
-        el.animate([{ transform: "translateX(-24px)", opacity: 0 }, { transform: "none", opacity: 1 }],
-          { duration: 420, easing: "steps(5, end)", fill: "backwards" });
-      }, 0.5);
+      play(h3, [{ translate: "-24px 0", opacity: 0 }, { translate: "0 0", opacity: 1 }], { steps: 6, easing: "linear", to: 0.6 });
       if (shelf) {
         shelf.dataset.deal = "wait";
         new IntersectionObserver((es, obs) => {
@@ -389,51 +390,21 @@ window.AsciiRing = (host, opt = {}) => {
       }
     });
 
-    // each element waits for its own share of visibility (or for reaching the middle of the screen)
-    reveals.forEach(([el, fn, at]) => new IntersectionObserver((es, obs) => {
-      for (const e of es) if (e.isIntersecting && (e.intersectionRatio >= at || e.boundingClientRect.top < innerHeight * 0.5)) {
-        obs.disconnect();
-        el.classList.remove("mo-wait");
-        fn(el);
-        return;
-      }
-    }, { threshold: [0, at / 2, at] }).observe(el));
-
-    // ======================= pages: every later section is put down on the table, one piece at a time =======================
-    // Same hands as the hero: paper is slapped down (it pops in, lands a touch small, settles), headings are cut in word by
-    // word, tape lands last; all of it on twos (stopMo). Pieces already on screen at load are left alone. Elements wait
-    // hidden (.mo-wait) until their top enters the page, and those that arrive together are dealt one after another.
-    const waiting = new Map();
-    const pageIO = new IntersectionObserver((es) => {
-      let k = 0;
-      for (const e of es) {
-        const fn = waiting.get(e.target);
-        if (!e.isIntersecting || !fn) continue;
-        waiting.delete(e.target); pageIO.unobserve(e.target);
-        e.target.classList.remove("mo-wait");
-        fn(e.target, k++);
-      }
-    }, { rootMargin: "0px 0px -12% 0px" });
-    const onPage = (sel, fn) => document.querySelectorAll(sel).forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.top < innerHeight * 0.88 && r.bottom > 0) return;
-      el.classList.add("mo-wait"); waiting.set(el, fn); pageIO.observe(el);
-    });
-    const SLAM = "cubic-bezier(.55, 0, .9, .45)";
+    // ======================= pages: every later section is put down on the table as you scroll =======================
     // a piece of paper thrown onto the table: pops in off to the side, lands a touch small, settles
-    const slap = (x = 0, y = -36, r = -3, dur = 400, step = 90) => (el, k = 0) => stopMo(el, [
+    const slap = (x = 0, y = -36, r = -3) => (el, o) => play(el, [
       { opacity: 0, translate: `${x}px ${y}px`, rotate: `${r}deg`, scale: 1.07 },
       { opacity: 1, offset: 0.1 },
       { opacity: 1, translate: "0 0", rotate: `${-r * 0.15}deg`, scale: 0.985, offset: 0.68 },
       { opacity: 1, translate: "0 0", rotate: "0deg", scale: 1 },
-    ], { duration: dur, delay: k * step, easing: SLAM });
+    ], o);
     // tape lands last (no end frame: it settles at its own CSS angle)
-    const tapeOn = (el, delay) => el && stopMo(el, [
+    const tapeOn = (el, o) => el && play(el, [
       { opacity: 0, scale: "1.7 1.3", rotate: `${rnd(-14, -8)}deg`, translate: "0 -45%", offset: 0 },
-    ], { duration: 200, delay, easing: "ease-in" });
-    // a heading cut in word by word (keeps the <em>), put back as it was afterwards
-    function cutIn(el, k = 0) {
-      const html = el.innerHTML, ws = [];
+    ], { easing: "ease-in", steps: 6, ...o });
+    // a heading cut in word by word (keeps the <em>); each word takes its own slice of the scroll
+    function cutIn(el) {
+      const ws = [];
       const walk = (n) => [...n.childNodes].forEach((c) => {
         if (c.nodeType === 3) {
           const f = document.createDocumentFragment();
@@ -446,40 +417,41 @@ window.AsciiRing = (host, opt = {}) => {
         } else if (c.nodeType === 1) walk(c);
       });
       walk(el);
-      const jobs = ws.map((w, i) => stopMo(w, [
+      const n = ws.length, d = Math.min(0.14, 0.5 / Math.max(1, n - 1));
+      ws.forEach((w, i) => play(w, [
         { opacity: 0, scale: 2.1, rotate: `${rnd(-12, 12)}deg`, translate: "0 -35%" },
         { opacity: 1, offset: 0.12 },
         { opacity: 1, scale: 0.93, rotate: "0deg", translate: "0 0", offset: 0.58 },
         { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
-      ], { duration: 360, delay: k * 90 + i * 110, easing: SLAM }));
-      Promise.all(jobs.map((j) => j.done)).then(() => { el.innerHTML = html; });
+      ], { trigger: el, win: [i * d, 1 - (n - 1 - i) * d], steps: 10 }));
     }
+    const each = (sel, fn) => document.querySelectorAll(sel).forEach((el, i) => fn(el, i));
     const odd = (el) => el.matches(":nth-child(odd)");
 
     // About me: the polaroid is thrown down and taped, the heading cut in, the notes dealt out left and right
-    onPage("#about-me .ab-top .print", (el, k) => { slap(-70, -80, -9, 460)(el, k); tapeOn(el.querySelector(".tape"), 420); });
-    onPage("#about-me .facts > h2", cutIn);
-    onPage("#about-me .facts > .lead", slap(50, -10, 2));
-    onPage("#about-me .ab-notes > li", (el, k) => slap(odd(el) ? -46 : 46, -14, odd(el) ? -4 : 4, 380, 110)(el, k));
-    onPage("#about-me .pd-wrap, #about-me .guitar-wrap", (el, k) => stopMo(el.querySelector(".hand"), [{ opacity: 0, scale: 1.2, rotate: "-6deg", offset: 0 }, { opacity: 1, offset: 0.2 }], { duration: 300, delay: 250 + k * 120, easing: SLAM }));
+    each("#about-me .ab-top .print", (el) => { slap(-70, -80, -9)(el, { win: [0, 0.8] }); tapeOn(el.querySelector(".tape"), { trigger: el, win: [0.75, 0.95] }); });
+    each("#about-me .facts > h2", cutIn);
+    each("#about-me .facts > .lead", (el) => slap(50, -10, 2)(el));
+    each("#about-me .ab-notes > li", (el) => slap(odd(el) ? -46 : 46, -14, odd(el) ? -4 : 4)(el));
+    each("#about-me .pd-wrap .hand, #about-me .guitar-wrap .hand", (el) => play(el, [{ opacity: 0, scale: 1.2, rotate: "-6deg", offset: 0 }, { opacity: 1, offset: 0.2 }], { trigger: el.parentElement, win: [0.4, 1], steps: 8 }));
     // the Windows 95 window (~/matthew/path) pops up and installs itself: installer.js
 
     // How I learned: the notebook fills in, and every entry is slapped in from its own side
-    onPage("#learning .ln-kind", slap(-60, 0, -2));
-    onPage("#learning .ln-title", cutIn);
-    onPage("#learning .ln-deck, #learning .ln-what", slap(0, 22, 0.6));
-    onPage("#learning .ln-facts > div", (el, k) => slap(0, -20, k % 2 ? 2 : -2, 340, 100)(el, k));
-    onPage("#learning .ln-card", (el) => slap(odd(el) ? -64 : 64, 18, odd(el) ? -1.6 : 1.6, 460)(el, 0));
+    each("#learning .ln-kind", (el) => slap(-60, 0, -2)(el));
+    each("#learning .ln-title", cutIn);
+    each("#learning .ln-deck, #learning .ln-what", (el) => slap(0, 22, 0.6)(el));
+    each("#learning .ln-facts > div", (el, k) => slap(0, -20, k % 2 ? 2 : -2)(el));
+    each("#learning .ln-card", (el) => slap(odd(el) ? -64 : 64, 18, odd(el) ? -1.6 : 1.6)(el));
 
     // Linux world: the penguin flops in, the heading is cut, the text follows (the numbers line is left alone)
-    onPage("#linux .lx-tux", slap(-90, -40, -16, 480));
-    onPage("#linux .lx-text > h2", cutIn);
-    onPage("#linux .lx-text > p:not(.lx-nums)", (el, k) => slap(26, 0, 0.8, 360, 90)(el, k));
+    each("#linux .lx-tux", (el) => slap(-90, -40, -16)(el));
+    each("#linux .lx-text > h2", cutIn);
+    each("#linux .lx-text > p:not(.lx-nums)", (el) => slap(26, 0, 0.8)(el));
 
     // My taste: heading cut in, the label slapped on (the game wall deals itself, loves.js)
-    onPage("#taste .loves-head h2", cutIn);
-    onPage("#taste .loves-head .kicker", slap(0, 18, -0.6));
-    onPage("#taste .fav-label", slap(-60, 0, -3));
+    each("#taste .loves-head h2", cutIn);
+    each("#taste .loves-head .kicker", (el) => slap(0, 18, -0.6)(el));
+    each("#taste .fav-label", (el) => slap(-60, 0, -3)(el));
 
     // ======================= intro =======================
     // a slow start (the CSS hold runs out at 3 s): show the page as it is instead of a late intro

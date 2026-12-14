@@ -6,8 +6,6 @@
 .mo-pre .hero > .piece, .mo-pre .headline, .mo-pre .laptop-wrap, .mo-pre .owl, .mo-pre .dream, .mo-pre .hero-note,
 .mo-pre .scroll-hint, .mo-pre header.top, .mo-pre .comic .tl, .mo-pre .comic .tr, .mo-pre .ipod3d { animation: mo-hold 3s linear; }
 
-/* waiting to be revealed when scrolled to (motion.js removes the class and plays the reveal) */
-.mo .mo-wait { opacity: 0; }
 
 /* stamped letters */
 .mo-word { display: inline-block; white-space: nowrap; transform-origin: 50% 80%; }
