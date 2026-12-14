@@ -191,12 +191,14 @@ window.AsciiRing = (host, opt = {}) => {
     const wrap = $(".laptop-wrap"), lap = wrap && wrap.querySelector(".ps1");
     const owl = $(".owl"), dream = $(".dream"), note = $(".hero-note");
     const top = document.querySelector("header.top");
+    const hint = document.querySelector(".scroll-hint");
     const wide = matchMedia("(min-width: 821px)");
 
     // ======================= pinned hero (wide screens) =======================
     let pin = null;
     const S = { on: false, startStick: 0, travel: 1, pinLen: 0, heroH: 0, tx: 0, ty: 0, lastY: scrollY, turning: false };
     function measure() {
+      S.h0 = hero.offsetHeight;
       S.on = false;   // owner (2026-12-01): no pinned, scroll-scrubbed laptop at the top; the hero just scrolls
       if (S.on && !pin) {
         pin = document.createElement("div");
@@ -238,6 +240,48 @@ window.AsciiRing = (host, opt = {}) => {
       window.PS1.kick && window.PS1.kick();
     }
 
+
+    // ----- the hero parts as you scroll (every wide or narrow screen, not pinned): the layers move at different speeds,
+    // the headline lines slide apart, the hill and the sky grow a little: the table tilts towards the next page.
+    // Written 12 times a second at most, so it moves on twos like the rest of the paper.
+    const pxLayers = [[owl, 0, -0.2, 9], [dream, 0.03, -0.12, 4], [note, 0, -0.06, -3], [wrap, 0, -0.05, 0]].filter((l) => l[0]);
+    let pxT = 0, pxTimer = 0, pxLast = -1;
+    function heroParallax(y) {
+      if (introOn) return;
+      const h0 = S.h0 || hero.offsetHeight;
+      root.classList.toggle("mo-away", y > h0 + 60);
+      if (hint) hint.classList.toggle("gone", y > 40);
+      const e = Math.min(Math.max(y, 0), h0 + 200);
+      if (e === pxLast) return;
+      const now = performance.now(), gap = 1000 / FPS;
+      if (now - pxT < gap) { if (!pxTimer) pxTimer = setTimeout(() => { pxTimer = 0; queue(); }, gap - (now - pxT)); return; }
+      pxT = now; pxLast = e;
+      const p = clamp(e / h0), f = (v) => v.toFixed(1);
+      if (sky) { sky.style.translate = `0 ${f(e * 0.2)}px`; sky.style.scale = (1 + p * 0.06).toFixed(4); }
+      if (hill) { hill.style.translate = `0 ${f(-e * 0.1)}px`; hill.style.scale = (1 + p * 0.05).toFixed(4); }
+      if (cloud) { cloud.style.setProperty("--cx", f(-e * 0.22) + "px"); cloud.style.setProperty("--cy", f(-e * 0.12) + "px"); }
+      if (headline) headline.style.translate = `0 ${f(e * 0.1)}px`;
+      if (l1) l1.style.translate = `${f(-e * 0.14)}px 0`;
+      if (l2) l2.style.translate = `${f(e * 0.1)}px 0`;
+      if (l3) l3.style.translate = `${f(-e * 0.05)}px 0`;
+      for (const [el, vx, vy, r] of pxLayers) {
+        el.style.translate = e ? `${f(e * vx)}px ${f(e * vy)}px` : "";
+        el.style.rotate = e && r ? `${(e * r / 1000).toFixed(2)}deg` : "";
+      }
+    }
+
+    // the "scroll" label: pops in after the note, nudges itself if nobody has scrolled yet, goes to the next page when pressed
+    if (hint) {
+      const next = hero.nextElementSibling;
+      if (next && next.id) hint.setAttribute("href", "#" + next.id);
+      hint.addEventListener("click", (ev) => {
+        if (!next) return;
+        ev.preventDefault();
+        scrollTo({ top: next.getBoundingClientRect().top + scrollY - 24, behavior: "smooth" });
+      });
+      setTimeout(() => { if (scrollY < 40) hint.classList.add("nudge"); }, 6500);
+    }
+
     // exit parallax: [element, y speed, x speed, extra rotation per 1000 px]
     const layers = [[sky, 0.22, 0, 0], [cloud, 0.12, -0.16, 0], [headline, 0.1, 0, 0], [owl, -0.2, 0, 9], [dream, -0.12, 0.03, 4], [note, -0.06, 0, -3]].filter((l) => l[0]);
     let introOn = false, raf = 0;
@@ -265,6 +309,7 @@ window.AsciiRing = (host, opt = {}) => {
           }
         }
       }
+      heroParallax(y);
       footerFrame(fr);
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -358,6 +403,89 @@ window.AsciiRing = (host, opt = {}) => {
         return;
       }
     }, { threshold: [0, at / 2, at] }).observe(el));
+
+    // ======================= pages: every later section is put down on the table, one piece at a time =======================
+    // Same hands as the hero: paper is slapped down (it pops in, lands a touch small, settles), headings are cut in word by
+    // word, tape lands last; all of it on twos (stopMo). Pieces already on screen at load are left alone. Elements wait
+    // hidden (.mo-wait) until their top enters the page, and those that arrive together are dealt one after another.
+    const waiting = new Map();
+    const pageIO = new IntersectionObserver((es) => {
+      let k = 0;
+      for (const e of es) {
+        const fn = waiting.get(e.target);
+        if (!e.isIntersecting || !fn) continue;
+        waiting.delete(e.target); pageIO.unobserve(e.target);
+        e.target.classList.remove("mo-wait");
+        fn(e.target, k++);
+      }
+    }, { rootMargin: "0px 0px -12% 0px" });
+    const onPage = (sel, fn) => document.querySelectorAll(sel).forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < innerHeight * 0.88 && r.bottom > 0) return;
+      el.classList.add("mo-wait"); waiting.set(el, fn); pageIO.observe(el);
+    });
+    const SLAM = "cubic-bezier(.55, 0, .9, .45)";
+    // a piece of paper thrown onto the table: pops in off to the side, lands a touch small, settles
+    const slap = (x = 0, y = -36, r = -3, dur = 400, step = 90) => (el, k = 0) => stopMo(el, [
+      { opacity: 0, translate: `${x}px ${y}px`, rotate: `${r}deg`, scale: 1.07 },
+      { opacity: 1, offset: 0.1 },
+      { opacity: 1, translate: "0 0", rotate: `${-r * 0.15}deg`, scale: 0.985, offset: 0.68 },
+      { opacity: 1, translate: "0 0", rotate: "0deg", scale: 1 },
+    ], { duration: dur, delay: k * step, easing: SLAM });
+    // tape lands last (no end frame: it settles at its own CSS angle)
+    const tapeOn = (el, delay) => el && stopMo(el, [
+      { opacity: 0, scale: "1.7 1.3", rotate: `${rnd(-14, -8)}deg`, translate: "0 -45%", offset: 0 },
+    ], { duration: 200, delay, easing: "ease-in" });
+    // a heading cut in word by word (keeps the <em>), put back as it was afterwards
+    function cutIn(el, k = 0) {
+      const html = el.innerHTML, ws = [];
+      const walk = (n) => [...n.childNodes].forEach((c) => {
+        if (c.nodeType === 3) {
+          const f = document.createDocumentFragment();
+          c.textContent.split(/(\s+)/).forEach((t) => {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { f.append(t); return; }
+            const w = document.createElement("span"); w.className = "mo-word"; w.textContent = t; f.append(w); ws.push(w);
+          });
+          c.replaceWith(f);
+        } else if (c.nodeType === 1) walk(c);
+      });
+      walk(el);
+      const jobs = ws.map((w, i) => stopMo(w, [
+        { opacity: 0, scale: 2.1, rotate: `${rnd(-12, 12)}deg`, translate: "0 -35%" },
+        { opacity: 1, offset: 0.12 },
+        { opacity: 1, scale: 0.93, rotate: "0deg", translate: "0 0", offset: 0.58 },
+        { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
+      ], { duration: 360, delay: k * 90 + i * 110, easing: SLAM }));
+      Promise.all(jobs.map((j) => j.done)).then(() => { el.innerHTML = html; });
+    }
+    const odd = (el) => el.matches(":nth-child(odd)");
+
+    // About me: the polaroid is thrown down and taped, the heading cut in, the notes dealt out left and right
+    onPage("#about-me .ab-top .print", (el, k) => { slap(-70, -80, -9, 460)(el, k); tapeOn(el.querySelector(".tape"), 420); });
+    onPage("#about-me .facts > h2", cutIn);
+    onPage("#about-me .facts > .lead", slap(50, -10, 2));
+    onPage("#about-me .ab-notes > li", (el, k) => slap(odd(el) ? -46 : 46, -14, odd(el) ? -4 : 4, 380, 110)(el, k));
+    onPage("#about-me .pd-wrap, #about-me .guitar-wrap", (el, k) => stopMo(el.querySelector(".hand"), [{ opacity: 0, scale: 1.2, rotate: "-6deg", offset: 0 }, { opacity: 1, offset: 0.2 }], { duration: 300, delay: 250 + k * 120, easing: SLAM }));
+    // the Windows 95 window just appears, in a few hard steps
+    onPage("#about-me .ab-path", (el) => stopMo(el, [{ opacity: 0, translate: "0 26px", offset: 0 }, { opacity: 1, offset: 0.05 }], { duration: 330, easing: "steps(4, jump-end)" }));
+
+    // How I learned: the notebook fills in, and every entry is slapped in from its own side
+    onPage("#learning .ln-kind", slap(-60, 0, -2));
+    onPage("#learning .ln-title", cutIn);
+    onPage("#learning .ln-deck, #learning .ln-what", slap(0, 22, 0.6));
+    onPage("#learning .ln-facts > div", (el, k) => slap(0, -20, k % 2 ? 2 : -2, 340, 100)(el, k));
+    onPage("#learning .ln-card", (el) => slap(odd(el) ? -64 : 64, 18, odd(el) ? -1.6 : 1.6, 460)(el, 0));
+
+    // Linux world: the penguin flops in, the heading is cut, the text follows (the numbers line is left alone)
+    onPage("#linux .lx-tux", slap(-90, -40, -16, 480));
+    onPage("#linux .lx-text > h2", cutIn);
+    onPage("#linux .lx-text > p:not(.lx-nums)", (el, k) => slap(26, 0, 0.8, 360, 90)(el, k));
+
+    // My taste: heading cut in, the label slapped on (the game wall deals itself, loves.js)
+    onPage("#taste .loves-head h2", cutIn);
+    onPage("#taste .loves-head .kicker", slap(0, 18, -0.6));
+    onPage("#taste .fav-label", slap(-60, 0, -3));
 
     // ======================= intro =======================
     // a slow start (the CSS hold runs out at 3 s): show the page as it is instead of a late intro
@@ -557,6 +685,11 @@ window.AsciiRing = (host, opt = {}) => {
         { opacity: 1, translate: "3% 0", rotate: ".6deg", offset: 0.75 },
         { opacity: 1, translate: "0 0", rotate: "0deg" },
       ], { duration: 460, delay: 1240, easing: OUT });
+      P(hint, [
+        { opacity: 0, translate: "-50% 60px", rotate: "-6deg" },
+        { opacity: 1, translate: "-50% -5px", rotate: ".8deg", offset: 0.7 },
+        { opacity: 1, translate: "-50% 0", rotate: "0deg" },
+      ], { duration: 420, delay: 1750, easing: OUT });
       P(top, [{ opacity: 0, translate: "0 -100%" }, { opacity: 1, translate: "0 0" }], { duration: 340, delay: 1380, easing: OUT });
       P(document.querySelector(".ipod3d"), [
         { translate: "0 120%", rotate: "8deg" }, { translate: "0 -4%", rotate: "-1deg", offset: 0.7 }, { translate: "0 0", rotate: "0deg" },

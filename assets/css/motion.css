@@ -4,13 +4,13 @@
 /* before the intro takes over: hide the hero's pieces. Safety net: the hold only lasts 3 s. */
 @keyframes mo-hold { from, to { opacity: 0; } }
 .mo-pre .hero > .piece, .mo-pre .headline, .mo-pre .laptop-wrap, .mo-pre .owl, .mo-pre .dream, .mo-pre .hero-note,
-.mo-pre header.top, .mo-pre .comic .tl, .mo-pre .comic .tr, .mo-pre .ipod3d { animation: mo-hold 3s linear; }
+.mo-pre .scroll-hint, .mo-pre header.top, .mo-pre .comic .tl, .mo-pre .comic .tr, .mo-pre .ipod3d { animation: mo-hold 3s linear; }
 
 /* waiting to be revealed when scrolled to (motion.js removes the class and plays the reveal) */
 .mo .mo-wait { opacity: 0; }
 
 /* stamped letters */
-.mo-word { display: inline-block; white-space: nowrap; }
+.mo-word { display: inline-block; white-space: nowrap; transform-origin: 50% 80%; }
 .mo-ch { display: inline-block; transform-origin: 50% 80%; }
 
 /* the pinned hero: a wrapper gives it room to stay while the ThinkPad travels */
@@ -56,3 +56,32 @@ pre.ascii-ring { position: absolute; inset: 0; margin: 0; padding: 0; overflow: 
 .ascii-ring .r4 { color: #c0c0c0; letter-spacing: .02em; }
 /* pinned hero: the ThinkPad's canvas is 1.8x its slot (same centre); motion.js zooms the 3D camera so it starts big */
 .mo-pinned .laptop-wrap .ps1[data-model="laptop"] { inset: -40%; }
+
+/* ---------- the hero's cloud drifts, on twos (12 steps a second); the scroll parallax moves it through --cx / --cy ---------- */
+@property --drift { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes cloud-drift { to { --drift: 70px; } }
+.mo .hero .cloud { translate: calc(var(--cx, 0px) + var(--drift)) var(--cy, 0px); }
+.mo:not(.mo-pre) .hero .cloud { animation: cloud-drift 14s steps(168) infinite alternate; }
+.mo-away .hero .cloud { animation-play-state: paused; }
+
+/* ---------- the "scroll" label: a strip of kraft paper stuck to the bottom of the screen; the arrow steps down and back ---------- */
+.scroll-hint {
+  position: fixed; z-index: 40; left: 50%; bottom: 1rem; translate: -50% 0; isolation: isolate;
+  display: flex; align-items: center; gap: .55rem; padding: .55rem .15rem .55rem .3rem;
+  font: 700 .8rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); text-decoration: none;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .35));
+}
+.scroll-hint::after {
+  content: ""; position: absolute; z-index: -1; inset: 0 -22px; border: 0 solid transparent; border-width: 0 22px;
+  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch; filter: url(#px);
+}
+.scroll-hint .sh-arrow { width: .95rem; height: .95rem; flex: none; }
+.scroll-hint.gone { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s steps(3, jump-none), visibility 0s .25s; }
+.scroll-hint:focus-visible { outline: 2px solid var(--ink); outline-offset: 8px; }
+@media (max-width: 700px) { .scroll-hint { bottom: .7rem; font-size: .72rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-hint .sh-arrow { animation: sh-bob 1s infinite; }
+  @keyframes sh-bob { 0%, 100% { translate: 0 -2px; animation-timing-function: steps(6, end); } 50% { translate: 0 5px; animation-timing-function: steps(6, end); } }
+  .scroll-hint.nudge { animation: sh-nudge 2.4s infinite; }
+  @keyframes sh-nudge { 0%, 60%, 100% { rotate: 0deg; } 63% { rotate: -3deg; } 67% { rotate: 3deg; } 71% { rotate: -2deg; } 75% { rotate: 2deg; } 79% { rotate: 0deg; } }
+}
