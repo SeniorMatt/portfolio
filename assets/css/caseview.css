@@ -85,6 +85,7 @@ html.cv-open .ipod { z-index: 10003; }
 .cv.cv-panel .cv-dim { z-index: 0; }
 .cv.cv-panel.cv-on .cv-dim { pointer-events: auto; cursor: url("../img/cursor/hand.png") 11 0, pointer; }
 .cv.cv-panel .cv-page { inset: var(--py) var(--px); z-index: 4; border-radius: 14px; touch-action: pan-y; transform-origin: 50% 50%; }
+.cv.cv-panel .cv-page img { -webkit-user-drag: none; }
 .cv.cv-panel .cv-wait { z-index: 7; }
 /* no frame or outline around it; once it stands still it gets a soft shadow (fades in once, after the morph, never per frame) */
 .cv.cv-panel .cv-page { transition: box-shadow .35s; }

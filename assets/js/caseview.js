@@ -1096,38 +1096,66 @@
     return true;
   }
   const pullTf = (dx) => ({ rot: dx / innerWidth * 3, sc: 1 - Math.min(0.06, Math.abs(dx) / innerWidth * 0.15) });
-  // the window goes on the way it was pulled, closes into a disc and rolls off; the next case is already flying out under it
-  function rollAway(o, dx0, dir) {
-    const { el, B } = o, pe = el.querySelector(".cv-page"), W = innerWidth;
-    const C = { cx: B.L + B.W / 2, cy: B.T + B.H / 2, r: Math.min(B.W, B.H) * 0.24 };
-    const k0 = clamp01((o.t - PM.at) / PM.len), { rot: r0, sc: s0 } = pullTf(dx0);
-    const to = -dir * (W / 2 + C.r * 1.6), len = 760;
+  // switching between open cases: the old window slides out, the next slides in from the other side (no disc)
+  const SLIDE = 460, slideE = (u) => 1 - Math.pow(1 - u, 3);
+  function slideOut(o, dx0, dir) {
+    const { el } = o, pe = el.querySelector(".cv-page"), W = innerWidth, { rot: r0, sc: s0 } = pullTf(dx0);
+    const to = -dir * W * 1.04;
     el.classList.remove("cv-on", "cv-pulling"); el.inert = true;
     el.style.pointerEvents = "none"; el.style.zIndex = "10002";
     el.querySelector(".cv-dim").style.opacity = "0";   // the next one's dim is already there, under this
     for (const n of el.querySelectorAll(".cv-nav, .cv-close, .cv-gl")) n.remove();
     for (const v of el.querySelectorAll("video, audio")) v.pause();
-    pe.style.transition = "none"; pe.style.transformOrigin = ""; pe.style.willChange = "transform, opacity";
+    pe.style.transition = "none"; pe.style.clipPath = ""; pe.style.willChange = "transform";
     return new Promise((done) => {
       let t1 = 0;
       const f = (now) => {
         if (!t1) t1 = now;
-        const u = clamp01((now - t1) / len), e = 1 - Math.pow(1 - u, 2);
-        const k = k0 * (1 - outQ(ramp(u, 0, 0.4)));   // it is a disc again early, while still on screen, then it rolls
-        applyShape(shapeAt(k, C, B), B, pe);
-        const tx = dx0 + (to - dx0) * e;
-        const roll = (tx - dx0) / C.r * 57.2958 * (1 - k / Math.max(k0, 1e-3)) * 0.8;
-        const tf = `translateX(${tx.toFixed(1)}px) rotate(${(r0 * (1 - u) + roll).toFixed(2)}deg) scale(${(s0 + (0.86 - s0) * e).toFixed(4)})`;
-        const op = String(+(1 - ramp(u, 0.55, 1)).toFixed(3));
-        pe.style.transform = tf; pe.style.opacity = op;
+        const u = clamp01((now - t1) / SLIDE), e = slideE(u);
+        pe.style.transform = `translateX(${(dx0 + (to - dx0) * e).toFixed(1)}px) rotate(${(r0 * (1 - e)).toFixed(3)}deg) scale(${(s0 + (1 - s0) * e).toFixed(4)})`;
         if (u < 1) requestAnimationFrame(f); else done();
       };
       requestAnimationFrame(f);
     });
   }
-  function goTo(dir, dx = 0) {
+  async function slideIn(el, pageP, href, dir) {
+    const gone = () => !cur || cur.el !== el || cur.cut;
+    panelSetup(el); panelOff();
+    showGl(false);
+    if (cur.opts.hide) cur.opts.hide(true);
+    cur.opening = true; cur.t = PM.at;
+    if (!cur.page) {
+      const page = await waiting(pageP);
+      if (gone()) return;
+      if (!cur.page) fill(page || errorPage(href));
+    }
+    const pe = pageEl(), from = dir * innerWidth * 1.04;
+    pe.style.clipPath = ""; pe.style.opacity = ""; pe.style.transition = "none";
+    pe.style.transform = `translateX(${from}px)`; pe.style.willChange = "transform";
+    showPage(true);
+    dim(PM.dim);
+    await new Promise((done) => {
+      let t1 = 0;
+      const f = (now) => {
+        if (gone()) return done();
+        if (!t1) t1 = now;
+        const u = clamp01((now - t1) / SLIDE), x = from * (1 - slideE(u));
+        cur.sx = x; pe.style.transform = u < 1 ? `translateX(${x.toFixed(1)}px)` : "";
+        if (u < 1) requestAnimationFrame(f); else done();
+      };
+      requestAnimationFrame(f);
+    });
+    if (gone()) return;
+    pe.style.willChange = ""; cur.sx = 0;
+    cur.opening = false; cur.opts.dimFrom = 0; cur.t = PM.at + PM.len;
+    pause(true);
+    cur.stats = report("open");
+    panelNav(el);
+    settle();
+  }
+  function goTo(dir, dx = 0, to = null) {
     if (!cur || (busy && !cut())) return;
-    const a = neighbour(dir);
+    const a = to || neighbour(dir);
     if (!a) return;
     const s = slugOf(a.getAttribute("href"));
     if (!(G && !RM && cur.A && cur.B && cur.el.classList.contains("cv-panel"))) {   // no 3D: plain close, then open
@@ -1140,14 +1168,14 @@
     if (o.opts.hide) o.opts.hide(false);
     pause(false);                                   // the shelf draws again under the dim: the next case leaves it for real
     cur = null; busy = false;
-    rollAway(o, dx, dir).then(() => {   // the old page goes when the browser is idle, never in the middle of the next open
+    slideOut(o, dx || o.sx || 0, dir).then(() => {   // the old page goes when the browser is idle, never in the middle of the next open
       o.el.style.display = "none";
       const drop = () => { if (o.main && window.ProjectPage?.unmount) try { window.ProjectPage.unmount(o.main); } catch (e) {} o.el.remove(); };
       if (window.requestIdleCallback) requestIdleCallback(drop, { timeout: 2500 }); else setTimeout(drop, 1200);
     });
     history.replaceState({ cv: s }, "", "#" + s);
     const f = window.ShelfOpts && window.ShelfOpts.get(a);
-    open(a, Object.assign(f ? f() : {}, { dimFrom: PM.dim }));
+    open(a, Object.assign(f ? f() : {}, { dimFrom: PM.dim, slide: dir }));
   }
   let drag = null, wheelX = 0, wheelT = 0, pulled = 0;
   addEventListener("click", (c) => { if (performance.now() - pulled < 80) { c.preventDefault(); c.stopPropagation(); } }, true);   // no click at the end of a pull
@@ -1161,7 +1189,9 @@
     if (far) { goTo(dx < 0 ? 1 : -1, dx); return; }
     for (const x of [pe]) { x.style.transition = "transform .45s cubic-bezier(.2,1.4,.4,1)"; x.style.transform = ""; }
   };
-  const noPull = (t) => t.closest("a, button, input, textarea, select, video, audio, summary, label, [contenteditable], .ipod3d");
+  const noPull = (t) => t.closest("button, input, textarea, select, video, audio, summary, label, [contenteditable], .ipod3d");
+  // pictures and links never get dragged out of the window: a sideways drag on them is a swipe to the next case
+  addEventListener("dragstart", (e) => { if (cur && e.target.closest?.(".cv-page")) e.preventDefault(); });
   addEventListener("pointerdown", (e) => {
     if (!cur || (busy && !(cur.opening && cur.shown)) || !cur.el.classList.contains("cv-panel") || e.button !== 0 || !e.target.closest?.(".cv-page") || noPull(e.target)) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, lt: e.timeStamp, lx: e.clientX, v: 0 };
@@ -1245,6 +1275,7 @@
     pageP.then((p) => { if (p && cur && cur.el === el && !cur.page) fill(p); });
     await nextFrame();                             // let a page that is already fetched be laid out first
     if (!cur || cur.el !== el) return;
+    if (opts.slide && panelMode()) return slideIn(el, pageP, href, opts.slide);   // switching: no disc, it slides in
     G.glc.style.opacity = "0";
     await crossfade(0, 1);
     if (!cur || cur.el !== el) return;
@@ -1409,7 +1440,11 @@
       const u = new URL(l.href);
       if (u.origin !== location.origin) return;     // other sites: a new tab (fetchPage set target)
       const s = slugOf(u.pathname);
-      if (s) { e.preventDefault(); if (s !== cur.slug) swap(u.href, s); else pageEl().scrollTo({ top: 0 }); }
+      if (s) { e.preventDefault(); if (s !== cur.slug) {
+        const t = order().find((a) => slugOf(a.getAttribute("href")) === s);
+        if (t && cur.el.classList.contains("cv-panel")) goTo(1, 0, t);   // "Next": slides in from the right, like the arrow
+        else swap(u.href, s);
+      } else pageEl().scrollTo({ top: 0 }); }
       else if (/(\/index\.html|\/)$/.test(u.pathname)) {   // "All work" and the header links
         e.preventDefault();
         const hash = u.hash;
