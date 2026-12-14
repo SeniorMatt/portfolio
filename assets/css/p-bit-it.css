@@ -162,3 +162,76 @@
   .p-bit-it .bi-pairs li { gap: 0 .8rem; }
   .p-bit-it .bi-pairs li p + p, .p-bit-it .bi-pair-head span + span { padding-left: .6rem; }
 }
+
+/* ---------- World 1: the strip (same driver as Kiri, project.js strip()) ---------- */
+/* ---------- the strip ---------- */
+.p-bit-it .ki-strip { --lead: clamp(1.8rem, 5.5vh, 3.4rem); --n: 7; --col: min(78vw, 980px, calc((max(var(--vh, 100svh), 520px) - 19rem) * 16 / 9)); --gap: clamp(1rem, 3vw, 2.6rem); }
+.p-bit-it .ki-view { position: relative; padding: clamp(1.2rem, 4vh, 2.4rem) 0 clamp(1.4rem, 4vh, 2.4rem); }
+.p-bit-it .ki-fig {
+  display: flex; justify-content: space-between; gap: 1rem; margin: 0 var(--pad);
+  font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; padding-bottom: .6rem; border-bottom: 1px solid var(--hair);
+}
+.p-bit-it .ki-count { color: var(--hair); }
+.p-bit-it .ki-track {
+  display: flex; gap: var(--gap); padding: 1.6rem calc((100% - var(--col)) / 2) 1rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin;
+}
+.p-bit-it .ki-track li { flex: 0 0 var(--col); scroll-snap-align: center; }
+.p-bit-it .ki-track img {
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #222;
+  outline: 1px solid var(--ink); outline-offset: 0;
+}
+.p-bit-it .ki-track figcaption { margin-top: .7rem; max-width: 34em; }
+.p-bit-it .ki-track figcaption b { font: 600 1.25rem/1.2 "Newsreader", serif; display: block; }
+.p-bit-it .ki-call, .p-bit-it .ki-bar { display: none; }
+
+/* JS on (project.js adds .ki-on): the strip pins and the page scroll moves it */
+.p-bit-it .ki-strip.ki-on { height: calc(var(--n) * .62 * var(--vh, 100svh) + var(--vh, 100svh)); }
+.p-bit-it .ki-on .ki-view {
+  position: sticky; top: 0; height: var(--vh, 100svh); min-height: 520px; display: flex; flex-direction: column; justify-content: center;
+}
+.p-bit-it .ki-on .ki-track {
+  overflow: visible; scroll-snap-type: none; padding-top: 0; padding-bottom: 0; margin-top: var(--lead);
+  transform: translate3d(var(--x, 0px), 0, 0); will-change: transform;
+}
+.p-bit-it .ki-on .ki-track figcaption { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.p-bit-it .ki-on .ki-track img { transition: outline-color .15s steps(2); }
+.p-bit-it .ki-on .ki-track li.on img { outline: 3px solid var(--red); outline-offset: 5px; }   /* Kiri's own focus ring */
+.p-bit-it .ki-on .ki-call {               /* the callout, with its leader line down to the focused window */
+  display: flex; flex-direction: column; justify-content: flex-end; position: relative;
+  width: min(30rem, 84vw); min-height: 5.4rem; margin: clamp(1rem, 3vh, 2rem) auto 0; text-align: center;
+}
+.p-bit-it .ki-call::after {
+  content: ""; position: absolute; left: 50%; top: calc(100% + .5rem); width: 1px; height: calc(var(--lead) - 1rem); background: var(--ink);
+}
+.p-bit-it .ki-call b { display: block; font: 600 clamp(1.5rem, 2.6vw, 2.1rem)/1.05 "Newsreader", serif; }
+.p-bit-it .ki-call span { display: block; margin-top: .3rem; font-size: clamp(.98rem, 1.3vw, 1.12rem); line-height: 1.3; }
+.p-bit-it .ki-call.swap b, .p-bit-it .ki-call.swap span { opacity: 0; transform: translateY(6px); }
+.p-bit-it .ki-call b, .p-bit-it .ki-call span { transition: opacity .16s ease, transform .16s ease; }
+.p-bit-it .ki-on .ki-bar {                /* a scrollbar for the strip, with the TrackPoint as its thumb */
+  display: block; position: relative; height: 1px; background: var(--hair); margin: clamp(1.2rem, 4vh, 2.4rem) var(--pad) 0;
+}
+.p-bit-it .ki-bar i {
+  position: absolute; top: -5px; left: calc(var(--p, 0) * (100% - 11px)); width: 11px; height: 11px; border-radius: 50%; background: var(--red);
+}
+
+/* Bit It's own look for it: cream pixel frames on charcoal, the pixel font, a square thumb that hops */
+.p-bit-it .ki-strip { --pad: clamp(1rem, 4vw, 3rem); --ink: var(--w); --hair: var(--mid); --red: var(--w); }
+.p-bit-it .ki-fig { font-family: "PJ Silkscreen", monospace; font-size: .9rem; color: var(--w); border-bottom: 3px solid var(--w); }
+.p-bit-it .ki-count { color: var(--mid); }
+.p-bit-it .ki-track img { outline: 0; padding: 9px; background: var(--w); clip-path: var(--px); }
+.p-bit-it .ki-on .ki-track li { transition: opacity .25s, transform .35s cubic-bezier(.3, 1.4, .5, 1); opacity: .45; transform: scale(.94); }
+.p-bit-it .ki-on .ki-track li.on { opacity: 1; transform: none; }
+.p-bit-it .ki-on .ki-track li.on img { outline: 0; }
+.p-bit-it .ki-call b { font: 400 clamp(1.4rem, 2.6vw, 2.1rem)/1.1 "PJ Silkscreen", monospace; text-transform: uppercase; color: var(--w); }
+.p-bit-it .ki-call span { color: var(--w); }
+.p-bit-it .ki-call::after { width: 3px; background: var(--w); left: calc(50% - 1px); }
+.p-bit-it .ki-on .ki-bar { height: 3px; background: var(--mid); }
+.p-bit-it .ki-bar i { top: -6px; width: 15px; height: 15px; border-radius: 0; left: calc(var(--p, 0) * (100% - 15px)); background: var(--w); }
+.p-bit-it .ki-bar i.hop { animation: bi-hop .45s steps(6); }
+@keyframes bi-hop { 0% { transform: none; } 25% { transform: translateY(-15px); } 50% { transform: translateY(-21px); } 75% { transform: translateY(-9px); } 100% { transform: none; } }
+@media (max-width: 760px) {
+  .p-bit-it .ki-strip { --col: 86vw; }
+  .p-bit-it .ki-on .ki-call { min-height: 6.2rem; }
+}
+.p-bit-it { overflow: clip; }   /* project.css hides overflow, which would break the sticky strip */
