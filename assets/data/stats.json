@@ -1,0 +1,43 @@
+{
+ "stars": {
+  "cinnamon": 0,
+  "DaVinci-Resolve-On-LinuxMint-Guide-for-T480": 2,
+  "dotfiles": 1,
+  "folder-color-switcher": 0,
+  "How-to-enable-fingerprint-in-Linux-Mint-for-T480": 4,
+  "karousel": 0,
+  "karry": 0,
+  "kde-settings-redesign-ci": 0,
+  "kettle": 1,
+  "kinoklip": 285,
+  "kinoklip-flatpak": 0,
+  "kiri": 281,
+  "leftovers": 0,
+  "matthew-s-dotfiles": 135,
+  "Matthew-s-Neovim": 0,
+  "maya-times": 0,
+  "muffin": 0,
+  "My-NixOS-old": 53,
+  "nemo": 0,
+  "nixos": 0,
+  "nvim": 0,
+  "portfolio": 0,
+  "qt-libadwaita": 1,
+  "Using-tailscale-client-on-an-Immutable-OS": 0,
+  "warpinator": 0,
+  "xdg-desktop-portal-xapp": 0
+ },
+ "prs": {
+  "https://github.com/linuxmint/cinnamon/pull/14157": "open",
+  "https://github.com/linuxmint/cinnamon/pull/14160": "open",
+  "https://github.com/linuxmint/cinnamon/pull/14161": "merged",
+  "https://github.com/linuxmint/folder-color-switcher/pull/39": "open",
+  "https://github.com/linuxmint/mint-themes/pull/523": "merged",
+  "https://github.com/linuxmint/muffin/pull/896": "open",
+  "https://github.com/linuxmint/muffin/pull/897": "open",
+  "https://invent.kde.org/plasma/plasma-desktop/-/merge_requests/4081": "merged",
+  "https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/7394": "opened"
+ },
+ "merged": 3,
+ "updated": "2026-12-14"
+}

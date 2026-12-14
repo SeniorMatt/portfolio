@@ -60,6 +60,7 @@ T = """<!doctype html>
 
 <script src="../assets/js/main.js" defer></script>
 <script src="../assets/js/project.js" defer></script>
+<script src="../assets/js/stats.js" defer></script>
 <script type="module" src="../assets/js/ps1.js"></script>
 </body>
 </html>
