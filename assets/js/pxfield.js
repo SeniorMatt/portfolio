@@ -100,10 +100,9 @@ void main(){
     }
     kick();
   }
-  // a trail dot where the pointer is ON THE PAGE (page px): scrolling moves the page under a still mouse, so the
-  // trail keeps drawing along the way and scrolls off with the page
+  // a trail dot where the pointer is on the screen: it follows the cursor and fades fast, never left behind
   function drop() {
-    const x = mx + scrollX, y = my + scrollY;
+    const x = mx, y = my;
     if (Math.hypot(x - lx, y - ly) < 10) return;
     lx = x; ly = y;
     trail.push({ x, y, life: 1 });
@@ -113,7 +112,7 @@ void main(){
     if (mx < -1e3) return;
     const t = document.elementFromPoint(mx, my);
     hot = t && t.closest ? t.closest("[data-px]") : null;
-    if (hot) { lastMove = performance.now(); touched.set(hot, lastMove); drop(); }
+    if (hot) { lastMove = performance.now(); touched.set(hot, lastMove); }
     kick();
   }
   function onDown(e) {
@@ -132,7 +131,7 @@ void main(){
     if (cv.width !== innerWidth || cv.height !== innerHeight) fit();
 
     amp = hot && now - lastMove < 90 ? Math.min(1, amp + dt / 0.25) : Math.max(0, amp - dt / 0.6);
-    for (const p of trail) p.life -= dt * 0.5;
+    for (const p of trail) p.life -= dt * 2.2;   // gone in under half a second
     while (trail.length && trail[0].life <= 0) trail.shift();
     let rs = [0, 0];
     if (ring) {
@@ -155,7 +154,7 @@ void main(){
     R.fill(0); RP.fill(-1);
     rects.forEach(([r, p], i) => { R.set([r.left, H - r.bottom, r.right, H - r.top], i * 4); RP[i] = p < 0 ? 0 : p; });
     T.fill(0);
-    const sx = scrollX, sy = scrollY;
+    const sx = 0, sy = 0;
     trail.forEach((p, i) => T.set([p.x - sx, H - (p.y - sy), Math.max(0, p.life)], i * 3));
 
     gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT);

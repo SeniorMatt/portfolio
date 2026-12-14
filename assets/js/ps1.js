@@ -1552,10 +1552,12 @@ async function makeShelf(ctx, el) {
         const mid = 1 - Math.min(1, Math.abs(c.off));
         const sway = REDUCED ? 0 : Math.sin(t * 0.7) * 0.05 * mid * (1 - c.flip / Math.PI);
         const bob = REDUCED ? 0 : (1 + Math.sin(t * 0.9)) * 0.0125 * mid;   // never below the floor (no fighting with the shadow / reflection)
+        // the row: every case floats on its own beat, a wave running along the shelf, and turns a little
+        const wv = REDUCED ? 0 : rowK * flat, rb = wv * (1 + Math.sin(t * 1.7 - c.i * 0.85)) * 0.02, ry = wv * Math.sin(t * 1.1 - c.i * 0.7) * 0.07;
         const q = c.sq.x * 0.6;   // squash: flatter and wider on landing (y keeps its bottom on the floor)
         // a rolled case rocks on its bottom edge: lifted about as much as its low corner would sink (the centre case
         // nearly touches the canvas top, so no more than that); the hop is |x| (a ball's bounce)
-        const y = (L.dy || 0) + c.lift * 0.12 + bob + Math.abs(Math.sin(roll)) * 0.55 * L.s +
+        const y = (L.dy || 0) + c.lift * 0.12 + bob + rb + Math.abs(Math.sin(roll)) * 0.55 * L.s +
           Math.abs(c.hop.x) + q * 1.2 * L.s + (1 - fall * fall) * HIGH;
         const z = L.z + c.pz.x * 0.75;
         const spin = (1 - fall) * (1 - fall) * 0.5 * (c.i - sel >= 0 ? 1 : -1);
@@ -1564,7 +1566,7 @@ async function makeShelf(ctx, el) {
         for (const p of c.parts) {
           p.holder.visible = show;
           p.holder.position.set(L.x, y, z);
-          p.holder.rotation.set(pitch, L.tilt + sway + spin, roll);
+          p.holder.rotation.set(pitch, L.tilt + sway + spin + ry, roll);
           p.flipG.rotation.y = FRONT_Y + c.flip;
           p.scaleG.scale.set(L.s * grow * (1 - q * 0.5), L.s * grow * (1 + q + 0.08 * (1 - fall)), L.s * grow * (1 - q * 0.5));
         }
@@ -1579,7 +1581,7 @@ async function makeShelf(ctx, el) {
       }
       // full frame rate only while cases slide, turn, lift, wobble or drop in; the idle sway of the middle case is
       // drawn on the loop's 12 fps ticks (nothing to draw while the cases wait for the intro)
-      busy = moved || intro.state === 'play' || intro.state === 'scrub';
+      busy = moved || intro.state === 'play' || intro.state === 'scrub' || (!REDUCED && rowK > 0 && intro.state === 'done');
       if (busy || (!REDUCED && intro.state !== 'wait')) m.dirty = true;
     },
     sig: () => 0,
