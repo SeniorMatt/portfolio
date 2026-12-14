@@ -23,7 +23,7 @@ T = """<!doctype html>
 <title>{title} · Matthew P.</title>
 <meta name="description" content="{desc}">
 <link rel="stylesheet" href="../assets/css/project.css?v=3">
-<link rel="stylesheet" href="../assets/css/p-{slug}.css?v=7">
+<link rel="stylesheet" href="../assets/css/p-{slug}.css?v=8">
 <link rel="stylesheet" href="../assets/css/ps1.css">
 </head>
 <body class="pp" data-page="{slug}">
@@ -59,7 +59,7 @@ T = """<!doctype html>
 <div class="ps1 ipod3d" data-model="ipod" aria-hidden="true"></div>
 
 <script src="../assets/js/main.js" defer></script>
-<script src="../assets/js/project.js?v=5" defer></script>
+<script src="../assets/js/project.js?v=6" defer></script>
 <script src="../assets/js/stats.js" defer></script>
 <script type="module" src="../assets/js/ps1.js"></script>
 </body>

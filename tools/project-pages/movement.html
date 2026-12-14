@@ -28,7 +28,19 @@
     <h2 id="mv-build-h" class="mv-h2">How I built it</h2>
     <p class="mv-hint">Five ideas first. Open the ones you like. The numbers are the real ones from my code.</p>
 
-    <figure class="mv-diagram">
+    <div class="mv-run">
+      <div class="mv-tour">
+        <p class="mv-tour-h" aria-hidden="true"><span class="mv-tour-n">01 / 07</span> One run through the states</p>
+        <ol class="mv-steps">
+        <li data-node="IDLE"><b>Idle</b> Standing still. Touch the floor and you are back here.</li>
+        <li data-node="MOVE"><b>Move</b> Press the keys and you move. Let go: back to Idle.</li>
+        <li data-node="DASH"><b>Dash</b> Dash from Move. Press jump inside it for a boost.</li>
+        <li data-node="FALL"><b>Fall</b> When the dash time is up, you fall.</li>
+        <li data-node="STRIKE"><b>Strike</b> Press slam in the air and you strike down. Jump inside it for a boost.</li>
+        <li data-node="JUMP"><b>Jump</b> Jump from Idle. Let go and you fall.</li>
+        <li data-node="SLIDE"><b>Slide</b> Hold slam while you move: a slide. Jump inside it for a boost.</li>
+        </ol>
+        <figure class="mv-diagram">
       <svg viewBox="0 0 940 470" role="img" aria-labelledby="mv-dg-t">
         <title id="mv-dg-t">The seven states. Idle and Move switch between each other. Holding slam while moving starts a Slide. Jump goes up from Idle, then Fall when you let go, then Strike if you slam in the air. Dash works from the ground or the air and ends in Fall. Jumping out of Slide, Dash or Strike gives a boost.</title>
         <defs>
@@ -71,6 +83,8 @@
       </svg>
       <figcaption>All seven states. Each arrow is one line of code.</figcaption>
     </figure>
+      </div>
+    </div>
 
     <div class="mv-group" role="group" aria-label="Main ideas">
       <div class="mv-cards">

@@ -160,6 +160,44 @@
       for (const el of [scr, text, pad, hill]) if (el) { el.style.transform = ""; el.style.opacity = ""; }
     });
   }
+  // Movement: one run through the state machine. The diagram holds still and the scroll walks from state to state;
+  // the one you are in lights up, the rest step back, and its line of the list is shown above.
+  function tour(root, done) {
+    const run = root.querySelector(".mv-run");
+    if (!run || still.matches) return;
+    const steps = [...run.querySelectorAll(".mv-steps li")], n = steps.length, num = run.querySelector(".mv-tour-n");
+    const nodes = {};
+    run.querySelectorAll(".mv-dg-node text").forEach((t) => { nodes[t.textContent.trim()] = [t, t.previousElementSibling]; });
+    const sc = scroller(run), tgt = sc || window;
+    run.classList.add("tr-on");
+    let raf = 0, cur = -1;
+    const set = (i) => {
+      if (i === cur) return;
+      cur = i;
+      steps.forEach((li, k) => li.classList.toggle("on", k === i));
+      const want = steps[i].dataset.node;
+      for (const [k, els] of Object.entries(nodes)) for (const el of els) if (el) el.classList.toggle("lit", k === want);
+      run.classList.add("lighting");
+      if (num) num.textContent = String(i + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0");
+    };
+    const draw = () => {
+      raf = 0;
+      const vh = sc ? sc.clientHeight : innerHeight;
+      run.style.setProperty("--vh", vh + "px");
+      const top = run.getBoundingClientRect().top - (sc ? sc.getBoundingClientRect().top : 0);
+      const p = Math.min(1, Math.max(0, -top / Math.max(1, run.offsetHeight - vh)));
+      set(Math.min(n - 1, Math.floor(p * n * 0.999)));
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    tgt.addEventListener("scroll", kick, { passive: true });
+    addEventListener("resize", kick, { passive: true });
+    kick();
+    done.push(() => {
+      tgt.removeEventListener("scroll", kick); removeEventListener("resize", kick); cancelAnimationFrame(raf);
+      run.classList.remove("tr-on", "lighting"); run.style.removeProperty("--vh");
+      run.querySelectorAll(".lit, .on").forEach((el) => el.classList.remove("lit", "on"));
+    });
+  }
   function mount(root) {
     if (!root || live.has(root)) return;
     const done = [];
@@ -167,6 +205,7 @@
     clips(root, done);
     strip(root, done);
     dolly(root, done);
+    tour(root, done);
     root.classList.add("pj-js");
     live.set(root, done);
   }
