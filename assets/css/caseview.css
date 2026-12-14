@@ -81,13 +81,14 @@ html.cv-open .ipod { z-index: 10003; }
 .cv-fx-solid { inset: 0; background: #9bf00b; }
 
 /* the default open (caseview.js openPanel): the page is a window over the site, which stays there around it, dimmed.
-   It opens out of the disc's circle (clip-path, set by the script); .cv-rim is its frame, the same shape */
+   It opens out of the disc's circle (clip-path, set by the script), no outline; a shadow only once it stands still */
 .cv.cv-panel .cv-dim { z-index: 0; }
 .cv.cv-panel.cv-on .cv-dim { pointer-events: auto; cursor: url("../img/cursor/hand.png") 11 0, pointer; }
 .cv.cv-panel .cv-page { inset: var(--py) var(--px); z-index: 4; border-radius: 14px; touch-action: pan-y; transform-origin: 50% 50%; }
 .cv.cv-panel .cv-wait { z-index: 7; }
-.cv-rim { position: absolute; z-index: 5; pointer-events: none; transform-origin: 50% 50%;
-  box-shadow: 0 0 0 2px #f4f7f0, 0 0 0 5px #0d130d, 0 26px 70px rgba(0, 0, 0, .6); }
+/* no frame or outline around it; once it stands still it gets a soft shadow (fades in once, after the morph, never per frame) */
+.cv.cv-panel .cv-page { transition: box-shadow .35s; }
+.cv.cv-panel.cv-on:not(.cv-pulling) .cv-page { box-shadow: 0 22px 60px rgba(0, 0, 0, .55); }
 .cv.cv-panel .cv-close { z-index: 6; left: calc(var(--px) + 12px); bottom: calc(var(--py) + 12px); }
 .cv.cv-pulling .cv-page { user-select: none; cursor: url("../img/cursor/hand.png") 11 0, grabbing; }
 /* the arrows to the case before and after, half over the window's edge; the name shows on hover */

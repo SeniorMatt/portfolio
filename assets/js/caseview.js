@@ -955,44 +955,43 @@
   }
   // k = 0: the disc's circle, k = 1: the window. Wide first, then tall, the corners last: it stretches out of the disc
   function shapeAt(k, C, B) {
-    const kx = outQ(ramp(k, 0, 0.74)), ky = outQ(ramp(k, 0.12, 1)), kr = io3(ramp(k, 0.2, 0.92));
+    // first the page covers the disc inside its own circle, then the circle opens into the panel
+    const kx = outQ(ramp(k, 0.14, 0.8)), ky = outQ(ramp(k, 0.22, 1)), kr = io3(ramp(k, 0.28, 0.94));
     const l = lerp(C.cx - C.r, B.L, kx), r = lerp(C.cx + C.r, B.L + B.W, kx);
     const t = lerp(C.cy - C.r, B.T, ky), b = lerp(C.cy + C.r, B.T + B.H, ky);
     return { l, r, t, b, rad: Math.min(lerp(C.r, PM.rad, kr), (r - l) / 2, (b - t) / 2) };
   }
   const px = (v) => (v > 0 ? v : 0).toFixed(1) + "px";
-  function applyShape(S, B, pe = pageEl(), rim = cur.rim) {
+  // only the clip changes per frame: no layout, no shadow to repaint
+  function applyShape(S, B, pe = pageEl()) {
     pe.style.clipPath = `inset(${px(S.t - B.T)} ${px(B.L + B.W - S.r)} ${px(B.T + B.H - S.b)} ${px(S.l - B.L)} round ${px(S.rad)})`;
-    const st = rim.style;
-    st.left = S.l + "px"; st.top = S.t + "px"; st.width = (S.r - S.l) + "px"; st.height = (S.b - S.t) + "px"; st.borderRadius = S.rad + "px";
   }
   function panelFrame(t) {
     const B = cur.B, el = cur.el;
     cur.t = t;
     dim(Math.max(cur.opts.dimFrom || 0, PM.dim * io3(clamp01(t / 0.9))));
     const k = clamp01((t - PM.at) / PM.len);
-    if (k < 1) {
+    // the disc and its case melt into the page in the first third of the stretch; after that the 3D sleeps
+    const gl = k < GLK;
+    if (gl) {
       showGl(true); setMode(0);
       G.renderer.setClearColor(0, 0); G.renderer.clear(); pose(t); G.renderer.render(G.scene, G.cam);
-      G.glc.style.opacity = String(+(1 - ramp(k, 0.3, 0.85)).toFixed(3));
+      G.glc.style.opacity = String(+(1 - ramp(k, 0.14, GLK)).toFixed(3));   // the case goes only once the page hides the disc
     } else showGl(false);
     const on = t >= PM.at && !!cur.page;
     if (on !== !!cur.shown) showPage(on);
     el.classList.toggle("cv-morph", on && k < 1);
     if (!on) return;
-    const C = discCircle();
-    applyShape(shapeAt(k, C, B), B);
-    const body = el.querySelector(".cv-body");
-    if (k < 1) {   // the page comes in a little big and settles, from the disc's middle
-      body.style.transformOrigin = `${C.cx - B.L}px ${C.cy - B.T}px`;
-      body.style.transform = `scale(${(1 + 0.1 * (1 - outQ(k))).toFixed(4)})`;
-    } else { body.style.transform = ""; body.style.transformOrigin = ""; }
+    if (gl || !cur.C) { if (!gl) pose(t); cur.C = discCircle(); }
+    applyShape(shapeAt(k, cur.C, B), B);
+    const pe = pageEl(), op = k < 1 ? String(+io3(ramp(k, 0, 0.16)).toFixed(3)) : "";
+    if (pe.style.opacity !== op) pe.style.opacity = op;
   }
+  const GLK = 0.3;
   function panelSetup(el) {
     const B = (cur.B = panelBox());
     el.classList.add("cv-panel");
     el.style.setProperty("--px", B.x + "px"); el.style.setProperty("--py", B.y + "px");
-    if (!cur.rim) { cur.rim = document.createElement("div"); cur.rim.className = "cv-rim"; cur.rim.setAttribute("aria-hidden", "true"); el.append(cur.rim); }
     TT = PT; EZ = {}; VX = Object.assign({}, PV, { comeMax: 1 });
     // how far the disc comes: until it is about a third of the window tall (its size grows evenly with e4)
     pose(PT.come[0]); const r0 = discCircle().r;
@@ -1031,7 +1030,8 @@
     const el = cur.el, pe = pageEl(), end = PM.at + PM.len;
     if (same) setup();
     panelSetup(el);
-    for (const x of [pe, cur.rim]) if (x) { x.style.transform = ""; x.style.transition = ""; }
+    cur.C = null;
+    for (const x of [pe]) { x.style.transform = ""; x.style.transition = ""; }
     if (!same) {   // no shelf case to fly home to: the window just closes into a disc in the middle and goes
       const B = cur.B, C = { cx: innerWidth / 2, cy: innerHeight / 2, r: Math.min(B.W, B.H) * 0.2 };
       showPage(true);
@@ -1098,7 +1098,7 @@
   const pullTf = (dx) => ({ rot: dx / innerWidth * 3, sc: 1 - Math.min(0.06, Math.abs(dx) / innerWidth * 0.15) });
   // the window goes on the way it was pulled, closes into a disc and rolls off; the next case is already flying out under it
   function rollAway(o, dx0, dir) {
-    const { el, rim, B } = o, pe = el.querySelector(".cv-page"), W = innerWidth;
+    const { el, B } = o, pe = el.querySelector(".cv-page"), W = innerWidth;
     const C = { cx: B.L + B.W / 2, cy: B.T + B.H / 2, r: Math.min(B.W, B.H) * 0.24 };
     const k0 = clamp01((o.t - PM.at) / PM.len), { rot: r0, sc: s0 } = pullTf(dx0);
     const to = -dir * (W / 2 + C.r * 1.6), len = 760;
@@ -1107,19 +1107,19 @@
     el.querySelector(".cv-dim").style.opacity = "0";   // the next one's dim is already there, under this
     for (const n of el.querySelectorAll(".cv-nav, .cv-close, .cv-gl")) n.remove();
     for (const v of el.querySelectorAll("video, audio")) v.pause();
-    for (const x of [pe, rim]) { x.style.transition = "none"; x.style.transformOrigin = ""; }
+    pe.style.transition = "none"; pe.style.transformOrigin = ""; pe.style.willChange = "transform, opacity";
     return new Promise((done) => {
       let t1 = 0;
       const f = (now) => {
         if (!t1) t1 = now;
-        const u = clamp01((now - t1) / len), e = 1 - Math.pow(1 - u, 3);
-        const k = k0 * (1 - io3(ramp(u, 0, 0.62)));
-        applyShape(shapeAt(k, C, B), B, pe, rim);
+        const u = clamp01((now - t1) / len), e = 1 - Math.pow(1 - u, 2);
+        const k = k0 * (1 - outQ(ramp(u, 0, 0.4)));   // it is a disc again early, while still on screen, then it rolls
+        applyShape(shapeAt(k, C, B), B, pe);
         const tx = dx0 + (to - dx0) * e;
         const roll = (tx - dx0) / C.r * 57.2958 * (1 - k / Math.max(k0, 1e-3)) * 0.8;
         const tf = `translateX(${tx.toFixed(1)}px) rotate(${(r0 * (1 - u) + roll).toFixed(2)}deg) scale(${(s0 + (0.86 - s0) * e).toFixed(4)})`;
         const op = String(+(1 - ramp(u, 0.55, 1)).toFixed(3));
-        for (const x of [pe, rim]) { x.style.transform = tf; x.style.opacity = op; }
+        pe.style.transform = tf; pe.style.opacity = op;
         if (u < 1) requestAnimationFrame(f); else done();
       };
       requestAnimationFrame(f);
@@ -1140,9 +1140,10 @@
     if (o.opts.hide) o.opts.hide(false);
     pause(false);                                   // the shelf draws again under the dim: the next case leaves it for real
     cur = null; busy = false;
-    rollAway(o, dx, dir).then(() => {
-      if (o.main && window.ProjectPage?.unmount) try { window.ProjectPage.unmount(o.main); } catch (e) {}
-      o.el.remove();
+    rollAway(o, dx, dir).then(() => {   // the old page goes when the browser is idle, never in the middle of the next open
+      o.el.style.display = "none";
+      const drop = () => { if (o.main && window.ProjectPage?.unmount) try { window.ProjectPage.unmount(o.main); } catch (e) {} o.el.remove(); };
+      if (window.requestIdleCallback) requestIdleCallback(drop, { timeout: 2500 }); else setTimeout(drop, 1200);
     });
     history.replaceState({ cv: s }, "", "#" + s);
     const f = window.ShelfOpts && window.ShelfOpts.get(a);
@@ -1153,12 +1154,12 @@
   const pullTo = (dx) => {
     const pe = pageEl(), { rot, sc } = pullTf(dx);
     const tf = `translateX(${dx.toFixed(1)}px) rotate(${rot.toFixed(3)}deg) scale(${sc.toFixed(4)})`;
-    for (const x of [pe, cur.rim]) if (x) { x.style.transition = "none"; x.style.transform = tf; }
+    for (const x of [pe]) { x.style.transition = "none"; x.style.transform = tf; }
   };
   const pullEnd = (dx, v) => {
     const pe = pageEl(), far = Math.abs(dx) > Math.min(240, innerWidth * 0.18) || (Math.abs(dx) > 60 && Math.abs(v) > 0.6);
     if (far) { goTo(dx < 0 ? 1 : -1, dx); return; }
-    for (const x of [pe, cur.rim]) if (x) { x.style.transition = "transform .45s cubic-bezier(.2,1.4,.4,1)"; x.style.transform = ""; }
+    for (const x of [pe]) { x.style.transition = "transform .45s cubic-bezier(.2,1.4,.4,1)"; x.style.transform = ""; }
   };
   const noPull = (t) => t.closest("a, button, input, textarea, select, video, audio, summary, label, [contenteditable], .ipod3d");
   addEventListener("pointerdown", (e) => {
