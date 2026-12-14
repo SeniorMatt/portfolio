@@ -89,3 +89,40 @@
     }, { range: "cover" });
   });
 })();
+
+/* the dialogue box, rebuilt from my DialogueSystem.cs (May 2023): each line types itself letter by letter; a click
+   finishes the line, the next click goes on; after the first lines come Yes / No, and each answer has its own lines. */
+(function () {
+  var box = document.querySelector(".case-learn .ln-dlg");
+  if (!box) return;
+  var t = box.querySelector(".ln-dlg-t"), next = box.querySelector(".ln-dlg-next"), yes = box.querySelector(".ln-dlg-yes"), no = box.querySelector(".ln-dlg-no");
+  var START = ["Hi! This is a copy of the dialogue box I made in May 2023.", "Every letter types itself. Click to skip to the end of a line.", "Do you want to see how it branches?"];
+  var YES = ["Yes has its own lines.", "In Unity they were arrays I filled in the Inspector."], NO = ["No has its own lines too.", "That is the whole trick: two arrays, one for each answer."];
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches, SPEED = 28;
+  var lines = START, i = 0, timer = 0, typing = false, done = false;
+  function type() {
+    var line = lines[i], n = 0;
+    clearInterval(timer); t.textContent = "";
+    if (reduce) { t.textContent = line; typing = false; return; }
+    typing = true;
+    timer = setInterval(function () {
+      n++; t.textContent = line.slice(0, n);
+      if (n >= line.length) { clearInterval(timer); typing = false; }
+    }, SPEED);
+  }
+  function step() {
+    if (typing) { clearInterval(timer); t.textContent = lines[i]; typing = false; return; }   // finish the line first
+    if (i < lines.length - 1) { i++; type(); return; }
+    if (lines === START) { next.hidden = true; yes.hidden = no.hidden = false; yes.focus({ preventScroll: true }); return; }
+    lines = START; i = 0; done = true; type();   // from the top again
+  }
+  function answer(set) { lines = set; i = 0; yes.hidden = no.hidden = true; next.hidden = false; next.focus({ preventScroll: true }); type(); }
+  next.addEventListener("click", step);
+  t.addEventListener("click", step);
+  yes.addEventListener("click", function () { answer(YES); });
+  no.addEventListener("click", function () { answer(NO); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); type(); } }, { threshold: 0.6 });
+    io.observe(box);
+  } else type();
+})();

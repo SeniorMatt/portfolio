@@ -146,3 +146,17 @@
   .case-learn .ln-time-small li { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
 }
 
+
+/* the dialogue box you can try (case.js): a game text box, navy with a white rim, typed letter by letter */
+.case-learn .ln-dlg { position: relative; margin-top: 1.2rem; padding: 1.4rem 1.1rem .9rem; background: var(--navy); color: #fff; border-radius: 10px;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--navy), 0 18px 30px -18px rgba(11, 30, 91, .7); }
+.case-learn .ln-dlg-who { position: absolute; left: .9rem; top: -.8rem; margin: 0; padding: .25rem .6rem; background: var(--pink); color: #fff; font: 700 .72rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; border-radius: 3px; }
+.case-learn .ln-dlg-t { min-height: 3.2em; margin: 0; font: 400 1.05rem/1.55 var(--mono); color: #fff !important; cursor: pointer; }
+.case-learn .ln-dlg-btns { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
+.case-learn .ln-dlg-btns button { min-width: 44px; min-height: 40px; padding: 0 1rem; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: 700 .95rem/1 var(--jost); cursor: pointer; }
+.case-learn .ln-dlg-btns button:hover, .case-learn .ln-dlg-btns button:focus-visible { background: var(--acid); color: var(--navy); border-color: var(--acid); outline: none; }
+.case-learn .ln-dlg-next { animation: ln-blink 1s steps(2) infinite; }
+@keyframes ln-blink { 50% { opacity: .35; } }
+.case-learn .ln-code { margin-top: .9rem; }
+.case-learn .ln-code summary { cursor: pointer; font: 700 .8rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pink); }
+.case-learn .ln-code pre { margin: .7rem 0 0; padding: .9rem 1rem; overflow-x: auto; background: #0d1530; color: #d7e3ff; border-radius: 8px; font: 400 .82rem/1.5 var(--mono); }
