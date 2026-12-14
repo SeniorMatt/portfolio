@@ -107,3 +107,28 @@
 @media (max-width: 700px) { .fav-stage { aspect-ratio: 5 / 10.2; } }
 
 @media (prefers-reduced-motion: reduce) { .fclip a { transition: none; } }
+
+/* ---------- one continuous world (owner, 2026-12-15: "the cuts are abrupt"): no paper bands between the parts.
+   The section is one long gradient: the light sky of How I learned above, the pink haze of the field, the aqua of
+   the music, and at the very end the paper of the footer. The field and the music band melt into it at both ends. */
+#taste.loves { position: relative; isolation: isolate; padding-bottom: 0; }
+#taste.loves::before {   /* the whole window wide, like the field */
+  content: ""; position: absolute; z-index: -2; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); pointer-events: none;
+  background: linear-gradient(180deg, #dff6ff 0, #ffe6f2 22rem, #ffe6f2 32%, #e9fbff 50%, #c8f0fd 78%, var(--paper) 100%);
+}
+/* the footer's hill comes up out of the paper instead of starting at a hard edge */
+.end { margin-top: 0; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9rem); mask-image: linear-gradient(180deg, transparent 0, #000 9rem); }
+.fav-games {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 9rem, #000 calc(100% - 7rem), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 9rem, #000 calc(100% - 7rem), transparent 100%);
+}
+.fav-games::before {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 6%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, rgba(255, 206, 232, .7) 0, rgba(255, 228, 244, .35) 32%, rgba(255, 255, 255, .08) 62%, rgba(255, 240, 248, .2) 100%);
+}
+.fav-music.dsc {
+  margin-top: -6rem; padding-top: calc(clamp(2rem, 4vw, 3rem) + 6rem); padding-bottom: 9rem; box-shadow: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7rem, #000 calc(100% - 9rem), transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 7rem, #000 calc(100% - 9rem), transparent 100%);
+}
