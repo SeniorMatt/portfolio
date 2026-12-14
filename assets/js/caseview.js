@@ -662,7 +662,7 @@
   const stepOf = (s) => (s < LV ? { lv: s + 1, page: false } : s < LV + HOLD ? { lv: LV, page: false } : { lv: NSTEP - 1 - s, page: true });
   // the block of a level, in CSS px: even steps up to the biggest, like the console's mosaic register
   const blockOf = (lv) => MOS ? 2 ** (lv + 1) : Math.max(2, Math.round(cur.A.bmax * lv / LV));
-  const dim = (v) => { const s = v > 0 ? String(+v.toFixed(3)) : "0"; if (cur.dim.style.opacity !== s) cur.dim.style.opacity = s; };
+  const dim = (v) => { v = Math.max(v, cur.opts.dimFrom || 0); const s = v > 0 ? String(+v.toFixed(3)) : "0"; if (cur.dim.style.opacity !== s) cur.dim.style.opacity = s; };
   // the 3D in blocks: the canvas runs past the window to the next whole block, so the view is widened by
   // as much (the picture stays where it is; the last blocks are only partly on screen)
   function fitView(B) {
@@ -758,7 +758,7 @@
   // the site under the overlay never scrolls; only the project page does, once it is there (the big iPod has its own wheel)
   const ipodOpen = () => document.documentElement.classList.contains("ipod-open");
   const noScroll = (e) => {
-    if (!cur || ipodOpen() || e.target.closest?.(".ipod3d")) return;
+    if (!cur || cur.closing || ipodOpen() || e.target.closest?.(".ipod3d")) return;
     if (busy || !e.target.closest?.(".cv-page")) e.preventDefault();
   };
   addEventListener("wheel", noScroll, { passive: false });
@@ -961,8 +961,7 @@
     return { l, r, t, b, rad: Math.min(lerp(C.r, PM.rad, kr), (r - l) / 2, (b - t) / 2) };
   }
   const px = (v) => (v > 0 ? v : 0).toFixed(1) + "px";
-  function applyShape(S, B) {
-    const pe = pageEl(), rim = cur.rim;
+  function applyShape(S, B, pe = pageEl(), rim = cur.rim) {
     pe.style.clipPath = `inset(${px(S.t - B.T)} ${px(B.L + B.W - S.r)} ${px(B.T + B.H - S.b)} ${px(S.l - B.L)} round ${px(S.rad)})`;
     const st = rim.style;
     st.left = S.l + "px"; st.top = S.t + "px"; st.width = (S.r - S.l) + "px"; st.height = (S.b - S.t) + "px"; st.borderRadius = S.rad + "px";
@@ -970,7 +969,7 @@
   function panelFrame(t) {
     const B = cur.B, el = cur.el;
     cur.t = t;
-    dim(PM.dim * io3(clamp01(t / 0.9)));
+    dim(Math.max(cur.opts.dimFrom || 0, PM.dim * io3(clamp01(t / 0.9))));
     const k = clamp01((t - PM.at) / PM.len);
     if (k < 1) {
       showGl(true); setMode(0);
@@ -1004,20 +1003,22 @@
   const panelOff = () => { TT = T; EZ = {}; VX = null; };
   async function openPanel(el, pageP, href) {
     panelSetup(el);
-    const end = PM.at + PM.len;
+    const end = PM.at + PM.len, gone = () => !cur || cur.el !== el || cur.cut;
     let paused = false;
+    cur.opening = true;   // never waited out: Back, a click outside or a pull cuts it where it is (cut())
     try {
       await run("open", 0, PM.at, (t) => { panelFrame(t); if (!paused && t > 0.3) { paused = true; pause(true); } });
       if (!paused) pause(true);
-      if (!cur || cur.el !== el) return;
+      if (gone()) return;
       if (!cur.page) {
         const page = await waiting(pageP);
-        if (!cur || cur.el !== el) return;
+        if (gone()) return;
         if (!cur.page) fill(page || errorPage(href));
         await nextFrame();
       }
       await run("open", PM.at, end, panelFrame);
-      if (!cur || cur.el !== el) return;
+      if (gone()) return;
+      cur.opening = false; cur.opts.dimFrom = 0;
       panelFrame(end);
       pageEl().style.clipPath = "";
       cur.stats = report("open");
@@ -1038,12 +1039,13 @@
       panelOff(); pause(false);
       return;
     }
-    panelFrame(end);
+    const t0 = cur.cut ? Math.min(end, cur.t) : end;
+    panelFrame(t0);
     try {
-      await run("close", end, PM.at, panelFrame, 1.15 * speed);
+      if (t0 > PM.at) await run("close", t0, PM.at, panelFrame, 1.15 * speed);
       showPage(false);
       let woke = false;
-      await run("close", PM.at, 0, (t) => { panelFrame(t); if (!woke && t < 0.45) { woke = true; pause(false); } }, CLOSE_SPEED * speed);
+      await run("close", Math.min(t0, PM.at), 0, (t) => { panelFrame(t); if (!woke && t < 0.45) { woke = true; pause(false); } }, CLOSE_SPEED * speed);
       if (!woke) pause(false);
       if (cur.opts.hide) cur.opts.hide(false);
       panelFrame(0); await nextFrame();
@@ -1086,32 +1088,81 @@
     cur.el.style.setProperty("--px", B.x + "px"); cur.el.style.setProperty("--py", B.y + "px");
     applyShape(shapeAt(1, { cx: 0, cy: 0, r: 0 }, B), B); pageEl().style.clipPath = "";
   });
-  async function goTo(dir) {
-    if (!cur || busy) return;
+  // stop an open where it is: nothing is ever waited out but the first part of the very first open
+  function cut() {
+    if (!busy || !cur || !cur.opening) return false;
+    cancelAnimationFrame(raf); raf = 0;
+    cur.opening = false; cur.cut = true; busy = false;
+    return true;
+  }
+  const pullTf = (dx) => ({ rot: dx / innerWidth * 3, sc: 1 - Math.min(0.06, Math.abs(dx) / innerWidth * 0.15) });
+  // the window goes on the way it was pulled, closes into a disc and rolls off; the next case is already flying out under it
+  function rollAway(o, dx0, dir) {
+    const { el, rim, B } = o, pe = el.querySelector(".cv-page"), W = innerWidth;
+    const C = { cx: B.L + B.W / 2, cy: B.T + B.H / 2, r: Math.min(B.W, B.H) * 0.24 };
+    const k0 = clamp01((o.t - PM.at) / PM.len), { rot: r0, sc: s0 } = pullTf(dx0);
+    const to = -dir * (W / 2 + C.r * 1.6), len = 760;
+    el.classList.remove("cv-on", "cv-pulling"); el.inert = true;
+    el.style.pointerEvents = "none"; el.style.zIndex = "10002";
+    el.querySelector(".cv-dim").style.opacity = "0";   // the next one's dim is already there, under this
+    for (const n of el.querySelectorAll(".cv-nav, .cv-close, .cv-gl")) n.remove();
+    for (const v of el.querySelectorAll("video, audio")) v.pause();
+    for (const x of [pe, rim]) { x.style.transition = "none"; x.style.transformOrigin = ""; }
+    return new Promise((done) => {
+      let t1 = 0;
+      const f = (now) => {
+        if (!t1) t1 = now;
+        const u = clamp01((now - t1) / len), e = 1 - Math.pow(1 - u, 3);
+        const k = k0 * (1 - io3(ramp(u, 0, 0.62)));
+        applyShape(shapeAt(k, C, B), B, pe, rim);
+        const tx = dx0 + (to - dx0) * e;
+        const roll = (tx - dx0) / C.r * 57.2958 * (1 - k / Math.max(k0, 1e-3)) * 0.8;
+        const tf = `translateX(${tx.toFixed(1)}px) rotate(${(r0 * (1 - u) + roll).toFixed(2)}deg) scale(${(s0 + (0.86 - s0) * e).toFixed(4)})`;
+        const op = String(+(1 - ramp(u, 0.55, 1)).toFixed(3));
+        for (const x of [pe, rim]) { x.style.transform = tf; x.style.opacity = op; }
+        if (u < 1) requestAnimationFrame(f); else done();
+      };
+      requestAnimationFrame(f);
+    });
+  }
+  function goTo(dir, dx = 0) {
+    if (!cur || (busy && !cut())) return;
     const a = neighbour(dir);
     if (!a) return;
     const s = slugOf(a.getAttribute("href"));
-    await close({ speed: 1.7, dir });
+    if (!(G && !RM && cur.A && cur.B && cur.el.classList.contains("cv-panel"))) {   // no 3D: plain close, then open
+      close({ speed: 1.7, dir }).then(() => { history.replaceState({ cv: s }, "", "#" + s); const f = window.ShelfOpts && window.ShelfOpts.get(a); open(a, f ? f() : {}); });
+      return;
+    }
+    const o = cur;
+    drag = null; wheelX = 0;
+    showGl(false); panelOff();
+    if (o.opts.hide) o.opts.hide(false);
+    pause(false);                                   // the shelf draws again under the dim: the next case leaves it for real
+    cur = null; busy = false;
+    rollAway(o, dx, dir).then(() => {
+      if (o.main && window.ProjectPage?.unmount) try { window.ProjectPage.unmount(o.main); } catch (e) {}
+      o.el.remove();
+    });
     history.replaceState({ cv: s }, "", "#" + s);
     const f = window.ShelfOpts && window.ShelfOpts.get(a);
-    open(a, f ? f() : {});
+    open(a, Object.assign(f ? f() : {}, { dimFrom: PM.dim }));
   }
   let drag = null, wheelX = 0, wheelT = 0, pulled = 0;
   addEventListener("click", (c) => { if (performance.now() - pulled < 80) { c.preventDefault(); c.stopPropagation(); } }, true);   // no click at the end of a pull
   const pullTo = (dx) => {
-    const pe = pageEl(), W = innerWidth;
-    pe.style.transition = "none";
-    const tf = `translateX(${dx.toFixed(1)}px) rotate(${(dx / W * 4).toFixed(3)}deg) scale(${(1 - Math.min(0.08, Math.abs(dx) / W * 0.2)).toFixed(4)})`;
+    const pe = pageEl(), { rot, sc } = pullTf(dx);
+    const tf = `translateX(${dx.toFixed(1)}px) rotate(${rot.toFixed(3)}deg) scale(${sc.toFixed(4)})`;
     for (const x of [pe, cur.rim]) if (x) { x.style.transition = "none"; x.style.transform = tf; }
   };
   const pullEnd = (dx, v) => {
     const pe = pageEl(), far = Math.abs(dx) > Math.min(240, innerWidth * 0.18) || (Math.abs(dx) > 60 && Math.abs(v) > 0.6);
-    if (far) { goTo(dx < 0 ? 1 : -1); return; }
+    if (far) { goTo(dx < 0 ? 1 : -1, dx); return; }
     for (const x of [pe, cur.rim]) if (x) { x.style.transition = "transform .45s cubic-bezier(.2,1.4,.4,1)"; x.style.transform = ""; }
   };
   const noPull = (t) => t.closest("a, button, input, textarea, select, video, audio, summary, label, [contenteditable], .ipod3d");
   addEventListener("pointerdown", (e) => {
-    if (!cur || busy || !cur.el.classList.contains("cv-panel") || e.button !== 0 || !e.target.closest?.(".cv-page") || noPull(e.target)) return;
+    if (!cur || (busy && !(cur.opening && cur.shown)) || !cur.el.classList.contains("cv-panel") || e.button !== 0 || !e.target.closest?.(".cv-page") || noPull(e.target)) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, lt: e.timeStamp, lx: e.clientX, v: 0 };
   });
   addEventListener("pointermove", (e) => {
@@ -1126,7 +1177,7 @@
     }
     const dt = e.timeStamp - drag.lt;
     if (dt > 0) { drag.v = (e.clientX - drag.lx) / dt; drag.lt = e.timeStamp; drag.lx = e.clientX; }
-    drag.dx = dx; pullTo(dx * 0.85);
+    drag.dx = dx; pullTo(dx);
   });
   const dragUp = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
@@ -1134,13 +1185,13 @@
     if (!d.on || !cur) return;
     cur.el.classList.remove("cv-pulling");
     pulled = performance.now();
-    pullEnd(d.dx * 0.85, d.v);
+    pullEnd(d.dx, d.v);
   };
   addEventListener("pointerup", dragUp);
   addEventListener("pointercancel", (e) => { if (drag && e.pointerId === drag.id) { drag.dx = 0; dragUp(e); } });
   // a sideways trackpad scroll does the same (only sideways: the up/down wheel always scrolls the page)
   addEventListener("wheel", (e) => {
-    if (!cur || busy || !cur.el.classList.contains("cv-panel") || !e.target.closest?.(".cv-page")) return;
+    if (!cur || (busy && !(cur.opening && cur.shown)) || !cur.el.classList.contains("cv-panel") || !e.target.closest?.(".cv-page")) return;
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) * 1.2) return;
     for (let n = e.target; n && !n.classList?.contains("cv-page"); n = n.parentElement)
       if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return;   // its own sideways scroller
@@ -1178,6 +1229,7 @@
     for (const k of Object.keys(stats)) delete stats[k];
     const pageP = getPage(href);
     const el = overlay(a, slug);
+    if (opts.dimFrom) { el.classList.add("cv-panel"); el.querySelector(".cv-dim").style.opacity = String(opts.dimFrom); }
     cur = { a, opts, el, slug, from: slug, href, t: 0, k: null, dim: el.querySelector(".cv-dim") };
     if (!history.state || history.state.cv !== slug) history.pushState({ cv: slug }, "", "#" + slug);
     el.focus({ preventScroll: true });
@@ -1229,16 +1281,20 @@
 
   async function close(o = {}) {
     mosaicMode(false);
-    if (!cur || busy) return;
+    if (!cur || (busy && !cut())) return;
     busy = true;
     delete stats.close;
     const { el, opts } = cur;
+    opts.dimFrom = 0;
     el.classList.remove("cv-on");
     for (const v of el.querySelectorAll("video, audio")) v.pause();   // the page's clips only
     el.focus({ preventScroll: true });
     const same = cur.slug === cur.from && G && cur.A && (opts.rect || cur.shelf);
     const unInert = () => { for (const x of document.querySelectorAll("[data-cv-inert]")) { x.inert = false; delete x.dataset.cvInert; } };
-    if (G && !RM && cur.A && el.classList.contains("cv-panel")) await closePanel(!!same, o.speed || 1);
+    if (G && !RM && cur.A && el.classList.contains("cv-panel")) {
+      cur.closing = true; el.style.pointerEvents = "none"; unInert();   // the site is yours again right away; the case flies home meanwhile
+      await closePanel(!!same, o.speed || 1);
+    }
     else if (G && !RM && cur.A) {
       if (same) {
         setup();                                  // back to where the shelf case is now
@@ -1319,11 +1375,12 @@
     if (cur && !s) close();
     else if (!cur && s && cardFor(s)) open(cardFor(s));   // forward again
   });
+  addEventListener("scroll", () => { if (cur && cur.closing && cur.A && G && cur.opts.rect && cur.slug === cur.from) cur.A = params(cur.opts.rect()); }, { passive: true });
   addEventListener("hashchange", () => { if (!cur) deep(); });   // #kiri typed into the address bar
   addEventListener("keydown", (e) => {
     if (!cur || ipodOpen()) return;                 // the big iPod has the keys while it is up
-    if (e.key === "Escape" && !busy) { e.preventDefault(); back(); }
-    else if (busy && [" ", "ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(e.key)) e.preventDefault();
+    if (e.key === "Escape" && (!busy || cur.opening)) { e.preventDefault(); back(); }
+    else if (busy && !cur.closing && [" ", "ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(e.key)) e.preventDefault();
   });
   addEventListener("resize", () => {
     if (!cur || !cur.A || !G) return;
@@ -1336,7 +1393,7 @@
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (cur) {
       if (!e.target.closest(".cv")) return;         // the iPod and anything else above the overlay
-      if (busy) { e.preventDefault(); return; }
+      if (busy) { e.preventDefault(); if (cur.opening && (e.target === cur.el || e.target.closest(".cv-dim"))) back(); return; }
       if (e.target.closest(".cv-close") || e.target.closest(".cv-dim")) { back(); return; }
       if (e.target.closest(".cv-retry")) { retry(); return; }
       const l = e.target.closest(".cv-body a[href]");
