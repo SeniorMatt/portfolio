@@ -265,3 +265,17 @@
 .tile img { width: auto; height: auto; max-height: 72px; }
 .tile img[src*="scratch"], .tile img[src*="godot"] { width: 60px; }
 .tile img[src*="minecraft"], .tile img[src*="unity"] { width: 52px; }
+
+/* ---------- About me as a story (wide screens, story.js): the page holds still while you scroll, and the notes
+   land one by one on a pile in the middle; the guitar comes with its note. Phones keep the plain grid. ---------- */
+.ab-notes li p { font-size: 1.18rem; }
+.about .lead { font-size: clamp(1.35rem, 2vw, 1.7rem); }
+@media (min-width: 1000px) {
+  .about.story.st-on .ab-run { height: calc(100svh + 5 * 48svh); }
+  .about.story.st-on .ab-top { position: sticky; top: 0; height: 100svh; min-height: 640px; align-content: center; }
+  .about.story.st-on .ab-notes { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 2.2rem; max-width: 34rem; }
+  .about.story.st-on .ab-notes li { grid-area: 1 / 1; align-self: end; transition: none; will-change: transform, opacity; }
+  .about.story.st-on .ab-notes li p { font-size: 1.3rem; line-height: 1.4; }
+  .about.story.st-on .ab-notes .n-city p { font-size: clamp(1.35rem, 2vw, 1.6rem); }
+  .about.story.st-on .guitar-wrap { will-change: transform, opacity; }
+}

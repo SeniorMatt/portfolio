@@ -91,7 +91,8 @@
     { duration: 200, easing: "steps(4)" });
 
   if (anim) {
-    const notes = $$(".ab-notes li");
+    // wide screens: story.js plays the notes with the scroll instead
+    const notes = document.querySelector("#about-me.story") && matchMedia("(min-width: 1000px)").matches ? [] : $$(".ab-notes li");
     notes.forEach((li) => li.classList.add("dk-pre", "dk-untaped"));
     let queue = Promise.resolve();
     notes.forEach((li, i) => onSee(li, () => {
