@@ -166,6 +166,9 @@
   async function enterModal() {
     const r = win.getBoundingClientRect();
     slot = makeSlot(r); win.before(slot);
+    // parallax/drag put `translate` on ancestors, which would pin a fixed window to them instead of the screen:
+    // lift the window into <body> for the modal and put it back in its slot after
+    win.style.translate = ""; document.body.append(win);
     ovl = document.createElement("div"); ovl.className = "inst-ovl"; document.body.append(ovl);
     lockScroll();
     win.classList.add("inst-modal"); win.classList.remove("inst-wait");
@@ -181,7 +184,7 @@
     win.classList.remove("inst-modal");
     ["role", "aria-modal", "aria-label", "tabindex"].forEach((a) => win.removeAttribute(a));
     win.style.outline = ""; $(".w95-title", win).inert = false;
-    if (slot) slot.remove(); slot = null;
+    if (slot) { slot.before(win); slot.remove(); } slot = null;
     unlockScroll();
     const to = win.getBoundingClientRect(), o = ovl; ovl = null;
     if (canAnim) {   // settle back into place, in held frames
@@ -196,7 +199,7 @@
   function abort() {   // something went wrong: leave the page in its normal final state
     try { cur = null; win.querySelectorAll(".inst-dlg").forEach((d) => d.remove()); [...win.children].forEach((c) => { c.inert = false; }); } catch (e) {}
     win.classList.remove("inst-modal"); ["role", "aria-modal", "aria-label", "tabindex"].forEach((a) => win.removeAttribute(a));
-    if (slot) slot.remove(); slot = null; if (ovl) ovl.remove(); ovl = null;
+    if (slot) { if (win.parentElement === document.body) slot.before(win); slot.remove(); } slot = null; if (ovl) ovl.remove(); ovl = null;
     unlockScroll(); showListing(); busy = false;
   }
 
