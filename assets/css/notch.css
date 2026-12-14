@@ -25,26 +25,22 @@
 .notch-pill:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
 .notch.open .notch-pill { opacity: 0; pointer-events: none; }
 
-.notch-panel {
+.notch-panel {   /* no box: the cork board itself drops out of the bookmark */
   display: none; pointer-events: auto; position: relative;
-  background: #0c0c0c; color: #f4f4f0; border-radius: 0 0 24px 24px;
-  padding: 2.4rem clamp(1rem, 3vw, 2.2rem) 1.6rem;
-  max-height: 94vh; overflow: hidden;
-  clip-path: inset(0 0 calc(100% - var(--ph)) calc(100% - var(--pw)) round 0 0 6px 6px);
+  padding: .6rem 0 1.2rem; max-height: 94vh; overflow: visible;
+  clip-path: inset(0 0 calc(100% - var(--ph)) calc(100% - var(--pw)));
   transition: clip-path .5s cubic-bezier(.2, .9, .1, 1);
 }
 .notch.show .notch-panel { display: block; }
-.notch.open .notch-panel { clip-path: inset(0 0 0 0 round 0 0 24px 24px); }
+.notch.open .notch-panel { clip-path: inset(0 -40px -40px -40px); }
 .notch.closing .notch-panel { transition-duration: .32s; transition-timing-function: cubic-bezier(.5, 0, .7, .4); }
 .notch-panel > * { opacity: 0; transition: opacity .16s; }
 .notch.open .notch-panel > * { opacity: 1; transition: opacity .3s .14s; }
 
-/* the board inside it */
+/* the board inside it: no heading (the bookmark already says it), a soft shadow under the frame */
 .notch .board { padding: 0; }
-.notch .board-head { margin-bottom: 1rem; }
-.notch .board-head h2 { color: #f4f4f0; font-size: clamp(1.8rem, 3.4vw, 2.8rem); margin: 0; }
-.notch .board-head .kicker { color: #bdbdb6; margin: .3rem 0 0; }
-.notch .board3d { max-height: calc(94vh - 10rem); }
+.notch .board-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.notch .board3d { max-height: calc(94vh - 2rem); filter: drop-shadow(0 26px 30px rgba(20, 12, 4, .45)); }
 
 @media (prefers-reduced-motion: reduce) {
   .notch-pill, .notch-panel, .notch.open .notch-panel > * { transition: none; }

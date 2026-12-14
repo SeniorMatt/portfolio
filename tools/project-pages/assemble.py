@@ -23,7 +23,7 @@ T = """<!doctype html>
 <title>{title} · Matthew P.</title>
 <meta name="description" content="{desc}">
 <link rel="stylesheet" href="../assets/css/project.css?v=3">
-<link rel="stylesheet" href="../assets/css/p-{slug}.css?v=10">
+<link rel="stylesheet" href="../assets/css/p-{slug}.css?v=11">
 <link rel="stylesheet" href="../assets/css/ps1.css">
 </head>
 <body class="pp" data-page="{slug}">

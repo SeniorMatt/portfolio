@@ -8,7 +8,7 @@
 <title>Bit It · Matthew P.</title>
 <meta name="description" content="Bit It: A two-player platformer in a one-bit world. You only get through together.">
 <link rel="stylesheet" href="../assets/css/project.css?v=3">
-<link rel="stylesheet" href="../assets/css/p-bit-it.css?v=10">
+<link rel="stylesheet" href="../assets/css/p-bit-it.css?v=11">
 <link rel="stylesheet" href="../assets/css/ps1.css">
 </head>
 <body class="pp" data-page="bit-it">
@@ -25,7 +25,7 @@
 <main class="projpage p-bit-it" data-vibe="H">
   <section class="bi-hero" aria-labelledby="bi-title">
     <div class="dither-field" aria-hidden="true" data-cell="6" data-dot="3" data-radius="120" data-bg="#2a2927" data-dim="#4a4842" data-ink="#e9e4d4"><canvas></canvas></div>
-    <div class="bi-hud" aria-hidden="true"><span>1P</span><span>Steam game · in development</span><span>2P</span></div>
+    <div class="bi-hud" aria-hidden="true"><span>1P</span><span></span><span>2P</span></div>
     <p class="bi-kind pj-vh">Steam game · in development</p>
     <h1 id="bi-title" class="bi-logo"><img src="../assets/img/bitit-logo.webp" alt="Bit It" width="900" height="515"></h1>
     <p class="bi-pitch">A two-player platformer in a one-bit world.</p>
@@ -36,12 +36,6 @@
   </section>
 
   <section class="bi-facts" aria-label="Facts">
-    <dl>
-      <div><dt>Genre</dt><dd>co-op platformer</dd></div>
-      <div><dt>Players</dt><dd>2</dd></div>
-      <div><dt>Engine</dt><dd>Godot 4 · C#</dd></div>
-      <div><dt>Status</dt><dd>coming soon on Steam</dd></div>
-    </dl>
   </section>
 
   <section class="bi-what" aria-labelledby="bi-what-h">
@@ -51,7 +45,7 @@
 
   <section class="ki-strip bi-strip" aria-labelledby="bi-strip-h">
     <div class="ki-view">
-      <h2 id="bi-strip-h" class="ki-fig">World 1 <span class="ki-count" aria-hidden="true">01 / 07</span></h2>
+      <h2 id="bi-strip-h" class="ki-fig">World 1</h2>
       <div class="ki-call" aria-hidden="true"><b></b><span></span></div>
       <ol class="ki-track">
         <li><figure><img src="../assets/img/bitit/shot-1.webp" width="1600" height="900" alt="A staircase of blocks in the rain"><figcaption><b>In the rain</b> <span>The first world: climb the stairs before your friend does.</span></figcaption></figure></li>
@@ -111,7 +105,7 @@
       <p class="bi-feel-lede">How I make a hit feel like a hit. Open a card.</p>
       <div class="bi-cards-f">
         <details class="bi-card">
-          <summary><span class="bi-sum">Hits slow time</span><span class="bi-tag">time-slow</span></summary>
+          <summary><span class="bi-sum">Hits slow time</span></summary>
           <dl class="bi-trick">
             <dt>What it is</dt><dd>When a shot lands, the game slows down for a moment.</dd>
             <dt>How I did it</dt><dd>The slow-down, the camera shake and the knockback all grow with how strong the shot is, and depend on what it hits.</dd>
@@ -119,7 +113,7 @@
           </dl>
         </details>
         <details class="bi-card">
-          <summary><span class="bi-sum">Everything runs on deltaTime</span><span class="bi-tag">rewrite</span></summary>
+          <summary><span class="bi-sum">Everything runs on deltaTime</span></summary>
           <dl class="bi-trick">
             <dt>What it is</dt><dd>All movement is measured per second, not per frame.</dd>
             <dt>How I did it</dt><dd>I hadn’t used deltaTime from the start, so to make the slow-down work I rewrote the whole player.</dd>
@@ -127,7 +121,7 @@
           </dl>
         </details>
         <details class="bi-card">
-          <summary><span class="bi-sum">Shockwave</span><span class="bi-tag">shader</span></summary>
+          <summary><span class="bi-sum">Shockwave</span></summary>
           <dl class="bi-trick">
             <dt>What it is</dt><dd>A shockwave effect, drawn by a shader.</dd>
             <dt>How I did it</dt><dd>I learned shaders for it. This one effect took me about three days.</dd>
@@ -135,7 +129,7 @@
           </dl>
         </details>
         <details class="bi-card">
-          <summary><span class="bi-sum">Smear frames and tweens</span><span class="bi-tag">motion</span></summary>
+          <summary><span class="bi-sum">Smear frames and tweens</span></summary>
           <dl class="bi-trick">
             <dt>What it is</dt><dd>Fast moves are drawn stretched for a moment, like in cartoons, and things ease in and out instead of popping.</dd>
             <dt>How I did it</dt><dd>I added a smear effect and tweens in October 2026.</dd>
@@ -143,7 +137,7 @@
           </dl>
         </details>
         <details class="bi-card">
-          <summary><span class="bi-sum">Force fields you can read</span><span class="bi-tag">particles</span></summary>
+          <summary><span class="bi-sum">Force fields you can read</span></summary>
           <dl class="bi-trick">
             <dt>What it is</dt><dd>Force fields are full of moving particles.</dd>
             <dt>How I did it</dt><dd>The particles move faster when the field is stronger.</dd>

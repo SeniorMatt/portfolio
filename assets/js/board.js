@@ -3,7 +3,7 @@
 // assets/3d/models/corkboard_icevanilla.glb. Only the kit's own pieces are used: the board, polaroids,
 // post-its, pins, clips and tape, moved, turned, scaled and cloned. Nothing is modelled here.
 //  - three big pinned polaroids carry my pictures and jump down the page to About me, How I learned and the Linux world teaser;
-//  - a few small notes and photos (Almaty, languages, Level 4, my Playdate, my guitar);
+//  - a few small notes and photos (Almaty, languages, my Playdate, my guitar);
 //  - a red thread between the pins, drawn as pixels into the same small canvas as the 3D.
 // PS1 look like the shelf: rendered at a third of the CSS size (3 px blocks; 2 px on phones), copied into a 2D canvas
 // that the page shows with image-rendering: pixelated. Stop motion at 12 frames a second, and only while
@@ -30,7 +30,6 @@ const PIECES = {
   linux:    { src: 'P3p', pic: 'merged', cap: 'linux world', href: '#linux' },
   almaty:   { src: 'NLp', note: ['Almaty', 'since 2022'] },
   langs:    { src: 'NMc', note: ['RU EN DE', 'DE: learning'] },
-  level:    { src: 'NSp', note: ['Level 4:', 'Godot + C#'] },
   playdate: { src: 'P1t', pic: 'playdate', cap: 'my Playdate', pin: true },
   guitar:   { src: 'P2t', pic: 'guitar', cap: 'my guitar' },
 };
@@ -44,11 +43,10 @@ const WIDE = {
     linux:    { x: 0.405, y: -0.03, r: -3, s: 3.05 },
     almaty:   { x: -0.565, y: 0.295, r: 5, s: 2.3 },
     langs:    { x: -0.575, y: -0.285, r: -7, s: 2.2 },
-    level:    { x: 0.56, y: 0.29, r: -4, s: 2.3 },
     playdate: { x: -0.155, y: -0.255, r: 7, s: 1.75 },
     guitar:   { x: 0.165, y: -0.27, r: -5, s: 1.6 },
   },
-  threads: [['about', 'learn'], ['learn', 'linux'], ['about', 'almaty'], ['about', 'playdate'], ['learn', 'level']],
+  threads: [['about', 'learn'], ['learn', 'linux'], ['about', 'almaty'], ['about', 'playdate']],
 };
 // phones: the board hangs the other way up (portrait) and the camera comes closer; most small notes drop out
 const TALL = {
@@ -58,9 +56,8 @@ const TALL = {
     learn:   { x: 0.2, y: -0.02, r: 3, s: 3.95 },
     linux:   { x: -0.01, y: -0.45, r: -3, s: 4.5 },
     almaty:  { x: 0.275, y: 0.53, r: 6, s: 2.4 },
-    level:   { x: -0.25, y: -0.075, r: -5, s: 2.4 },
   },
-  threads: [['about', 'learn'], ['learn', 'linux'], ['about', 'almaty'], ['learn', 'level']],
+  threads: [['about', 'learn'], ['learn', 'linux'], ['about', 'almaty']],
 };
 
 // ---------------------------------------------------------------- pictures (drawn into canvases)

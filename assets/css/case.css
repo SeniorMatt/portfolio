@@ -115,8 +115,6 @@
   padding: clamp(4rem, 6.5vw, 5.4rem) clamp(1.2rem, 3vw, 2.6rem) clamp(1.4rem, 3vw, 2.4rem); background: linear-gradient(170deg, #ffffff 0 60%, #eef3f8); color: var(--ink); overflow: hidden;
   border-radius: 22px; box-shadow: 0 0 0 1px #aab2bd, 0 2px 0 #fff inset, 0 26px 40px -26px rgba(11, 30, 91, .55);
 }
-.case-learn .ln-card::before { content: counter(folio, decimal-leading-zero); position: absolute; right: clamp(.8rem, 2vw, 1.6rem); top: .5rem; font: 800 clamp(2.4rem, 4.4vw, 3.8rem)/1 var(--jost); letter-spacing: -.05em; color: var(--silver); }
-.case-learn .ln-card::after { content: "How I learned · 2022–2025"; position: absolute; left: clamp(1.2rem, 3vw, 2.6rem); top: 1.2rem; font: 400 .72rem/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: #8f949c; }
 .case-learn .ln-card-flat { grid-template-columns: minmax(0, 1fr); }
 .case-learn .ln-card:nth-child(even) .ln-medias { order: -1; }
 .case-learn .ln-text, .case-learn .ln-medias { position: relative; z-index: 1; }

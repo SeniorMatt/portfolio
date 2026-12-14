@@ -8,7 +8,7 @@
 <title>Platformer · Matthew P.</title>
 <meta name="description" content="Platformer: A 3D platformer test in the spirit of Mario.">
 <link rel="stylesheet" href="../assets/css/project.css?v=3">
-<link rel="stylesheet" href="../assets/css/p-platformer.css?v=10">
+<link rel="stylesheet" href="../assets/css/p-platformer.css?v=11">
 <link rel="stylesheet" href="../assets/css/ps1.css">
 </head>
 <body class="pp" data-page="platformer">
@@ -30,7 +30,6 @@
     <img class="pf-hill" src="../assets/img/proj/plat-hill.webp" alt="" width="1024" height="959">
 
     <div class="pf-text">
-      <p class="pf-kind">Prototype</p>
       <h1 id="pf-title" class="pf-title">Platformer</h1>
       <p class="pf-pitch">A 3D platformer test in the spirit of Mario.</p>
     </div>
@@ -47,13 +46,6 @@
   </div>
 
 
-  <dl class="pf-facts" aria-label="Facts">
-    <div><dt>Kind</dt><dd>prototype</dd></div>
-    <div><dt>Engine</dt><dd>Godot 4, C#</dd></div>
-    <div><dt>Started</dt><dd>11 Oct 2026</dd></div>
-    <div><dt>Took</dt><dd>about a month</dd></div>
-    <div><dt>Feel</dt><dd>3D platforming</dd></div>
-  </dl>
 
   <section class="pf-what" aria-labelledby="pf-what-h">
     <div class="pf-col">
@@ -64,7 +56,6 @@
 
   <section class="pf-build" aria-labelledby="pf-build-h">
     <div class="pf-col">
-      <p class="pf-kind">Notes</p>
       <h2 id="pf-build-h" class="pf-h2">How I built it</h2>
       <p>I had been reading the open-source C# code of <b>Celeste 64</b>, the 3D game the Celeste team made. In my words from that week: “it feels so great to just read the way the game’s built in the language you already understand.”</p>
       <p class="pf-hint">Five ideas first. Open the ones you like. The numbers are the real ones from my code.</p>
@@ -145,7 +136,7 @@
               <dt>Why it feels better</dt><dd>That tiny pause makes the dash hit hard, like an impact.</dd>
             </dl>
             <figure class="pf-code pf-snip">
-              <figcaption>Player.cs <span>· from my code</span></figcaption>
+              <figcaption>Player.cs</figcaption>
 <pre><code><span class="k">public async</span> <span class="t">Task</span> FreezeFrame(<span class="k">float</span> time)
 {
     Engine.TimeScale = <span class="n">0</span>;
@@ -169,7 +160,7 @@
             </div>
             <p class="pf-tl-cap">The ledge is where green turns blue. Inside the blue part, jump still works.</p>
             <figure class="pf-code pf-snip">
-              <figcaption>PlayerFallState.cs <span>· from my code</span></figcaption>
+              <figcaption>PlayerFallState.cs</figcaption>
 <pre><code><span class="k">public override void</span> _PhysicsProcess(<span class="k">double</span> delta)
 {
     <span class="k">base</span>._PhysicsProcess(delta);
@@ -189,7 +180,7 @@
               <dt>Why it feels better</dt><dd>It rewards rhythm. Each jump has its own animation and its own puff.</dd>
             </dl>
             <figure class="pf-code pf-snip">
-              <figcaption>PlayerJumpState.cs <span>· from my code</span></figcaption>
+              <figcaption>PlayerJumpState.cs</figcaption>
 <pre><code>JumpCount = Mathf.Clamp((JumpCount + <span class="n">1</span>) % <span class="n">4</span>, <span class="n">1</span>, <span class="n">3</span>);</code></pre>
             </figure>
           </div>
@@ -227,7 +218,7 @@
               <dt>Why it’s handy</dt><dd>To see what a state can turn into, I read five lines, not the whole project.</dd>
             </dl>
             <figure class="pf-code pf-snip">
-              <figcaption>PlayerIdleState.cs <span>· from my code</span></figcaption>
+              <figcaption>PlayerIdleState.cs</figcaption>
 <pre><code><span class="k">if</span> (!Decelerate(delta)) ChangeState(<span class="s">"Walk"</span>);
 <span class="k">else if</span> (CanCrouch()) ChangeState(<span class="s">"Crouch"</span>);
 <span class="k">else if</span> (CanDash()) ChangeState(<span class="s">"Dash"</span>);
@@ -246,7 +237,7 @@
               <dt>Why it’s handy</dt><dd>One Jump state does a normal jump, a wall jump, a long jump and a backflip. It just checks the flags.</dd>
             </dl>
             <figure class="pf-code pf-snip">
-              <figcaption>StateMachine.cs <span>· from my code, one debug line cut</span></figcaption>
+              <figcaption>StateMachine.cs</figcaption>
 <pre><code><span class="k">public void</span> ChangeState(<span class="t">string</span> name)
 {
     <span class="k">if</span> (name == _currentState?.Name) <span class="k">return</span>;
@@ -296,7 +287,7 @@
               <dt>Why it feels better</dt><dd>If every landing shook the screen, none of them would feel big.</dd>
             </dl>
             <figure class="pf-code pf-snip">
-              <figcaption>PlayerFallState.cs <span>· from my code</span></figcaption>
+              <figcaption>PlayerFallState.cs</figcaption>
 <pre><code>ChangeState(<span class="s">"Idle"</span>);
 <span class="k">if</span> (MaxFallVelocity &gt;= <span class="n">20</span>)
 {
@@ -371,7 +362,7 @@
               <dt>Why it feels better</dt><dd>Early presses don’t get lost. It’s also what makes the triple jump possible.</dd>
             </dl>
             <figure class="pf-code pf-snip">
-              <figcaption>PlayerState.cs <span>· from my code, one long line wrapped</span></figcaption>
+              <figcaption>PlayerState.cs</figcaption>
 <pre><code><span class="k">protected bool</span> CanJump(<span class="k">bool</span> skipFloor = <span class="k">false</span>)
 {
     <span class="k">if</span> (!skipFloor &amp;&amp; !_player.IsOnFloor()
