@@ -18,6 +18,22 @@ const PIXEL = RETRO || window.PS1_PIXEL !== false;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const damp = (cur, target, lambda, dt) => cur + (target - cur) * (1 - Math.exp(-lambda * dt));
 
+// The iPod is an easter egg: hidden (ps1.css) until installer.js fires 'ipod:unlock' (the "maximise" error ->
+// Eject). Remembered in localStorage, so it stays on every page after that.
+try { if (localStorage.getItem('ipod') === '1') document.documentElement.classList.add('ipod-ok'); } catch (e) {}
+addEventListener('ipod:unlock', () => {
+  try { localStorage.setItem('ipod', '1'); } catch (e) {}
+  const root = document.documentElement;
+  if (root.classList.contains('ipod-ok')) return;
+  root.classList.add('ipod-ok');
+  if (window.SFX?.on) window.SFX.play('setup');
+  if (REDUCED) return;
+  for (const el of document.querySelectorAll('.ps1.ipod3d, .ipod')) {
+    el.animate?.([{ transform: 'translateY(120%) rotate(8deg)' }, { transform: 'translateY(-14%) rotate(-3deg)', offset: 0.55 },
+      { transform: 'translateY(4%) rotate(1deg)', offset: 0.8 }, { transform: 'none' }], { duration: 700, easing: 'steps(8, jump-end)' });
+  }
+});
+
 /* ------------------------------------------------------------------ PS1 shader patch */
 const BAYER = `
 float ps1Bayer(vec2 p){
@@ -891,7 +907,7 @@ function makeIpodGlb(ctx, gltf, opt) {
     dim.innerHTML = '<button type="button" class="ipod-x">Close <span>Esc</span></button>';
     document.body.appendChild(dim);
     dim.addEventListener('click', (e) => { if (e.target === dim || e.target.closest('.ipod-x')) close(); });
-    dim.addEventListener('wheel', onWheel, { passive: false });
+    dim.addEventListener('wheel', onWheel, { passive: true });
   }
   function showDim(on) {
     if (!dim) makeDim();
@@ -903,15 +919,17 @@ function makeIpodGlb(ctx, gltf, opt) {
       dimT = setTimeout(() => { dim.hidden = true; }, REDUCED ? 0 : 220);
     }
   }
+  let wantClose = false;   // the page was scrolled while the iPod was still flying out: shut it as soon as it lands
   function open() {
     if (big || busy) return;
+    wantClose = false;
     const a = el.getBoundingClientRect();
     smallScale = m.scale; big = true; busy = true;
     ui.wake();
     root.classList.add('ipod-open'); showDim(true);
     const b = bigBox();
     if (REDUCED) { shadow.visible = false; fk = 1; place(b); m.scale = bigScale(b); m.resize(); redraw(); busy = false; return; }
-    flyStart(1, a, b, () => { busy = false; });
+    flyStart(1, a, b, () => { busy = false; if (wantClose) { wantClose = false; close(); } });
   }
   function close() {
     if (!big || busy) return;
@@ -935,13 +953,9 @@ function makeIpodGlb(ctx, gltf, opt) {
 
   /* mouse wheel, keys */
   let wAcc = 0, wLast = 0;
-  function onWheel(e) {
+  function onWheel(e) {   // the wheel never gets trapped: it always scrolls the page, and the picked-up iPod puts itself back
     if (!big) return;
-    e.preventDefault();
-    const now = performance.now(); if (now - wLast > 400) wAcc = 0; wLast = now;
-    wAcc += e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
-    while (Math.abs(wAcc) >= 50) { ui.scroll(Math.sign(wAcc)); glowStep(Math.sign(wAcc)); wAcc -= Math.sign(wAcc) * 50; }
-    kick();
+    if (busy) wantClose = true; else close();
   }
   addEventListener('keydown', (e) => {
     if (!big || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -1077,7 +1091,7 @@ function makeIpodGlb(ctx, gltf, opt) {
       };
       c.addEventListener('pointerup', end);
       c.addEventListener('pointercancel', end);
-      c.addEventListener('wheel', onWheel, { passive: false });
+      c.addEventListener('wheel', onWheel, { passive: true });
     },
     debug: { open, close, ui, wfx, glowAt, tapPart, get big() { return big; }, get flying() { return !!fly; }, freeze() { if (fly) fly.hold = true; } },
   };

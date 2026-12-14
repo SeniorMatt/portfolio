@@ -257,10 +257,18 @@
     const v = await msg({ ...BOX, text: "~/matthew/path is still in use by Godot.<br>Reinstall?", buttons: [["Yes", "y"], ["No", "n"]], esc: "n", back: bX });
     if (v === "y") { try { await install(false, bX); } catch (e) { abort(); } }
   });
-  bMax.addEventListener("click", () => {
+  // the secret: this error is how you get the iPod (ps1.js listens for 'ipod:unlock')
+  bMax.addEventListener("click", async () => {
     if (!free()) return;
     sfx("error");
-    msg({ ...BOX, text: "Not enough memory to maximise.<br>Close Steam and try again.", buttons: [["OK", "ok"]], esc: "ok", back: bMax });
+    if (document.documentElement.classList.contains("ipod-ok")) {
+      msg({ ...BOX, text: "Not enough memory to maximise.<br>Close Steam and try again.", buttons: [["OK", "ok"]], esc: "ok", back: bMax });
+      return;
+    }
+    const v = await msg({ ...BOX, text: "Not enough memory to maximise.<br>An iPod is still mounted at /media/ipod.", buttons: [["Eject", "e"], ["Cancel", "c"]], esc: "c", back: bMax });
+    if (v !== "e") return;
+    await msg({ title: "Safe To Remove Hardware", icon: IMG("w95-folder.svg"), text: "The iPod can now be safely removed.<br>It's in the corner. Press play.", buttons: [["OK", "ok"]], esc: "ok", back: bMax });
+    dispatchEvent(new Event("ipod:unlock"));
   });
   bMin.addEventListener("click", async () => {
     if (!free()) return;

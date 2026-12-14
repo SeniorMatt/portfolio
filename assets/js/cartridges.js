@@ -71,9 +71,10 @@ async function init() {
   // layout: a block of cartridges leaning back like the hill
   const PHONE = matchMedia('(max-width: 700px)');
   let COLS = 10, ROWS = 5;
-  const DX = 1.02, DY = 1.18, TILT = 0.62;
+  const DX = 1.02, DY = 1.18, TILT = 0.5;
   const px = new Float32Array(N), py = new Float32Array(N), jit = new Float32Array(N);
-  const near = new Float32Array(N), cur = new Float32Array(N), t0 = new Float32Array(N);   // pull-out target / now, entrance start
+  const near = new Float32Array(N), cur = new Float32Array(N), t0 = new Float32Array(N);   // lift target / now, entrance start
+  const vel = new Float32Array(N), pend = new Float32Array(N), due = new Float64Array(N);    // spring speed; wave: next target + when it arrives
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
   function layout() {
     COLS = PHONE.matches ? 5 : 10; ROWS = Math.ceil(N / COLS);
@@ -90,13 +91,13 @@ async function init() {
     let busy = false;
     for (let i = 0; i < N; i++) {
       const e = intro(i, now); if (e < 1) busy = true;
-      const L = cur[i];
-      tmpP.set(px[i], py[i] + (1 - e) * -1.6 - L * 0.1, L * 0.9);
-      tmpQ.setFromEuler(tmpE.set(0, 0, jit[i]));
-      tmpS.setScalar(0.001 + 0.999 * e);
+      const L = cur[i], up = Math.max(0, L), flat = Math.max(0, 1 - Math.abs(L) * 1.5);
+      tmpP.set(px[i], py[i] + (1 - e) * -1.6 + L * 0.3, L * 1.8);   // rises toward you
+      tmpQ.setFromEuler(tmpE.set(up * TILT * 0.75, 0, jit[i] * flat));   // and turns its label to face you
+      tmpS.setScalar((0.001 + 0.999 * e) * (1 + up * up * 0.85));
       tmpM.compose(tmpP, tmpQ, tmpS); mesh.setMatrixAt(i, tmpM);
     }
-    mesh.instanceMatrix.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = true; mesh.boundingSphere = null;
     return busy;
   }
   function frame() {   // fit the whole block into the view
@@ -119,15 +120,20 @@ async function init() {
   }
 
   // the loop runs only while something moves and the field is on screen
-  let on = false, visible = true, raf = 0;
+  let on = false, visible = true, raf = 0, last = 0;
   const kick = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
   function tick(now) {
     raf = 0;
     let busy = false;
+    const dt = Math.min(3, Math.max(0.25, last ? (now - last) / 16.67 : 1)); last = now;
     for (let i = 0; i < N; i++) {
-      const d = near[i] - cur[i];
-      if (Math.abs(d) > 0.004) { cur[i] += STILL ? d : d * 0.28; busy = true; } else cur[i] = near[i];
+      if (due[i]) { if (now >= due[i]) { near[i] = pend[i]; due[i] = 0; } busy = true; }
+      if (STILL) { cur[i] = near[i]; vel[i] = 0; continue; }
+      // a soft spring: overshoots a little, then settles
+      for (let k = 0; k < 2; k++) { const a = (near[i] - cur[i]) * 0.085 - vel[i] * 0.24; vel[i] += a * dt / 2; cur[i] += vel[i] * dt / 2; }
+      if (Math.abs(near[i] - cur[i]) > 0.002 || Math.abs(vel[i]) > 0.002) busy = true; else { cur[i] = near[i]; vel[i] = 0; }
     }
+    if (!busy) last = 0;
     if (place(now)) busy = true;
     renderer.render(scene, cam);
     positionTag();
@@ -139,8 +145,16 @@ async function init() {
   let hov = -1, tapped = -1;
   function setHover(i) {
     if (i === hov) return;
-    if (hov >= 0) near[hov] = 0;
-    hov = i; if (i >= 0) near[i] = 1;
+    const o = i >= 0 ? i : hov, now = performance.now();
+    hov = i;
+    if (o >= 0) {   // a wave: the hovered one jumps up, its neighbours follow a moment later, ring by ring
+      const oc = o % COLS, or = Math.floor(o / COLS);
+      for (let j = 0; j < N; j++) {
+        const dc = (j % COLS) - oc, dr = (Math.floor(j / COLS) - or) * 1.15, d = Math.sqrt(dc * dc + dr * dr);
+        pend[j] = i < 0 ? 0 : j === i ? 1 : 0.5 * Math.exp(-(d * d) / 2.6);
+        due[j] = now + d * 42 + 0.01;
+      }
+    }
     const a = i >= 0 ? links[i] : null;
     tag.hidden = !a; if (a) tag.textContent = a.querySelector('img')?.alt || a.querySelector('.tag')?.textContent || '';
     cv.style.cursor = a ? 'pointer' : '';
@@ -148,7 +162,7 @@ async function init() {
   }
   function positionTag() {
     if (hov < 0) return;
-    tmpP.set(px[hov], py[hov] - 0.78 - cur[hov] * 0.1, cur[hov] * 0.9).applyMatrix4(group.matrixWorld).project(cam);
+    tmpP.set(px[hov], py[hov] - 0.78 - cur[hov] * 0.5, cur[hov] * 1.8).applyMatrix4(group.matrixWorld).project(cam);
     tag.style.left = ((tmpP.x * 0.5 + 0.5) * stage.clientWidth) + 'px';
     tag.style.top = ((-tmpP.y * 0.5 + 0.5) * stage.clientHeight) + 'px';
   }
@@ -156,8 +170,16 @@ async function init() {
     const r = cv.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, cam);
-    const hit = ray.intersectObject(mesh, false)[0];
-    return hit && hit.instanceId != null ? hit.instanceId : -1;
+    // keep the lifted one while the cursor is still on it, otherwise read the cell under the cursor from the flat
+    // grid (not from the moving carts, which made the hover flicker on and off as they rose)
+    if (hov >= 0 && ray.intersectObject(mesh, false).some((h) => h.instanceId === hov)) return hov;
+    const lr = ray.ray.clone().applyMatrix4(tmpM.copy(group.matrixWorld).invert());
+    if (Math.abs(lr.direction.z) < 1e-6) return -1;
+    const t = -lr.origin.z / lr.direction.z; if (t < 0) return -1;
+    const x = lr.origin.x + lr.direction.x * t, y = lr.origin.y + lr.direction.y * t;
+    const c = Math.round(x / DX + (COLS - 1) / 2), rw = Math.round((ROWS - 1) / 2 - y / DY), j = rw * COLS + c;
+    if (c < 0 || c >= COLS || rw < 0 || j >= N) return -1;
+    return Math.abs(x - px[j]) < DX * 0.5 && Math.abs(y - py[j]) < DY * 0.55 ? j : -1;
   }
   cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') setHover(pick(e)); });
   cv.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') setHover(-1); });

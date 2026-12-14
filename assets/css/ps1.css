@@ -13,12 +13,14 @@
 .ps1.ipod3d:not(.ipod-big) { translate: var(--ipx, 0px) var(--ipy, 0px); }
 .ps1.ipod3d:not(.ipod-big) > .ps1-canvas { touch-action: none; }
 /* the page's own HTML iPod should get visually hidden by the page CSS under html.ps1-ipod-on */
+/* the iPod is a secret: hidden until the visitor ejects it from the "maximise" error in ~/matthew/path (ps1.js) */
+html:not(.ipod-ok) .ipod, html:not(.ipod-ok) .ps1.ipod3d { display: none !important; }
 
 /* the 3D iPod picked up (ps1.js makeIpodGlb): it sits over a dark layer with a 3 px checker */
 .ps1.ipod3d.ps1-live.ipod-big { z-index: 201; pointer-events: auto; transition: none; }
 .ipod-big > .ps1-canvas { touch-action: none; }
 .ipod-dim {
-  position: fixed; inset: 0; z-index: 200; touch-action: none; overscroll-behavior: contain;
+  position: fixed; inset: 0; z-index: 200; touch-action: pan-y;
   background: rgba(9, 11, 20, .76) conic-gradient(rgba(0,0,0,.2) 25%, transparent 0 50%, rgba(0,0,0,.2) 0 75%, transparent 0) 0 0 / 6px 6px;
   opacity: 0; transition: opacity .2s steps(3);
 }
@@ -32,7 +34,6 @@
 }
 .ipod-x span { opacity: .55; margin-left: .45em; }
 .ipod-x:hover, .ipod-x:focus-visible { background: #c9ef4b; border-color: #c9ef4b; color: #2a2927; outline: none; }
-html.ipod-open, html.ipod-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .ipod-dim { transition: none; } }
 /* phones (every page loads this file): the corner iPod is a small thing peeking up from the bottom edge,
    only its screen and the top of the wheel show; a tap anywhere on it picks it up (ps1.js). The big one
