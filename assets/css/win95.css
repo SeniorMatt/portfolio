@@ -108,3 +108,37 @@
   .w95-status span:last-child { flex-basis: 8rem; }
 }
 @media (prefers-reduced-motion: reduce) { .w95-bar i { animation: none; } }
+
+/* ---------- ~/matthew/path installs Godot + C# when you scroll to it (installer.js; without JS only the path list shows) ---------- */
+.ab-path { position: relative; }
+.ab-path.inst-wait { visibility: hidden; }
+.ab-path.inst-on .w95-field:not(.inst), .ab-path.inst-on .w95-setup { display: none; }
+.ab-path.inst-on .w95-status span:last-child { visibility: hidden; }
+.w95-field.inst { position: relative; min-height: 290px; display: flex; flex-direction: column; justify-content: center; gap: 10px; overflow: hidden; }
+.inst-top { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.inst-top img { width: 56px; height: auto; image-rendering: pixelated; flex: none; }
+.inst .inst-now { margin: 0; font: 700 22px/1.25 "W95", sans-serif; }
+.inst-bar { height: 34px; padding: 4px; box-shadow: var(--thin-in); display: flex; gap: 2px; background: #fff; }
+.inst-bar i { flex: 1; min-width: 0; background: transparent; }
+.inst-bar i.on { background: var(--navy); }
+.inst-bar.blink i.on { background: #fff; }
+.inst-meta { display: flex; justify-content: space-between; gap: 12px; margin: 0; color: var(--shade); }
+.inst-meta span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.inst-meta span:last-child { flex: none; }
+.inst-bit { position: absolute; width: 10px; height: 10px; left: 50%; top: 50%; pointer-events: none; }
+.inst-dlg {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(400px, calc(100% - 24px)); z-index: 3;
+  background: var(--face); box-shadow: var(--raised), 6px 6px 0 rgba(0,0,0,.35); padding: 3px; color: #000;
+}
+.inst-dlg .w95-title { height: 30px; margin-bottom: 0; }
+.inst-dlg .inst-body { display: flex; gap: 14px; align-items: center; padding: 18px 16px 10px; }
+.inst-dlg .inst-body img { width: 48px; height: auto; flex: none; image-rendering: pixelated; }
+.inst-dlg .inst-body p { margin: 0; font: 400 22px/1.25 "W95", sans-serif; }
+.inst-ok-row { display: flex; justify-content: center; padding: 6px 0 12px; }
+.inst-ok {
+  min-width: 96px; height: 38px; border: 0; background: var(--face); color: #000; font: 400 22px/1 "W95", sans-serif;
+  box-shadow: var(--raised); cursor: url("../img/cursor/arrow.png") 0 0, default;
+}
+.inst-ok:active { box-shadow: var(--sunken); }
+.inst-ok:focus-visible { outline: 2px dotted #000; outline-offset: -7px; }
+@media (max-width: 700px) { .w95-field.inst { min-height: 270px; } .inst-top img { width: 44px; } .inst .inst-now { font-size: 20px; } }

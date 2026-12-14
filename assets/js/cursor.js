@@ -84,6 +84,13 @@
         noise(at, 0.03, 6500, 6000, 0.018, 3);
       }
     },
+    tick() { if (!audio()) return; noise(ac.currentTime, 0.014, 2600, 2200, 0.07, 2.5); },   // a file name going by in the installer
+    setup() {    // installer finished: my own little 90s chime (not any real system sound): a bright rising run, then a held major chord
+      if (!audio()) return; const t = ac.currentTime + 0.02, run = [523.3, 659.3, 784, 1046.5, 1318.5];
+      run.forEach((f, i) => { tone(t + i * 0.085, f, f, 0.2, 0.05, "triangle", true); tone(t + i * 0.085, f * 2, f * 2, 0.1, 0.012, "sine"); });
+      const c = t + run.length * 0.085 + 0.05;
+      [523.3, 659.3, 784, 1046.5].forEach((f) => { tone(c, f, f, 0.95, 0.04, "triangle", true); tone(c, f * 0.5, f * 0.5, 0.7, 0.02, "sine"); });
+    },
     melt() {     // snow mode off: the bells' two lowest notes going down, and a breath out
       if (!audio()) return; const t = ac.currentTime + 0.01;
       tone(t, 2637, 2637, 0.14, 0.022, "sine", true); tone(t + 0.07, 1760, 1760, 0.24, 0.024, "triangle", true);

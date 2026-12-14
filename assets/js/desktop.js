@@ -216,8 +216,8 @@
     "You found a hidden thing. There are more.",
   ];
   const WINS = [
-    { el: $(".ab-path"), id: "path", app: "Explorer", task: "C:\\MATTHEW\\PATH", icon: "w95-folder",
-      joke: "Can't close C:\\MATTHEW\\PATH. You can't quit at Level 4." },
+    { el: $(".ab-path"), id: "path", app: "Explorer", task: "~/matthew/path", icon: "w95-folder",
+      joke: "Can't close ~/matthew/path. You can't quit at Level 4." },
     { el: $(".oss-setup"), id: "telnet", app: "Telnet", task: "Telnet", icon: "w95-term",
       joke: "Can't close Telnet. The owl is still connected." },
     { el: $(".oss-prs"), id: "notepad", app: "Notepad", task: "patches.log", icon: "w95-doc",

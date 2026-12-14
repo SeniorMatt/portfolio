@@ -376,15 +376,10 @@ window.AsciiRing = (host, opt = {}) => {
     // attribute does nothing and the plain cards are just there.
     document.querySelectorAll("#work .shelf-group").forEach((g, gi) => {
       const h3 = g.querySelector("h3"), shelf = g.querySelector(".shelf");
-      // Xbox achievement pop-up: the round icon pops in, then the pill slides open from behind it
+      // plain label: slides in from the left in 12 fps steps
       reveal(h3, (el) => {
-        const ico = el.querySelector(".xb-ico"), r = (ico ? ico.offsetWidth + 10 : 50);
-        el.animate([
-          { clipPath: `inset(0 calc(100% - ${r}px) 0 0 round 999px)`, opacity: 1 },
-          { clipPath: `inset(0 calc(100% - ${r}px) 0 0 round 999px)`, opacity: 1, offset: .35 },
-          { clipPath: "inset(0 0 0 0 round 999px)", opacity: 1 },
-        ], { duration: 720, easing: "cubic-bezier(.3,.8,.3,1)", fill: "backwards" });
-        if (ico) ico.animate([{ scale: 0 }, { scale: 1.15, offset: .6 }, { scale: 1 }], { duration: 300, easing: "ease-out", fill: "backwards" });
+        el.animate([{ transform: "translateX(-24px)", opacity: 0 }, { transform: "none", opacity: 1 }],
+          { duration: 420, easing: "steps(5, end)", fill: "backwards" });
       }, 0.5);
       if (shelf) {
         shelf.dataset.deal = "wait";
@@ -467,8 +462,7 @@ window.AsciiRing = (host, opt = {}) => {
     onPage("#about-me .facts > .lead", slap(50, -10, 2));
     onPage("#about-me .ab-notes > li", (el, k) => slap(odd(el) ? -46 : 46, -14, odd(el) ? -4 : 4, 380, 110)(el, k));
     onPage("#about-me .pd-wrap, #about-me .guitar-wrap", (el, k) => stopMo(el.querySelector(".hand"), [{ opacity: 0, scale: 1.2, rotate: "-6deg", offset: 0 }, { opacity: 1, offset: 0.2 }], { duration: 300, delay: 250 + k * 120, easing: SLAM }));
-    // the Windows 95 window just appears, in a few hard steps
-    onPage("#about-me .ab-path", (el) => stopMo(el, [{ opacity: 0, translate: "0 26px", offset: 0 }, { opacity: 1, offset: 0.05 }], { duration: 330, easing: "steps(4, jump-end)" }));
+    // the Windows 95 window (~/matthew/path) pops up and installs itself: installer.js
 
     // How I learned: the notebook fills in, and every entry is slapped in from its own side
     onPage("#learning .ln-kind", slap(-60, 0, -2));
