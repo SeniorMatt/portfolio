@@ -1425,6 +1425,7 @@ async function makeShelf(ctx, el) {
     }
     return { left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
   }
+  el.pxHoles = () => cases.filter((c) => !c.hidden).map((c) => caseRect(c.i));   // pxfield.js never draws over a case
   function hideCase(i, h) {
     cases[i].hidden = h;   // update() sets the visibility (the intro hides cases too)
     for (const p of cases[i].parts) p.holder.visible = !h;

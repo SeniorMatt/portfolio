@@ -19,7 +19,7 @@
     y2k: ["#8f949c", "#00a3a6", "#c9ccd1", "#e8f03c"],
   };
   const NAMES = Object.keys(PAL);
-  const NT = 16, NR = 12;
+  const NT = 24, NR = 12, NX = 8;
 
   const VS = "attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }";
   const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -27,7 +27,7 @@ precision highp float;
 #else
 precision mediump float;
 #endif
-uniform vec3 uM; uniform vec3 uT[${NT}]; uniform vec4 uR[${NR}]; uniform float uRP[${NR}];
+uniform vec3 uM; uniform vec3 uT[${NT}]; uniform vec4 uR[${NR}]; uniform float uRP[${NR}]; uniform vec4 uX[${NX}];
 uniform vec3 uPal[16]; uniform float uRad, uTime; uniform vec2 uRing;
 float b2(vec2 a){ a = floor(a); return fract(a.x * 0.5 + a.y * a.y * 0.75); }
 float b4(vec2 a){ return b2(0.5 * a) * 0.25 + b2(a); }
@@ -37,6 +37,7 @@ void main(){
   float pal = -1.0;
   for (int i = 0; i < ${NR}; i++) { vec4 r = uR[i]; if (pal < 0.0 && fc.x >= r.x && fc.y >= r.y && fc.x < r.z && fc.y < r.w) pal = uRP[i]; }
   if (pal < 0.0) discard;
+  for (int i = 0; i < ${NX}; i++) { vec4 r = uX[i]; if (fc.x >= r.x && fc.y >= r.y && fc.x < r.z && fc.y < r.w) discard; }   // the discs stay whole
   vec2 cell = floor(fc / 4.0), cc = cell * 4.0 + 2.0, sub = fc - cell * 4.0;
   float d = length(cc - uM.xy) / uRad;
   float I = uM.z * exp(-d * d * 2.2);
@@ -70,7 +71,7 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  for (const n of ["uM", "uT", "uR", "uRP", "uPal", "uRad", "uTime", "uRing"]) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ["uM", "uT", "uR", "uRP", "uX", "uPal", "uRad", "uTime", "uRing"]) U[n] = gl.getUniformLocation(prog, n);
   const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
   gl.uniform3fv(U.uPal, new Float32Array(NAMES.flatMap((k) => PAL[k].flatMap(hex))));
   gl.clearColor(0, 0, 0, 0);
@@ -95,12 +96,24 @@ void main(){
     hot = t && t.closest ? t.closest("[data-px]") : null;
     if (hot) {
       touched.set(hot, lastMove);
-      if (Math.hypot(mx - lx, my - ly) >= 10) {
-        lx = mx; ly = my;
-        trail.push({ x: mx, y: my, life: 1 });
-        if (trail.length > NT) trail.shift();
-      }
+      drop();
     }
+    kick();
+  }
+  // a trail dot where the pointer is ON THE PAGE (page px): scrolling moves the page under a still mouse, so the
+  // trail keeps drawing along the way and scrolls off with the page
+  function drop() {
+    const x = mx + scrollX, y = my + scrollY;
+    if (Math.hypot(x - lx, y - ly) < 10) return;
+    lx = x; ly = y;
+    trail.push({ x, y, life: 1 });
+    if (trail.length > NT) trail.shift();
+  }
+  function onScroll() {
+    if (mx < -1e3) return;
+    const t = document.elementFromPoint(mx, my);
+    hot = t && t.closest ? t.closest("[data-px]") : null;
+    if (hot) { lastMove = performance.now(); touched.set(hot, lastMove); drop(); }
     kick();
   }
   function onDown(e) {
@@ -110,7 +123,7 @@ void main(){
   }
   function kick() { if (!raf && !blocked()) raf = requestAnimationFrame(frame); }
 
-  const T = new Float32Array(NT * 3), R = new Float32Array(NR * 4), RP = new Float32Array(NR);
+  const T = new Float32Array(NT * 3), R = new Float32Array(NR * 4), RP = new Float32Array(NR), X = new Float32Array(NX * 4);
   function frame(now) {
     raf = 0;
     if (blocked()) { clear(); return; }
@@ -131,25 +144,29 @@ void main(){
     if (!alive) { clear(); last = 0; return; }
 
     // the hot rects: things touched in the last 3 s (reads first, all at once)
-    const rects = [];
+    const rects = [], holes = [];
     for (const [el, t] of touched) {
       if (now - t > 3000 || !el.isConnected) { touched.delete(el); continue; }
       if (rects.length < NR) rects.push([el.getBoundingClientRect(), NAMES.indexOf(el.dataset.px)]);
+      if (el.pxHoles) for (const r of el.pxHoles()) if (holes.length < NX) holes.push(r);
     }
+    X.fill(-1);
+    holes.forEach((r, i) => X.set([r.left, H - r.top - r.height, r.left + r.width, H - r.top], i * 4));
     R.fill(0); RP.fill(-1);
     rects.forEach(([r, p], i) => { R.set([r.left, H - r.bottom, r.right, H - r.top], i * 4); RP[i] = p < 0 ? 0 : p; });
     T.fill(0);
-    trail.forEach((p, i) => T.set([p.x, H - p.y, Math.max(0, p.life)], i * 3));
+    const sx = scrollX, sy = scrollY;
+    trail.forEach((p, i) => T.set([p.x - sx, H - (p.y - sy), Math.max(0, p.life)], i * 3));
 
     gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT);
     // draw only around the cursor and the trail
     let x0 = mx, x1 = mx, y0 = my, y1 = my;
-    for (const p of trail) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+    for (const p of trail) { x0 = Math.min(x0, p.x - sx); x1 = Math.max(x1, p.x - sx); y0 = Math.min(y0, p.y - sy); y1 = Math.max(y1, p.y - sy); }
     const m = rad() * 1.8;
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(Math.max(0, x0 - m) | 0, Math.max(0, H - y1 - m) | 0, Math.ceil(x1 - x0 + 2 * m), Math.ceil(y1 - y0 + 2 * m));
     gl.uniform3f(U.uM, mx, H - my, amp);
-    gl.uniform3fv(U.uT, T); gl.uniform4fv(U.uR, R); gl.uniform1fv(U.uRP, RP);
+    gl.uniform3fv(U.uT, T); gl.uniform4fv(U.uR, R); gl.uniform1fv(U.uRP, RP); gl.uniform4fv(U.uX, X);
     gl.uniform1f(U.uRad, rad()); gl.uniform1f(U.uTime, Math.floor(now / 83));   // the shimmer steps at 12 fps
     gl.uniform2f(U.uRing, rs[0], rs[1]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -172,6 +189,7 @@ void main(){
     fit();
     addEventListener("pointermove", onMove, { passive: true, capture: true });
     addEventListener("pointerdown", onDown, { passive: true, capture: true });
+    addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", fit, { passive: true });
     document.addEventListener("visibilitychange", () => (document.hidden ? clear() : kick()));
   }

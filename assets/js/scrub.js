@@ -57,7 +57,7 @@
       const p = clamp(raw(it, rects.get(it.trig)));
       let t = clamp((p - it.win[0]) / (it.win[1] - it.win[0]));
       t = it.ease(t);
-      if (it.steps) t = Math.round(t * it.steps) / it.steps;
+      // held frames (it.steps) are off: the owner wants every scroll motion smooth, nothing stepping or shaking
       if (it.smooth) {
         const d = t - it.cur;
         if (Math.abs(d) > 0.001) { it.cur += d * it.smooth; again = true; } else it.cur = t;

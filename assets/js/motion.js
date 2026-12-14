@@ -343,7 +343,7 @@ window.AsciiRing = (host, opt = {}) => {
     const PAPER = 18;                       // held frames over one piece's entrance
     const play = (el, kf, o = {}) => SC && SC.play(el, kf, { steps: PAPER, easing: SLAM, ...o });
 
-    // "Work": slams in with a comic burst behind it; the impact knocks the section (a short one-shot, never blocking)
+    // "Work": slams in with a comic burst behind it (the section itself never shakes)
     const workH = document.querySelector("#work > h2");
     if (workH && SC) {
       const b = document.createElement("span");
@@ -367,21 +367,13 @@ window.AsciiRing = (host, opt = {}) => {
         { opacity: 1, scale: 1, offset: 0.7 },
         { opacity: 0, scale: 1.05, rotate: "6deg" },
       ], { ...o, win: [0.3, 1], easing: "ease-out" });
-      const work = document.querySelector("#work");
-      let hit = true;
-      SC.on(workH, (t) => {
-        if (t >= 1 && !hit) {
-          hit = true;
-          stopMo(work, [{ translate: "0 0" }, { translate: "-6px 4px" }, { translate: "5px -3px" }, { translate: "-2px 1px" }, { translate: "0 0" }], { duration: 330 });
-        } else if (t < 0.5) hit = false;
-      }, { ...o, win: [0.34, 0.36] });
     }
 
     // shelf groups: the label slides in with the scroll, then the game cases are dealt onto the shelf by ps1.js (3D):
     // data-deal="wait" holds them off screen, "go" deals them (the 3D deal stays a one-shot, it never blocks)
     document.querySelectorAll("#work .shelf-group").forEach((g) => {
       const h3 = g.querySelector("h3"), shelf = g.querySelector(".shelf");
-      play(h3, [{ translate: "-24px 0", opacity: 0 }, { translate: "0 0", opacity: 1 }], { steps: 6, easing: "linear", to: 0.6 });
+      play(h3, [{ translate: "-24px 0", opacity: 0 }, { translate: "0 0", opacity: 1 }], { easing: "cubic-bezier(.2,.8,.2,1)", to: 0.6 });
       if (shelf) {
         shelf.dataset.deal = "wait";
         new IntersectionObserver((es, obs) => {
