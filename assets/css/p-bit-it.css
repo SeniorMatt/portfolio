@@ -235,3 +235,4 @@
   .p-bit-it .ki-on .ki-call { min-height: 6.2rem; }
 }
 .p-bit-it { overflow: clip; }   /* project.css hides overflow, which would break the sticky strip */
+.p-bit-it .ki-track figcaption b { font: 400 1rem/1.3 "PJ Silkscreen", monospace; text-transform: uppercase; }

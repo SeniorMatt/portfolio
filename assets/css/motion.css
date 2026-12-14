@@ -95,3 +95,4 @@ pre.ascii-ring { position: absolute; inset: 0; margin: 0; padding: 0; overflow: 
   .mo .hero .headline { transform-origin: 50% 50%; will-change: transform; }
   .mo .hero .laptop-wrap, .mo .hero .dream { will-change: transform, opacity; }
 }
+html:not(.mo) .scroll-hint { display: none; }   /* phones and reduced motion: nothing hides it again, so it is not shown at all */

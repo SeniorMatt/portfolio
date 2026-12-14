@@ -90,6 +90,7 @@ window.AsciiRing = (host, opt = {}) => {
 (() => {
   const root = document.documentElement;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (matchMedia("(pointer: coarse) and (max-width: 1024px)").matches) return;   // phones: the page as it is, nothing moves with the scroll
   if (!("animate" in root) || !("IntersectionObserver" in window) || !window.CSS || !CSS.supports("translate", "1px")) return;
   root.classList.add("mo");
 

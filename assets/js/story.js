@@ -3,7 +3,7 @@
 // note. Smooth, every frame; scroll back and it plays back. Phones and reduced motion: the plain grid.
 (() => {
   const sec = document.querySelector("#about-me.story"), run = sec && sec.querySelector(".ab-run");
-  if (!run || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!run || matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse) and (max-width: 1024px)").matches) return;
   const wide = matchMedia("(min-width: 1000px)");
   const notes = [...sec.querySelectorAll(".ab-notes > li")], N = notes.length;
   const guitar = sec.querySelector(".guitar-wrap"), gi = notes.findIndex((li) => li.classList.contains("n-music"));

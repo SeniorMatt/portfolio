@@ -18,7 +18,8 @@
     inout: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
   };
   const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // phones and small tablets: no scroll-driven motion at all (iOS scrolls on its own thread; JS-moved things lag and jump)
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse) and (max-width: 1024px)").matches;
   const items = new Set(), active = new Set(), pend = new Set(), byTrig = new Map();
   let H = innerHeight, raf = 0;
 

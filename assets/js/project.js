@@ -3,6 +3,9 @@
 // Standalone pages mount themselves; index.html can mount a page after injecting it.
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // phones: the pinned, scroll-driven parts stay plain (the strip is a normal swipe row); iOS scrolls on its own
+  // thread, so anything JS moves with the scroll lags behind it and jumps
+  const phone = matchMedia("(pointer: coarse) and (max-width: 1024px)").matches;
   const live = new Map(); // root -> cleanup functions
 
   // Put an element onto a photo's screen: data-quad = 8 numbers, the corners TL TR BR BL in % of the parent.
@@ -63,7 +66,7 @@
   // like Kiri slides its columns; the one nearest the middle gets the red focus ring and its callout.
   function strip(root, done) {
     const sec = root.querySelector(".ki-strip");
-    if (!sec || still.matches) return;
+    if (!sec || still.matches || phone) return;
     const track = sec.querySelector(".ki-track"), items = [...track.children], n = items.length;
     const call = sec.querySelector(".ki-call"), cb = call.querySelector("b"), cs = call.querySelector("span");
     const count = sec.querySelector(".ki-count"), thumb = sec.querySelector(".ki-bar i");
@@ -124,7 +127,7 @@
   // brings the video from a small screen in the field to a big one in the middle; the title and the pad step aside.
   function dolly(root, done) {
     const run = root.querySelector(".pf-run");
-    if (!run || still.matches) return;
+    if (!run || still.matches || phone) return;
     const field = run.querySelector(".pf-field"), scr = field.querySelector(".pf-screen"), text = field.querySelector(".pf-text"),
       pad = field.querySelector(".pf-pad"), hill = field.querySelector(".pf-hill");
     const sc = scroller(run), tgt = sc || window;
@@ -164,7 +167,7 @@
   // the one you are in lights up, the rest step back, and its line of the list is shown above.
   function tour(root, done) {
     const run = root.querySelector(".mv-run");
-    if (!run || still.matches) return;
+    if (!run || still.matches || phone) return;
     const steps = [...run.querySelectorAll(".mv-steps li")], n = steps.length, num = run.querySelector(".mv-tour-n");
     const nodes = {};
     run.querySelectorAll(".mv-dg-node text").forEach((t) => { nodes[t.textContent.trim()] = [t, t.previousElementSibling]; });
@@ -202,7 +205,7 @@
   // (from = entering at the bottom, to = leaving at the top). Used for the paper pieces of Full Steam and Blend'a.
   function moves(root, done) {
     const els = [...root.querySelectorAll("[data-move]")];
-    if (!els.length || still.matches) return;
+    if (!els.length || still.matches || phone) return;
     const sc = scroller(els[0]), tgt = sc || window;
     const spec = els.map((el) => {
       const o = {};
