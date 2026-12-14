@@ -96,4 +96,12 @@
     var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); type(); } }, { threshold: 0.6 });
     io.observe(box);
   } else type();
+  // How I learned: the cut-out objects drift at their own depths as the opener scrolls by (desktop only)
+  var fl = document.querySelector(".case-learn .ln-float");
+  if (fl && window.Scrub && !window.Scrub.reduced && matchMedia("(min-width: 821px)").matches) {
+    var obs = [].slice.call(fl.querySelectorAll(".ob"));
+    window.Scrub.on(document.querySelector(".case-learn .ln-sky"), function (k) {
+      obs.forEach(function (el) { el.style.transform = "translate3d(0," + ((k - 0.3) * +el.dataset.d).toFixed(1) + "px,0)"; });
+    }, { range: "cover", smooth: 0.12 });
+  }
 })();
