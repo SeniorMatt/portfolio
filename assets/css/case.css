@@ -33,31 +33,40 @@
 .case-learn .ln-kind { margin: 0 0 .9rem; font: 400 .8rem/1 var(--mono); text-transform: uppercase; letter-spacing: .2em; color: var(--navy); }
 .case-learn .ln-title { margin: 0; font: 700 clamp(2.8rem, 6.5vw, 6rem)/.95 var(--jost); letter-spacing: -.035em; color: var(--navy); }
 .case-learn .ln-deck { margin: 1rem 0 0; font: 400 clamp(1.1rem, 1.6vw, 1.4rem)/1.4 var(--jost); color: var(--navy); }
-.case-learn .ln-shot { position: absolute; right: clamp(1.2rem, 7vw, 7rem); top: 50%; width: min(48vw, 700px); margin: 0; translate: 0 -46%;
-  padding: 10px; background: linear-gradient(160deg, #ffffff, #dfe4ea 45%, #f7f9fb 60%, #c4cbd4); border-radius: 18px;
-  box-shadow: 0 1px 0 #fff inset, 0 0 0 1px #aab2bd, 0 40px 60px -30px rgba(11, 30, 91, .45);
-  -webkit-box-reflect: below 14px linear-gradient(transparent 62%, rgba(255, 255, 255, .28)); will-change: transform; }
-.case-learn .ln-shot img { display: block; width: 100%; height: auto; border-radius: 10px; image-rendering: pixelated; }
-.case-learn .ln-shot figcaption { position: absolute; right: 4px; top: calc(100% + .7rem); font: 400 .7rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #5d6676; }
-.case-learn .ln-jp { position: absolute; left: clamp(1.2rem, 5vw, 4rem); bottom: clamp(5.5rem, 15svh, 9rem); margin: 0;
-  font: 700 clamp(1.5rem, 3.2vw, 2.8rem)/1.2 var(--jp); letter-spacing: .04em; color: var(--navy); }
 .case-learn .ln-spec { position: absolute; left: clamp(1.2rem, 5vw, 4rem); right: clamp(1.2rem, 5vw, 4rem); bottom: clamp(1.2rem, 4svh, 2.4rem); margin: 0;
   display: flex; flex-wrap: wrap; gap: .4rem 2.4rem; padding-top: .8rem; border-top: 1px solid rgba(11, 30, 91, .25); }
 .case-learn .ln-spec dt { font: 400 .66rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: #6b7487; margin-bottom: .3rem; }
 .case-learn .ln-spec dd { margin: 0; font: 600 .95rem/1.2 var(--jost); color: var(--navy); }
 .mo .case-learn .ln-sky { height: 160svh; }
 .mo .case-learn .ln-stage { position: sticky; top: 0; }
+/* the collage: pieces cut from the refs, placed in % of one box so it scales as a whole */
+.case-learn .ln-head { max-width: 30rem; z-index: 6; }
+.case-learn .ln-col { position: absolute; right: clamp(1rem, 4vw, 4rem); top: 50%; translate: 0 -52%;
+  width: min(66vw, (100svh - 8rem) * 1.25); aspect-ratio: 5 / 4; }
+.case-learn .lc { position: absolute; display: block; height: auto; filter: drop-shadow(0 14px 18px rgba(11, 30, 91, .35)); will-change: transform; }
+.case-learn .lc-cd     { left: 69%; top: 0;   width: 28%; rotate: 7deg; }
+.case-learn .lc-imac   { left: 24%; top: 9%;  width: 50%; rotate: -3deg; }
+.case-learn .lc-gb     { left: 1%;  top: 30%; width: 25%; rotate: -10deg; }
+.case-learn .lc-phones { left: 56%; top: 64%; width: 40%; rotate: 4deg; }
+.case-learn .lc-globe  { left: 15%; top: 2%;  width: 14%; filter: drop-shadow(0 8px 10px rgba(11, 30, 91, .3)); }
+.case-learn .ln-col .tape { width: 16%; height: 5.5%; }
+.case-learn .lc-t1 { left: 43%; top: 7%;   rotate: -4deg; }
+.case-learn .lc-t2 { left: -3%; top: 36%;  rotate: -42deg; }
+.case-learn .lc-t3 { left: 68%; top: 61%;  rotate: 9deg; }
+.case-learn .lc-tag { position: absolute; z-index: 7; padding: .35em .6em; background: #0b0b0b; color: #fff;
+  font: 400 clamp(.55rem, .9vw, .72rem)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.case-learn .lc-tag1 { left: 30%; top: 83%; rotate: -2deg; }
+.case-learn .lc-tag2 { left: 0;   top: 88%; rotate: 3deg; }
+
 /* phones: no pinning, the page simply stacks */
 @media (max-width: 820px) {
   .mo .case-learn .ln-sky { height: auto; }
   .mo .case-learn .ln-stage { position: relative; }
   .case-learn .ln-stage { height: auto; min-height: 0; padding: 4.5rem 1.2rem 1.6rem; display: flex; flex-direction: column; gap: 1.6rem; }
   .case-learn .ln-cloud { height: 300px; }
-  .case-learn .ln-head, .case-learn .ln-shot, .case-learn .ln-jp, .case-learn .ln-spec { position: relative; left: auto; right: auto; top: auto; bottom: auto; translate: none; }
-  .case-learn .ln-shot { width: 100%; -webkit-box-reflect: unset; }
-  .case-learn .ln-shot figcaption { position: static; margin-top: .6rem; text-align: right; }
-  .case-learn .ln-jp { font-size: 1.4rem; }
+  .case-learn .ln-head, .case-learn .ln-col, .case-learn .ln-spec { position: relative; left: auto; right: auto; top: auto; bottom: auto; translate: none; }
   .case-learn .ln-spec { gap: .8rem 1.6rem; }
+  .case-learn .ln-col { width: 100%; translate: none; margin: .5rem 0 1rem; }
 }
 
 /* --- the words and the facts --- */
