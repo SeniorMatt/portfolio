@@ -144,3 +144,5 @@
 .case-learn .ln-code { margin-top: .9rem; }
 .case-learn .ln-code summary { cursor: pointer; font: 700 .8rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pink); }
 .case-learn .ln-code pre { margin: .7rem 0 0; padding: .9rem 1rem; overflow-x: auto; background: #0d1530; color: #d7e3ff; border-radius: 8px; font: 400 .82rem/1.5 var(--mono); }
+/* the title sits on the sky photo: white, like the type on jp-01 */
+.case-learn .ln-head .ln-kind, .case-learn .ln-head .ln-title, .case-learn .ln-head .ln-deck { color: #fff; text-shadow: 0 2px 14px rgba(11, 30, 91, .35); }
