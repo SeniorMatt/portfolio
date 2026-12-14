@@ -244,30 +244,43 @@ window.AsciiRing = (host, opt = {}) => {
     // ----- the hero parts as you scroll (every wide or narrow screen, not pinned): the layers move at different speeds,
     // the headline lines slide apart, the hill and the sky grow a little: the table tilts towards the next page.
     // Written 12 times a second at most, so it moves on twos like the rest of the paper.
-    const pxLayers = [[owl, 0, -0.2, 9], [dream, 0.03, -0.12, 4], [note, 0, -0.06, -3], [wrap, 0, -0.05, 0]].filter((l) => l[0]);
-    let pxT = 0, pxTimer = 0, pxLast = -1;
+    // ----- the hero as you scroll (wide screens): it stays pinned (CSS sticky in .hero-run) while the scroll plays it.
+    // First only the big "I make games" in the middle; it moves left to its place, then the ThinkPad and "My dream"
+    // come in from the right; then the hero scrolls away and the discs come. Smooth, every frame.
+    const run = hero.parentElement && hero.parentElement.classList.contains("hero-run") ? hero.parentElement : null;
+    const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const rmp = (x, a, b) => clamp((x - a) / (b - a));
+    let HL = null;
+    const measureHL = () => {
+      if (!headline) return;
+      HL = { dx: hero.offsetWidth / 2 - (headline.offsetLeft + headline.offsetWidth / 2),
+             dy: hero.offsetHeight * 0.42 - (headline.offsetTop + headline.offsetHeight / 2) };
+    };
+    addEventListener("resize", () => { HL = null; }, { passive: true });
+    let stLast = -1;
+    function heroStage() {
+      const on = run && wide.matches;
+      let p = 1;
+      if (on) {
+        const r = run.getBoundingClientRect(), cs = getComputedStyle(hero);
+        const st = parseFloat(cs.top) || 0, mt = parseFloat(cs.marginTop) || 0;
+        p = clamp((st - mt - r.top) / Math.max(1, r.height - hero.offsetHeight - mt));
+      }
+      if (p === stLast) return;
+      stLast = p;
+      if (!HL) measureHL();
+      const e1 = ease(rmp(p, 0.04, 0.5)), e2 = ease(rmp(p, 0.22, 0.72)), e3 = ease(rmp(p, 0.34, 0.86)), f = (v) => v.toFixed(2);
+      const W = innerWidth;
+      if (headline && HL) headline.style.transform = e1 < 1 ? `translate(${f(HL.dx * (1 - e1))}px, ${f(HL.dy * (1 - e1))}px) scale(${f(1 + 0.45 * (1 - e1))})` : "";
+      if (wrap) { wrap.style.transform = e2 < 1 ? `translateX(${f(W * 0.62 * (1 - e2))}px) rotate(${f(9 * (1 - e2))}deg)` : ""; wrap.style.opacity = e2 < 1 ? f(Math.min(1, e2 * 1.6)) : ""; }
+      if (dream) { dream.style.transform = e3 < 1 ? `translateX(${f(W * 0.5 * (1 - e3))}px) rotate(${f(-7 * (1 - e3))}deg)` : ""; dream.style.opacity = e3 < 1 ? f(Math.min(1, e3 * 1.6)) : ""; }
+      for (const el of [owl, note, l3]) if (el) { el.style.opacity = e1 < 1 ? f(e1) : ""; }
+    }
     function heroParallax(y) {
-      if (introOn) return;
+      heroStage();
       const h0 = S.h0 || hero.offsetHeight;
       root.classList.toggle("mo-away", y > h0 + 60);
       if (hint) hint.classList.toggle("gone", y > 40);
-      const e = Math.min(Math.max(y, 0), h0 + 200);
-      if (e === pxLast) return;
-      const now = performance.now(), gap = 1000 / FPS;
-      if (now - pxT < gap) { if (!pxTimer) pxTimer = setTimeout(() => { pxTimer = 0; queue(); }, gap - (now - pxT)); return; }
-      pxT = now; pxLast = e;
-      const p = clamp(e / h0), f = (v) => v.toFixed(1);
-      if (sky) { sky.style.translate = `0 ${f(e * 0.2)}px`; sky.style.scale = (1 + p * 0.06).toFixed(4); }
-      if (hill) { hill.style.translate = `0 ${f(-e * 0.1)}px`; hill.style.scale = (1 + p * 0.05).toFixed(4); }
-      if (cloud) { cloud.style.setProperty("--cx", f(-e * 0.22) + "px"); cloud.style.setProperty("--cy", f(-e * 0.12) + "px"); }
-      if (headline) headline.style.translate = `0 ${f(e * 0.1)}px`;
-      if (l1) l1.style.translate = `${f(-e * 0.14)}px 0`;
-      if (l2) l2.style.translate = `${f(e * 0.1)}px 0`;
-      if (l3) l3.style.translate = `${f(-e * 0.05)}px 0`;
-      for (const [el, vx, vy, r] of pxLayers) {
-        el.style.translate = e ? `${f(e * vx)}px ${f(e * vy)}px` : "";
-        el.style.rotate = e && r ? `${(e * r / 1000).toFixed(2)}deg` : "";
-      }
     }
 
     // the "scroll" label: pops in after the note, nudges itself if nobody has scrolled yet, goes to the next page when pressed

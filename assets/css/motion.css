@@ -86,3 +86,12 @@ pre.ascii-ring { position: absolute; inset: 0; margin: 0; padding: 0; overflow: 
 
 /* scroll-scrubbed (scrub.js writes --ps; without it the value is 1 = at rest) */
 .mo .board-wrap[data-scrub] { scale: calc(.86 + .14 * var(--ps, 1)); transform-origin: 50% 0; }
+
+/* the hero is pinned while the scroll plays it (motion.js heroStage): big title, then it moves left, then the
+   ThinkPad and "My dream" come in from the right. Wide screens only; phones keep the plain hero */
+@media (min-width: 821px) {
+  .mo .hero-run { height: calc(clamp(620px, 54vw, 860px) + 1rem + 130svh); margin-bottom: clamp(0px, 10vw, 150px); }
+  .mo .hero-run > .hero { position: sticky; top: max(0px, calc((100svh - clamp(620px, 54vw, 860px)) / 2)); margin-bottom: 0; }
+  .mo .hero .headline { transform-origin: 50% 50%; will-change: transform; }
+  .mo .hero .laptop-wrap, .mo .hero .dream { will-change: transform, opacity; }
+}
