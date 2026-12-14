@@ -37,8 +37,9 @@
   const PHONE = matchMedia("(max-width: 700px)");
   let lastW = 0;
   function lay() {
+    if (wall.classList.contains("fav-3d")) return;   // the 3D cartridges (cartridges.js) took over
     if (PHONE.matches) {
-      if (wall.classList.contains("path")) { wall.classList.remove("path"); wall.style.height = ""; clips.forEach((c) => c.removeAttribute("style")); }
+      if (wall.classList.contains("trail")) { wall.classList.remove("trail"); wall.style.height = ""; clips.forEach((c) => c.removeAttribute("style")); }
       lastW = 0; return;
     }
     const W = wall.clientWidth;
@@ -49,7 +50,7 @@
       const y = Y0 - Math.pow(u, 0.62) * (Y0 - HOR), sc = 0.16 + 0.84 * (y - HOR) / (Y0 - HOR);
       return { x: W / 2 + W * 0.37 * Math.sin(u * Math.PI * 3 + 0.3) * (0.3 + 0.7 * sc), y, sc };
     };
-    wall.classList.add("path");
+    wall.classList.add("trail");
     wall.style.height = H + "px";
     // walk the curve; k = how far apart (in card widths). Find the biggest k at which all of them still fit.
     function walk(k, put) {
