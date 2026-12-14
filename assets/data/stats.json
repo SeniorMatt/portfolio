@@ -29,6 +29,7 @@
  },
  "prs": {
   "https://github.com/linuxmint/cinnamon/pull/14157": "open",
+  "https://github.com/linuxmint/cinnamon/pull/14159": "merged",
   "https://github.com/linuxmint/cinnamon/pull/14160": "open",
   "https://github.com/linuxmint/cinnamon/pull/14161": "merged",
   "https://github.com/linuxmint/folder-color-switcher/pull/39": "open",
@@ -38,6 +39,6 @@
   "https://invent.kde.org/plasma/plasma-desktop/-/merge_requests/4081": "merged",
   "https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/7394": "opened"
  },
- "merged": 3,
+ "merged": 4,
  "updated": "2026-12-14"
 }
