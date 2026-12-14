@@ -158,3 +158,28 @@
   paint(0);
   io.observe(win);
 })();
+
+// drag the path window by its title bar (uses the `translate` property so it never fights the pop-up animations)
+(() => {
+  const win = document.querySelector(".ab-path"), bar = win && win.querySelector(".w95-title");
+  if (!bar) return;
+  let x = 0, y = 0, sx = 0, sy = 0, id = null;
+  bar.style.cursor = "move"; bar.style.touchAction = "none";
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest("b, button")) return;
+    id = e.pointerId; sx = e.clientX - x; sy = e.clientY - y;
+    bar.setPointerCapture(id); e.preventDefault();
+  });
+  bar.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== id) return;
+    const r = win.getBoundingClientRect(), nx = e.clientX - sx, ny = e.clientY - sy;
+    // keep at least 60 px of the window on screen
+    const minX = x - (r.right - 60), maxX = x + (innerWidth - 60 - r.left);
+    const minY = y - (r.top + 0), maxY = y + (innerHeight - 30 - r.top);
+    x = Math.min(maxX, Math.max(minX, nx)); y = Math.min(maxY, Math.max(minY, ny));
+    win.style.translate = `${x}px ${y}px`; win.style.zIndex = 30;
+  });
+  const end = (e) => { if (e.pointerId === id) id = null; };
+  bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);
+  bar.addEventListener("dblclick", () => { x = y = 0; win.style.translate = ""; });
+})();
