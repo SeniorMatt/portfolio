@@ -69,3 +69,17 @@
 .linux-tease .lx-nums span { padding: .3rem .7rem; border: 2px solid currentColor; font: 700 .95rem/1.2 var(--mono); }
 .linux-tease .lx-link { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
 @media (max-width: 600px) { .linux-tease { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== TEMP (to be redesigned): "How I got to Godot" level row, moved here from the ~/matthew/path window ===== */
+.case-learn .ln-path { margin: clamp(1.5rem, 3vw, 2.2rem) 0; }
+.case-learn .ln-path h3 { margin: 0 0 1rem; font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .1em; color: #f2c9a0; }
+.case-learn .lvls { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.case-learn .lvls li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .4rem; padding: .8rem .6rem; border-top: 3px solid var(--cream); }
+.case-learn .lvls .ico { display: grid; place-items: center; height: 70px; }
+.case-learn .lvls .ico img { max-height: 64px; width: auto; image-rendering: pixelated; }
+.case-learn .lvls .nm { display: flex; flex-direction: column; }
+.case-learn .lvls .nm small { color: #f2c9a0; font-size: .85rem; }
+.case-learn .lvls .what { font-size: 1rem; line-height: 1.35; }
+.case-learn .lvls li.now { background: rgba(244, 234, 216, .12); }
+@media (max-width: 700px) { .case-learn .lvls { grid-template-columns: minmax(0, 1fr); } .case-learn .lvls li { flex-direction: row; text-align: left; } .case-learn .lvls .nm { align-items: flex-start; min-width: 6.5rem; } }
+/* ===== end TEMP ===== */

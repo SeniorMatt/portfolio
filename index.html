@@ -221,22 +221,19 @@
   </div>
 
   <div class="win w95 ab-path">
-    <div class="w95-title" aria-hidden="true"><span>~/matthew/path</span><b class="b-min"></b><b class="b-max"></b><b class="b-x"></b></div>
+    <div class="w95-title"><span>~/matthew/path</span><button type="button" class="b-min" aria-label="Minimize ~/matthew/path"></button><button type="button" class="b-max" aria-label="Maximize ~/matthew/path"></button><button type="button" class="b-x" aria-label="Close ~/matthew/path"></button></div>
     <div class="w95-menu" aria-hidden="true"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>H</u>elp</span></div>
-    <div class="w95-field">
-      <h3 id="path-h">How I got to Godot</h3>
-      <ol class="lvls" aria-labelledby="path-h">
-        <li><span class="ico"><img src="assets/img/icons/scratch.png" alt="" width="60" height="64"></span><span class="nm"><b>Scratch</b><small>Level 1</small></span><span class="what">Where it started. Blocks, a cat, and my first little games.</span></li>
-        <li><span class="ico"><img src="assets/img/icons/minecraft.png" alt="" width="52" height="62"></span><span class="nm"><b>Minecraft mods</b><small>Level 2</small></span><span class="what">My first time changing a real game.</span></li>
-        <li><span class="ico"><img src="assets/img/icons/unity.png" alt="" width="52" height="58"></span><span class="nm"><b>Unity</b><small>Level 3</small></span><span class="what">My first real engine. This is where I learned C#.</span></li>
-        <li class="now"><span class="ico"><img src="assets/img/icons/godot.png" alt="" width="60" height="56"></span><span class="nm"><b>Godot + C#</b><small>Level 4</small></span><span class="what">I taught myself Godot with C# (Mono). I’m still here.</span></li>
-      </ol>
+    <div class="w95-field files" aria-label="Contents of ~/matthew/path">
+      <p class="ls-cmd"><span aria-hidden="true">$</span> ls -lh ~/matthew/path</p>
+      <ul class="ls">
+        <li class="dir"><span class="pm">drwxr-xr-x</span><span class="sz">4.0K</span><span class="nm">godot-4-mono/</span><span class="cm"># the engine, with C#</span></li>
+        <li class="dir"><span class="pm">drwxr-xr-x</span><span class="sz">4.0K</span><span class="nm">dotnet-sdk/</span><span class="cm"># the C# part</span></li>
+        <li class="dir"><span class="pm">drwxr-xr-x</span><span class="sz">4.0K</span><a class="nm" href="#work">my-games/</a><span class="cm"># go and play them</span></li>
+        <li><span class="pm">-rw-r--r--</span><span class="sz">1.2K</span><a class="nm" href="#learning">notes.txt</a><span class="cm"># how I got here</span></li>
+        <li><span class="pm">-rw-------</span><span class="sz">0</span><span class="nm">sleep.todo</span><span class="cm"># never opened</span></li>
+      </ul>
     </div>
-    <div class="w95-setup">
-      <p>Installing <b>Godot + C#</b>… you are here.</p>
-      <div class="w95-bar" role="progressbar" aria-label="Level 4" aria-valuenow="96" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-    </div>
-    <div class="w95-status" aria-hidden="true"><span>4 object(s)</span><span>Level 4 of ∞</span></div>
+    <div class="w95-status" aria-hidden="true"><span>5 object(s)</span><span>0 bugs (probably)</span></div>
   </div>
 </section>
 
@@ -247,6 +244,15 @@
     <h2 id="ln-title" class="ln-title">How I learned</h2>
     <p class="ln-deck">Three years of private lessons, one small game at a time.</p>
     <p class="ln-what">My private Unity teacher taught me game programming over voice calls, and I did homework between lessons. I started with a first-person shooter and a small platformer. By 2025 I was writing my own architecture patterns, and then I moved to Godot. These are the clips I made along the way, in order.</p>
+    <div class="ln-path"><!-- moved here from the ~/matthew/path window; a full redesign comes later -->
+      <h3 id="path-h">How I got to Godot</h3>
+      <ol class="lvls" aria-labelledby="path-h">
+        <li><span class="ico"><img src="assets/img/icons/scratch.png" alt="" width="60" height="64"></span><span class="nm"><b>Scratch</b><small>Level 1</small></span><span class="what">Where it started. Blocks, a cat, and my first little games.</span></li>
+        <li><span class="ico"><img src="assets/img/icons/minecraft.png" alt="" width="52" height="62"></span><span class="nm"><b>Minecraft mods</b><small>Level 2</small></span><span class="what">My first time changing a real game.</span></li>
+        <li><span class="ico"><img src="assets/img/icons/unity.png" alt="" width="52" height="58"></span><span class="nm"><b>Unity</b><small>Level 3</small></span><span class="what">My first real engine. This is where I learned C#.</span></li>
+        <li class="now"><span class="ico"><img src="assets/img/icons/godot.png" alt="" width="60" height="56"></span><span class="nm"><b>Godot + C#</b><small>Level 4</small></span><span class="what">I taught myself Godot with C# (Mono). I’m still here.</span></li>
+      </ol>
+    </div>
     <dl class="ln-facts">
       <div><dt>Years</dt><dd>2022–2025</dd></div>
       <div><dt>Lessons</dt><dd>my private Unity teacher</dd></div>

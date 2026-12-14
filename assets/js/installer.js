@@ -1,161 +1,301 @@
-// ~/matthew/path: the Win95 window pops up when About me scrolls past, installs "Godot 4 .NET" + C# with a chunky
-// progress bar, plays a little chime and asks for an OK; then the normal path list shows. Once per visit.
-// Scroll is held only while the bar runs (max ~5 s). Esc / the bar finishing / the OK button always let go.
-// Reduced motion, no JS, no IntersectionObserver or already played = the final state straight away, no lock.
+// ~/matthew/path: first visit = a modal Win95 file-copy dialog (folders, paper sheets flying in an arc at 12 fps,
+// block bar, "Estimated time left") over a dimmed page that does not scroll; it ends only with the "All done!" OK,
+// then the window settles back into the page showing a small Linux-style file listing. Once per visit.
+// The title-bar buttons are real buttons with little jokes: X = error + reinstall (in place), _ = collapse into a task
+// button, box = "not enough memory". Reduced motion / ?shot / no JS: no modal, the listing straight away (jokes still work, instantly).
 (function () {
   "use strict";
   const win = document.querySelector(".ab-path");
   if (!win) return;
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches || /[?&]shot\b/.test(location.search);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = reduce || /[?&]shot\b/.test(location.search);
+  const canAnim = !still && "animate" in win;
   const KEY = "pathInstalled";
   let played = false;
   try { played = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
-  if (still || played || !("IntersectionObserver" in window) || !("animate" in win)) return;
+  const auto = canAnim && !played && "IntersectionObserver" in window;
 
   const $ = (s, el = win) => el.querySelector(s);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const sfx = (k) => { try { if (window.SFX && window.SFX.on) window.SFX.play(k); } catch (e) {} };
-  const icon = (($("img[src*='godot']") || {}).src) || "assets/img/icons/godot.png";
+  const here = document.currentScript ? document.currentScript.src : location.href;
+  const IMG = (n) => new URL("../img/icons/" + n, here).href;
   const BLOCKS = 24, TOTAL = 3600, STEP = 1000 / 12;
-  const pop = (el, kf, o) => (window.stopMo ? window.stopMo(el, kf, o).done : el.animate(kf, { duration: o.duration, easing: "steps(4, jump-end)" }).finished.catch(() => {}));
-
-  // ---- the installer panel (replaces the path list until OK)
-  const panel = document.createElement("div");
-  panel.className = "w95-field inst";
-  panel.innerHTML =
-    '<div class="inst-top"><img alt="" width="60" height="56"><p class="inst-now" role="status" aria-live="polite">Preparing setup…</p></div>' +
-    '<div class="inst-bar" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' + "<i></i>".repeat(BLOCKS) + "</div>" +
-    '<p class="inst-meta"><span class="inst-file">&nbsp;</span><span class="inst-pct">0%</span></p>';
-  $("img", panel).src = icon;
-  const now = $(".inst-now", panel), bar = $(".inst-bar", panel), blocks = [...bar.children], file = $(".inst-file", panel), pct = $(".inst-pct", panel);
-  const field = $(".w95-field");
-  field.after(panel);
-  win.classList.add("inst-on", "inst-wait");
-
-  // ---- the gentle scroll hold
-  let lock = false;
-  const KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"]);
-  const stop = (e) => { if (lock && e.cancelable) e.preventDefault(); };
-  const key = (e) => {
-    if (e.key === "Escape") { release(); return; }
-    if (lock && KEYS.has(e.key) && !(e.target && /^(BUTTON|INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.key === " ")) stop(e);
+  const pop = (el, kf, o) => {
+    if (!canAnim) return Promise.resolve();
+    return window.stopMo ? window.stopMo(el, kf, o).done : el.animate(kf, { duration: o.duration, easing: "steps(4, jump-end)" }).finished.catch(() => {});
   };
-  function hold() {
-    lock = true;
-    addEventListener("wheel", stop, { passive: false }); addEventListener("touchmove", stop, { passive: false });
-    addEventListener("keydown", key);
-    setTimeout(release, 5000);
-  }
-  function release() {
-    lock = false;
-    removeEventListener("wheel", stop); removeEventListener("touchmove", stop);
-  }
+  const POP = [{ opacity: 0, scale: "0.55 0.2", offset: 0 }, { opacity: 1, scale: "1.04 0.9", offset: 0.5 }, { opacity: 1, scale: "1 1", offset: 1 }];
+  const POPD = { duration: 420, easing: "steps(5, jump-end)" };
+  const statusL = $(".w95-status span");
+  const FINAL_STATUS = statusL ? statusL.textContent : "";
+  let busy = false, minned = false, panel = null, P = {}, slot = null, ovl = null, cur = null;
 
+  // ---------- the copy dialog (replaces the listing while it plays)
   const files = [
     ["Godot_v4_mono_linux.x86_64.zip", 0.0], ["Godot_v4_mono_linux.x86_64.zip", 0.18], ["Godot_v4_mono_linux.x86_64.zip", 0.34],
-    ["Unpacking GodotSharp/Api/Release/GodotSharp.dll", 0.5], ["Unpacking GodotSharp/Tools/GodotTools.dll", 0.56],
-    ["Installing C# support: Microsoft.NET.Sdk", 0.62], ["Installing C# support: Godot.SourceGenerators.dll", 0.7],
-    ["Setting up export templates", 0.78], ["Linking godot-mono to ~/bin", 0.88], ["Finishing up", 0.95],
+    ["GodotSharp/Api/Release/GodotSharp.dll", 0.5], ["GodotSharp/Tools/GodotTools.dll", 0.56],
+    ["dotnet-sdk/Microsoft.NET.Sdk.dll", 0.62], ["Godot.SourceGenerators.dll", 0.7],
+    ["export_templates/linux_release.x86_64", 0.78], ["godot-mono (link in ~/bin)", 0.88], ["notes.txt", 0.95],
   ];
   const phaseAt = (p) => (p < 0.5 ? "Downloading Godot 4 .NET…" : p < 0.62 ? "Unpacking…" : p < 0.95 ? "Installing C#…" : "Almost there…");
+  function buildPanel() {
+    panel = document.createElement("div");
+    panel.className = "w95-field inst";
+    panel.innerHTML =
+      '<div class="cp-row" aria-hidden="true"><div class="cp-fold"><img alt="" src="' + IMG("w95-folder.svg") + '"><span>Downloads</span></div>' +
+      '<div class="cp-lane">' + '<i class="cp-sheet"></i>'.repeat(4) + '</div>' +
+      '<div class="cp-fold"><img alt="" src="' + IMG("w95-folder.svg") + '"><span>~/matthew/path</span></div></div>' +
+      '<p class="inst-now" role="status" aria-live="polite">Preparing to copy…</p><p class="inst-from">&nbsp;</p>' +
+      '<div class="inst-bar" role="progressbar" aria-label="Setup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' + "<i></i>".repeat(BLOCKS) + "</div>" +
+      '<p class="inst-meta"><span class="inst-eta">Estimated time left: calculating…</span><span class="inst-pct">0%</span></p>';
+    P = { now: $(".inst-now", panel), bar: $(".inst-bar", panel), file: $(".inst-from", panel), pct: $(".inst-pct", panel), eta: $(".inst-eta", panel), lane: $(".cp-lane", panel) };
+    P.blocks = [...P.bar.children];
+  }
   function paint(p) {
     const n = Math.min(BLOCKS, Math.floor(p * BLOCKS));
-    blocks.forEach((b, i) => b.classList.toggle("on", i < n));
+    P.blocks.forEach((b, i) => b.classList.toggle("on", i < n));
     const v = Math.min(100, Math.round(p * 100));
-    pct.textContent = p < 0.5 ? (p * 124).toFixed(1) + " of 62.0 MB" : v + "%";
-    bar.setAttribute("aria-valuenow", v);
-    now.textContent = phaseAt(p);
+    P.pct.textContent = p < 0.5 ? (p * 124).toFixed(1) + " of 62.0 MB" : v + "%";
+    P.bar.setAttribute("aria-valuenow", v);
+    P.now.textContent = phaseAt(p);
     let f = files[0][0];
     for (const [name, at] of files) if (p >= at) f = name;
-    if (file.textContent !== f) { file.textContent = f; sfx("tick"); }
+    if (P.file.textContent !== f) { P.file.textContent = f; sfx("tick"); }
   }
-  function ending() {   // the final state: the path list, as without JS
-    release();
-    panel.remove();
-    win.classList.remove("inst-on", "inst-wait");
-    removeEventListener("keydown", key);
+  function eta(p, t) {   // jumps around on purpose
+    let s;
+    if (p >= 0.96) s = "1 second";
+    else if (t < 600) s = "calculating…";
+    else if (Math.random() < 0.14) s = "2 minutes 10 seconds";
+    else s = Math.max(2, Math.round((1 - p) * 16 + Math.random() * 7 - 3)) + " seconds";
+    P.eta.textContent = "Estimated time left: " + s;
   }
-
-  async function run() {
-    try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
-    // bring the window fully into view first (smooth, once), then it pops up in hard 12 fps steps
-    const r = win.getBoundingClientRect();
-    if (r.bottom > innerHeight - 8 || r.top < 8) {
-      const y = scrollY + r.top - Math.max(16, (innerHeight - Math.min(r.height, innerHeight - 32)) / 2);
-      scrollTo({ top: y, behavior: "smooth" });
-      await wait(450);
-    }
-    win.classList.remove("inst-wait");
-    await pop(win, [{ opacity: 0, scale: "0.55 0.2", offset: 0 }, { opacity: 1, scale: "1.04 0.9", offset: 0.5 }, { opacity: 1, scale: "1 1", offset: 1 }], { duration: 420, easing: "steps(5, jump-end)" });
-    hold();
-    let p = 0, t = 0;
-    while (t < TOTAL) {   // the bar: uneven, with a couple of stalls like a real download
-      await wait(STEP); t += STEP;
-      const base = t / TOTAL, stall = (t > 1100 && t < 1500) || (t > 2500 && t < 2750);
-      p = Math.max(p, stall ? p : Math.min(1, base + Math.sin(t / 230) * 0.03));
-      paint(Math.min(p, 0.99));
-    }
-    paint(1); now.textContent = "Setup is complete.";
-    release();
-    sfx("setup");
-    // the finish: the bar blinks, the Godot icon stamps, little squares fly out
-    for (let i = 0; i < 6; i++) { bar.classList.toggle("blink"); await wait(STEP * 1.5); }
-    bar.classList.remove("blink");
-    const colors = ["#000080", "#008080", "#ffff00", "#ff0000", "#ffffff", "#c0c0c0"];
-    const ic = $(".inst-top img", panel);
-    pop(ic, [{ scale: "1.7 0.5", offset: 0 }, { scale: "0.85 1.2", offset: 0.5 }, { scale: "1 1", offset: 1 }], { duration: 330, easing: "steps(4, jump-end)" });
-    for (let i = 0; i < 22; i++) {
-      const b = document.createElement("i"); b.className = "inst-bit"; b.style.background = colors[i % colors.length];
-      b.style.boxShadow = "inset -2px -2px #0006";
-      panel.append(b);
-      const a = (i / 22) * Math.PI * 2 + Math.random() * 0.3, d = 90 + Math.random() * Math.min(240, panel.clientWidth / 2 - 30);
-      const dx = Math.round(Math.cos(a) * d * 1.3), dy = Math.round(Math.sin(a) * d * 0.6);
-      pop(b, [{ translate: "0 0", opacity: 1, offset: 0 }, { translate: dx + "px " + dy + "px", opacity: 1, offset: 0.7 }, { translate: dx + "px " + (dy + 40) + "px", opacity: 0, offset: 1 }], { duration: 700, easing: "steps(8, jump-end)" }).then(() => b.remove());
-    }
-    await wait(520);
-    dialog();
-  }
-
-  function dialog() {
-    const d = document.createElement("div");
-    d.className = "inst-dlg"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-labelledby", "inst-t"); d.setAttribute("aria-describedby", "inst-d");
-    d.innerHTML = '<div class="w95-title"><span id="inst-t">Setup</span></div>' +
-      '<div class="inst-body"><img alt="" width="60" height="56"><p id="inst-d"><b>All done!</b><br>Godot 4 .NET and C# are installed.</p></div>' +
-      '<div class="inst-ok-row"><button type="button" class="inst-ok">OK</button></div>';
-    $("img", d).src = icon;
-    panel.append(d);
-    const ok = $(".inst-ok", d);
-    const done = async () => {
-      if (done.used) return; done.used = true;
-      removeEventListener("keydown", esc);
-      d.remove(); ending();
-      win.scrollIntoView({ block: "nearest" });
-      const lis = [...win.querySelectorAll(".lvls > li")], st = $(".w95-status span", win);
-      lis.forEach((l, i) => pop(l, [{ opacity: 0, scale: "1.25 .75", offset: 0 }, { opacity: 1, scale: ".92 1.1", offset: 0.5 }, { opacity: 1, scale: "1 1", offset: 1 }], { duration: 300, delay: i * 140, easing: "steps(3, jump-end)" }));
-      if (st) { st.textContent = "0 object(s)"; for (let i = 1; i <= lis.length; i++) { await wait(140); st.textContent = i + " object(s)"; } }
+  function sheets() {   // paper flying in an arc from Downloads to ~/matthew/path, 12 fps, no tweening
+    if (!canAnim) return () => {};
+    const els = [...P.lane.children]; let k = 0;
+    const draw = () => {
+      const W = Math.max(0, P.lane.clientWidth - 26);
+      els.forEach((e, i) => {
+        const f = ((k + i * 3) % 12) / 11;
+        const x = Math.round((f * W) / 2) * 2, y = -Math.round((Math.sin(Math.PI * f) * 50) / 2) * 2, r = Math.round(((f - 0.5) * 60) / 15) * 15;
+        e.style.transform = "translate(" + x + "px," + y + "px) rotate(" + r + "deg)";
+        e.style.opacity = f < 0.05 || f > 0.96 ? "0" : "1";
+      });
     };
-    const esc = (e) => { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); done(); } };
-    addEventListener("keydown", esc);
-    ok.addEventListener("click", done);
-    pop(d, [{ opacity: 0, scale: "0.6 0.3", offset: 0 }, { opacity: 1, scale: "1.05 0.95", offset: 0.6 }, { opacity: 1, scale: "1 1", offset: 1 }], { duration: 300, easing: "steps(3, jump-end)" });
-    ok.focus({ preventScroll: true });
+    draw();
+    const id = setInterval(() => { k++; draw(); }, STEP);
+    return () => clearInterval(id);
+  }
+  function showPanel() {
+    if (!panel) buildPanel();
+    if (!panel.isConnected) $(".files", win).after(panel);
+    win.classList.add("inst-on");
+    if (statusL) statusL.textContent = "Copying 1 file(s)…";
+    paint(0); P.eta.textContent = "Estimated time left: calculating…"; P.bar.classList.remove("blink");
+  }
+  function showListing() {
+    if (panel) panel.remove();
+    win.classList.remove("inst-on", "inst-wait");
+    if (statusL) statusL.textContent = FINAL_STATUS;
   }
 
-  // ---- start when the window comes into view; if it is already far above (a link to a later section), skip it quietly
+  // ---------- dialogs inside the window; focus stays in them, Esc closes (when allowed), focus goes back
+  function msg(o) {
+    return new Promise((res) => {
+      const d = document.createElement("div");
+      d.className = "inst-dlg"; d.setAttribute("role", "alertdialog"); d.setAttribute("aria-modal", "true");
+      d.setAttribute("aria-labelledby", "inst-t"); d.setAttribute("aria-describedby", "inst-d");
+      d.innerHTML = '<div class="w95-title"><span id="inst-t">' + o.title + '</span></div>' +
+        '<div class="inst-body"><img alt="" src="' + o.icon + '"><p id="inst-d">' + o.text + '</p></div>' +
+        '<div class="inst-ok-row">' + o.buttons.map((b) => '<button type="button" class="inst-ok" data-v="' + b[1] + '">' + b[0] + '</button>').join("") + '</div>';
+      const others = [...win.children].filter((c) => c !== d);
+      others.forEach((c) => { c.inert = true; });
+      win.append(d);
+      const close = (v) => {
+        if (!cur || cur.d !== d) return;
+        cur = null; d.remove();
+        others.forEach((c) => { c.inert = false; });
+        if (o.back && o.back.isConnected) o.back.focus({ preventScroll: true });
+        res(v);
+      };
+      cur = { d, esc: o.esc === undefined ? null : o.esc, close };
+      d.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => close(b.dataset.v)));
+      pop(d, [{ opacity: 0, scale: "0.6 0.3", offset: 0 }, { opacity: 1, scale: "1.05 0.95", offset: 0.6 }, { opacity: 1, scale: "1 1", offset: 1 }], { duration: 300, easing: "steps(3, jump-end)" });
+      d.querySelectorAll("button")[o.def || 0].focus({ preventScroll: true });
+    });
+  }
+  const BOX = { title: "~/matthew/path", icon: IMG("w95-error.svg") };
+
+  // ---------- the modal: dark page, no scrolling at all, exact restore
+  const lk = { on: false, y: 0, ov: "", pr: "" };
+  const stopEv = (e) => { if (e.cancelable) e.preventDefault(); };
+  function lockScroll() {
+    const de = document.documentElement, sb = innerWidth - de.clientWidth;
+    lk.y = scrollY; lk.ov = de.style.overflow; lk.pr = de.style.paddingRight; lk.on = true;
+    de.style.overflow = "hidden"; if (sb > 0) de.style.paddingRight = sb + "px";
+    addEventListener("wheel", stopEv, { passive: false }); addEventListener("touchmove", stopEv, { passive: false });
+  }
+  function unlockScroll() {
+    if (!lk.on) return;
+    const de = document.documentElement;
+    lk.on = false; de.style.overflow = lk.ov; de.style.paddingRight = lk.pr;
+    removeEventListener("wheel", stopEv); removeEventListener("touchmove", stopEv);
+    if (Math.abs(scrollY - lk.y) > 0.5) scrollTo({ top: lk.y, behavior: "instant" });
+  }
+  const KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"]);
+  addEventListener("keydown", (e) => {
+    if (e.key === "Tab" && (cur || lk.on)) {   // focus stays inside the dialog
+      e.preventDefault();
+      const bs = cur ? [...cur.d.querySelectorAll("button")] : [];
+      if (!bs.length) { win.focus({ preventScroll: true }); return; }
+      const i = bs.indexOf(document.activeElement);
+      bs[(i + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus({ preventScroll: true });
+      return;
+    }
+    if (e.key === "Escape" && (cur || lk.on)) { e.preventDefault(); if (cur && cur.esc !== null) cur.close(cur.esc); return; }
+    if (lk.on && KEYS.has(e.key) && !(e.key === " " && e.target && e.target.tagName === "BUTTON")) stopEv(e);
+  }, true);
+
+  function makeSlot(r, cls) {
+    const s = document.createElement("div"), cs = getComputedStyle(win);
+    s.className = "ab-path-slot " + (cls || "");
+    s.style.cssText = "height:" + r.height + "px;margin:" + cs.marginTop + " auto 0;max-width:" + r.width + "px;";
+    return s;
+  }
+  async function enterModal() {
+    const r = win.getBoundingClientRect();
+    slot = makeSlot(r); win.before(slot);
+    ovl = document.createElement("div"); ovl.className = "inst-ovl"; document.body.append(ovl);
+    lockScroll();
+    win.classList.add("inst-modal"); win.classList.remove("inst-wait");
+    win.setAttribute("role", "dialog"); win.setAttribute("aria-modal", "true"); win.setAttribute("aria-label", "Setup");
+    win.tabIndex = -1; win.style.outline = "0";
+    $(".w95-title", win).inert = true;
+    win.focus({ preventScroll: true });
+    pop(ovl, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "steps(4, jump-end)" });
+    await pop(win, POP, POPD);
+  }
+  async function leaveModal() {
+    const from = win.getBoundingClientRect();
+    win.classList.remove("inst-modal");
+    ["role", "aria-modal", "aria-label", "tabindex"].forEach((a) => win.removeAttribute(a));
+    win.style.outline = ""; $(".w95-title", win).inert = false;
+    if (slot) slot.remove(); slot = null;
+    unlockScroll();
+    const to = win.getBoundingClientRect(), o = ovl; ovl = null;
+    if (canAnim) {   // settle back into place, in held frames
+      win.style.transformOrigin = "0 0";
+      if (o) pop(o, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: "steps(5, jump-end)" }).then(() => o.remove());
+      await pop(win, [{ translate: (from.left - to.left) + "px " + (from.top - to.top) + "px", scale: (from.width / to.width) + " " + (from.height / to.height) },
+        { translate: "0 0", scale: "1 1" }], { duration: 420, easing: "steps(5, jump-end)" });
+      win.style.transformOrigin = "";
+    }
+    if (o) o.remove();
+  }
+  function abort() {   // something went wrong: leave the page in its normal final state
+    try { cur = null; win.querySelectorAll(".inst-dlg").forEach((d) => d.remove()); [...win.children].forEach((c) => { c.inert = false; }); } catch (e) {}
+    win.classList.remove("inst-modal"); ["role", "aria-modal", "aria-label", "tabindex"].forEach((a) => win.removeAttribute(a));
+    if (slot) slot.remove(); slot = null; if (ovl) ovl.remove(); ovl = null;
+    unlockScroll(); showListing(); busy = false;
+  }
+
+  // ---------- the install itself (modal = first visit; otherwise the same thing replays in place)
+  async function install(modal, back) {
+    busy = true;
+    const prev = document.activeElement;
+    showPanel();
+    if (modal) await enterModal(); else { win.classList.remove("inst-wait"); await pop(win, POP, POPD); }
+    const stopSheets = sheets();
+    if (canAnim) {
+      let p = 0, t = 0;
+      while (t < TOTAL) {   // uneven, with a couple of stalls like a real copy
+        await wait(STEP); t += STEP;
+        const base = t / TOTAL, stall = (t > 900 && t < 1250) || (t > 2300 && t < 2550);
+        p = Math.max(p, stall ? p : Math.min(1, base + Math.sin(t / 230) * 0.03));
+        paint(Math.min(p, 0.99));
+        if (Math.round(t / STEP) % 6 === 0) eta(p, t);
+      }
+    }
+    stopSheets();
+    paint(1); P.now.textContent = "Copy complete."; P.eta.textContent = "Estimated time left: 0 seconds";
+    sfx("setup");
+    if (canAnim) {   // the finish: the bar blinks, the icon stamps, little squares fly out
+      for (let i = 0; i < 4; i++) { P.bar.classList.toggle("blink"); await wait(STEP * 1.5); }
+      P.bar.classList.remove("blink");
+      const colors = ["#000080", "#008080", "#ffff00", "#ff0000", "#ffffff", "#c0c0c0"];
+      for (let i = 0; i < 22; i++) {
+        const b = document.createElement("i"); b.className = "inst-bit"; b.style.background = colors[i % colors.length];
+        b.style.boxShadow = "inset -2px -2px #0006";
+        panel.append(b);
+        const a = (i / 22) * Math.PI * 2 + Math.random() * 0.3, d = 90 + Math.random() * Math.min(240, panel.clientWidth / 2 - 30);
+        const dx = Math.round(Math.cos(a) * d * 1.3), dy = Math.round(Math.sin(a) * d * 0.6);
+        pop(b, [{ translate: "0 0", opacity: 1, offset: 0 }, { translate: dx + "px " + dy + "px", opacity: 1, offset: 0.7 }, { translate: dx + "px " + (dy + 40) + "px", opacity: 0, offset: 1 }], { duration: 700, easing: "steps(8, jump-end)" }).then(() => b.remove());
+      }
+      await wait(350);
+    }
+    await msg({ title: "Setup", icon: IMG("godot.png"), text: "<b>All done!</b><br>Godot 4 .NET and C# are installed.", buttons: [["OK", "ok"]], esc: modal ? null : "ok", back: modal ? null : back });
+    if (modal) await leaveModal();
+    showListing();
+    if (modal && prev && prev !== document.body && prev.isConnected) prev.focus({ preventScroll: true });
+    if (canAnim) {
+      const lis = [...win.querySelectorAll(".ls > li")];
+      lis.forEach((l, i) => pop(l, [{ opacity: 0, scale: "1.15 .8", offset: 0 }, { opacity: 1, scale: ".95 1.06", offset: 0.5 }, { opacity: 1, scale: "1 1", offset: 1 }], { duration: 300, delay: i * 120, easing: "steps(3, jump-end)" }));
+    }
+    busy = false;
+  }
+
+  // ---------- title-bar buttons: real buttons, little jokes
+  const bMin = $(".b-min"), bMax = $(".b-max"), bX = $(".b-x");
+  const free = () => !busy && !minned && !cur;
+  bX.addEventListener("click", async () => {
+    if (!free()) return;
+    sfx("error");
+    const v = await msg({ ...BOX, text: "~/matthew/path is still in use by Godot.<br>Reinstall?", buttons: [["Yes", "y"], ["No", "n"]], esc: "n", back: bX });
+    if (v === "y") { try { await install(false, bX); } catch (e) { abort(); } }
+  });
+  bMax.addEventListener("click", () => {
+    if (!free()) return;
+    sfx("error");
+    msg({ ...BOX, text: "Not enough memory to maximise.<br>Close Steam and try again.", buttons: [["OK", "ok"]], esc: "ok", back: bMax });
+  });
+  bMin.addEventListener("click", async () => {
+    if (!free()) return;
+    minned = true;
+    const r = win.getBoundingClientRect();
+    win.style.transformOrigin = "0 0";
+    await pop(win, [{ scale: "1 1", opacity: 1, offset: 0 }, { scale: "1 .5", opacity: 1, offset: 0.35 }, { scale: ".3 .12", opacity: 1, offset: 0.75 }, { scale: ".12 .06", opacity: 0, offset: 1 }], { duration: 360, easing: "steps(5, jump-end)" });
+    slot = makeSlot(r, "is-min");
+    slot.innerHTML = '<button type="button" class="path-task" aria-label="Restore ~/matthew/path"><img alt="" src="' + IMG("w95-folder.svg") + '"><span>~/matthew/path</span></button>';
+    win.before(slot); win.style.display = "none"; win.style.transformOrigin = "";
+    const tb = $("button", slot);
+    tb.focus({ preventScroll: true });
+    tb.addEventListener("click", async () => {
+      slot.remove(); slot = null; win.style.display = ""; minned = false;
+      win.style.transformOrigin = "0 0";
+      await pop(win, [{ scale: ".12 .06", opacity: 0, offset: 0 }, { scale: ".3 .12", opacity: 1, offset: 0.25 }, { scale: "1 .5", opacity: 1, offset: 0.65 }, { scale: "1 1", opacity: 1, offset: 1 }], { duration: 360, easing: "steps(5, jump-end)" });
+      win.style.transformOrigin = "";
+      bMin.focus({ preventScroll: true });
+    });
+  });
+
+  // ---------- first visit: start when the window comes into view; if it is already far above (a link to a later section), skip it quietly
+  if (!auto) return;
+  buildPanel(); showPanel(); win.classList.add("inst-wait");
   let started = false;
   const io = new IntersectionObserver((es) => {
     for (const e of es) {
       if (started) return;
       const rc = e.boundingClientRect;
-      if (!e.isIntersecting && rc.bottom < 0) { started = true; io.disconnect(); ending(); return; }
+      if (!e.isIntersecting && rc.bottom < 0) { started = true; io.disconnect(); showListing(); return; }
       if (e.isIntersecting && (e.intersectionRatio >= 0.4 || rc.top < innerHeight * 0.6)) {
         started = true; io.disconnect();
-        run().catch(() => ending());
+        try { sessionStorage.setItem(KEY, "1"); } catch (er) {}
+        install(true).catch(abort);
         return;
       }
     }
   }, { threshold: [0, 0.2, 0.4] });
-  paint(0);
   io.observe(win);
 })();
 

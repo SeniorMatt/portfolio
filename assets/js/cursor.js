@@ -91,6 +91,10 @@
       const c = t + run.length * 0.085 + 0.05;
       [523.3, 659.3, 784, 1046.5].forEach((f) => { tone(c, f, f, 0.95, 0.04, "triangle", true); tone(c, f * 0.5, f * 0.5, 0.7, 0.02, "sine"); });
     },
+    error() {    // a little error dialog (the ~/matthew/path jokes): two low buzzy notes going down, my own sound
+      if (!audio()) return; const t = ac.currentTime + 0.01;
+      tone(t, 330, 300, 0.11, 0.05, "square"); tone(t + 0.12, 247, 220, 0.22, 0.05, "square"); tone(t + 0.12, 123.5, 110, 0.22, 0.04, "triangle");
+    },
     melt() {     // snow mode off: the bells' two lowest notes going down, and a breath out
       if (!audio()) return; const t = ac.currentTime + 0.01;
       tone(t, 2637, 2637, 0.14, 0.022, "sine", true); tone(t + 0.07, 1760, 1760, 0.24, 0.024, "triangle", true);
