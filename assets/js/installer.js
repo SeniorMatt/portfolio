@@ -43,6 +43,7 @@
     panel = document.createElement("div");
     panel.className = "w95-field inst";
     panel.innerHTML =
+      '<p class="inst-big" aria-hidden="true">WAIT!!!</p>' +
       '<div class="cp-row" aria-hidden="true"><div class="cp-fold"><img alt="" src="' + IMG("w95-folder.svg") + '"><span>Downloads</span></div>' +
       '<div class="cp-lane">' + '<i class="cp-sheet"></i>'.repeat(4) + '</div>' +
       '<div class="cp-fold"><img alt="" src="' + IMG("w95-folder.svg") + '"><span>~/matthew/path</span></div></div>' +
@@ -174,7 +175,7 @@
     win.classList.add("inst-modal"); win.classList.remove("inst-wait");
     win.setAttribute("role", "dialog"); win.setAttribute("aria-modal", "true"); win.setAttribute("aria-label", "Setup");
     win.tabIndex = -1; win.style.outline = "0";
-    $(".w95-title", win).inert = true;
+    $(".w95-title", win).querySelectorAll("button").forEach((b) => (b.inert = true));   // the bar still drags the window
     win.focus({ preventScroll: true });
     pop(ovl, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "steps(4, jump-end)" });
     await pop(win, POP, POPD);
@@ -183,8 +184,9 @@
     const from = win.getBoundingClientRect();
     win.classList.remove("inst-modal");
     ["role", "aria-modal", "aria-label", "tabindex"].forEach((a) => win.removeAttribute(a));
-    win.style.outline = ""; $(".w95-title", win).inert = false;
+    win.style.outline = ""; $(".w95-title", win).querySelectorAll("button").forEach((b) => (b.inert = false));
     if (slot) { slot.before(win); slot.remove(); } slot = null;
+    $(".w95-title", win).dispatchEvent(new MouseEvent("dblclick"));   // dragged during the copy: back to its own place
     unlockScroll();
     const to = win.getBoundingClientRect(), o = ovl; ovl = null;
     if (canAnim) {   // settle back into place, in held frames
@@ -328,7 +330,7 @@
     const minX = x - (r.right - 60), maxX = x + (innerWidth - 60 - r.left);
     const minY = y - (r.top + 0), maxY = y + (innerHeight - 30 - r.top);
     x = Math.min(maxX, Math.max(minX, nx)); y = Math.min(maxY, Math.max(minY, ny));
-    win.style.translate = `${x}px ${y}px`; win.style.zIndex = 30;
+    win.style.translate = `${x}px ${y}px`; if (!win.classList.contains("inst-modal")) win.style.zIndex = 30;
   });
   const end = (e) => { if (e.pointerId === id) id = null; };
   bar.addEventListener("pointerup", end); bar.addEventListener("pointercancel", end);

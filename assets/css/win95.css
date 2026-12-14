@@ -178,3 +178,13 @@
   .inst .inst-now { font-size: 20px; }
 }
 .cp-fold span { overflow-wrap: anywhere; }
+
+/* the copy dialog shouts at you, just for fun */
+.inst-big {
+  margin: .1rem 0 .7rem; text-align: center; color: #e3001b;
+  font: 900 clamp(2.6rem, 8vw, 4.4rem)/1 var(--display, Impact, sans-serif); letter-spacing: .02em;
+  text-shadow: 3px 3px 0 #000; animation: inst-flash .9s steps(1) infinite;
+}
+@keyframes inst-flash { 50% { color: #ffe600; } 75% { color: #e3001b; opacity: .15; } }
+.ab-path.inst-modal .w95-title { cursor: move; }
+@media (prefers-reduced-motion: reduce) { .inst-big { animation: none; } }
