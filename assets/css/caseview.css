@@ -79,3 +79,31 @@ html.cv-open .ipod { z-index: 10003; }
 .cv-fx-lines { inset: -30%; --a: 0deg; background: repeating-conic-gradient(from var(--a) at 50% 50%, #fff 0 .8deg, transparent .8deg 5deg);
   -webkit-mask: radial-gradient(circle at 50% 50%, transparent 22%, #000 70%); mask: radial-gradient(circle at 50% 50%, transparent 22%, #000 70%); }
 .cv-fx-solid { inset: 0; background: #9bf00b; }
+
+/* the default open (caseview.js openPanel): the page is a window over the site, which stays there around it, dimmed.
+   It opens out of the disc's circle (clip-path, set by the script); .cv-rim is its frame, the same shape */
+.cv.cv-panel .cv-dim { z-index: 0; }
+.cv.cv-panel.cv-on .cv-dim { pointer-events: auto; cursor: url("../img/cursor/hand.png") 11 0, pointer; }
+.cv.cv-panel .cv-page { inset: var(--py) var(--px); z-index: 4; border-radius: 14px; touch-action: pan-y; transform-origin: 50% 50%; }
+.cv.cv-panel .cv-wait { z-index: 7; }
+.cv-rim { position: absolute; z-index: 5; pointer-events: none; transform-origin: 50% 50%;
+  box-shadow: 0 0 0 2px #f4f7f0, 0 0 0 5px #0d130d, 0 26px 70px rgba(0, 0, 0, .6); }
+.cv.cv-panel .cv-close { z-index: 6; left: calc(var(--px) + 12px); bottom: calc(var(--py) + 12px); }
+.cv.cv-pulling .cv-page { user-select: none; cursor: url("../img/cursor/hand.png") 11 0, grabbing; }
+/* the arrows to the case before and after, half over the window's edge; the name shows on hover */
+.cv-nav { position: absolute; z-index: 6; top: 50%; display: flex; align-items: center; gap: .55rem; margin: 0; padding: 0;
+  translate: 0 -50%; background: none; border: 0; color: #f4f7f0; font: 700 .8rem/1 "Mono", ui-monospace, monospace;
+  text-transform: uppercase; letter-spacing: .08em; cursor: url("../img/cursor/hand.png") 11 0, pointer; visibility: hidden; }
+.cv.cv-on .cv-nav { visibility: visible; }
+.cv-prev { left: calc(var(--px) - 23px); }
+.cv-next { right: calc(var(--px) - 23px); flex-direction: row-reverse; }
+.cv-nav i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font: 400 2rem/1 "Bricolage", sans-serif;
+  background: #0d130d; border: 2px solid #f4f7f0; box-shadow: 0 3px 0 #000; transition: transform .2s cubic-bezier(.2,1.6,.4,1); }
+.cv-nav span { padding: .35rem .6rem; background: #0d130d; border: 2px solid #2d3a2d; opacity: 0; transform: translateX(var(--sx, 8px));
+  transition: opacity .18s, transform .25s cubic-bezier(.2,1.4,.4,1); pointer-events: none; white-space: nowrap; }
+.cv-prev span { --sx: -8px; }
+.cv-nav:hover i, .cv-nav:focus-visible i { transform: scale(1.12); border-color: #9bf00b; }
+.cv-nav:hover span, .cv-nav:focus-visible span { opacity: 1; transform: none; }
+.cv-nav:focus-visible { outline: none; }
+.cv-nav:focus-visible i { box-shadow: 0 0 0 3px #9bf00b; }
+@media (max-width: 600px) { .cv-nav { display: none; } }

@@ -1433,6 +1433,13 @@ async function makeShelf(ctx, el) {
     if (!window.CaseView) { a.click(); return; }
     window.CaseView.open(a, { rect: () => caseRect(i), hide: (h) => hideCase(i, h) });
   }
+  // caseview.js: pulling an open page sideways opens the next case; it asks here for that case's place on the shelf
+  window.ShelfOpts = window.ShelfOpts || new Map();
+  links.forEach((a, i) => window.ShelfOpts.set(a, () => {
+    if (i !== sel) { sel = i; refreshUi(); m.dirty = true; kick(); }
+    settle(cases[i]);
+    return { rect: () => caseRect(i), hide: (h) => hideCase(i, h) };
+  }));
   bPrev.addEventListener('click', () => select(sel - 1));
   bNext.addEventListener('click', () => select(sel + 1));
   el.addEventListener('focusin', (e) => {
