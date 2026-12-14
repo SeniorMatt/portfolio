@@ -438,8 +438,7 @@ window.AsciiRing = (host, opt = {}) => {
     each("#about-me .ab-top .print", (el) => { slap(-70, -80, -9)(el, { win: [0, 0.8] }); tapeOn(el.querySelector(".tape"), { trigger: el, win: [0.75, 0.95] }); });
     each("#about-me .facts > h2", cutIn);
     each("#about-me .facts > .lead", (el) => slap(50, -10, 2)(el));
-    if (!(document.querySelector("#about-me.story") && matchMedia("(min-width: 1000px)").matches))   // story.js plays them there
-      each("#about-me .ab-notes > li", (el) => slap(odd(el) ? -46 : 46, -14, odd(el) ? -4 : 4)(el));
+    // the notes themselves drop in one by one: story.js
     each("#about-me .pd-wrap .hand", (el) => play(el, [{ opacity: 0, scale: 1.2, rotate: "-6deg", offset: 0 }, { opacity: 1, offset: 0.2 }], { trigger: el.parentElement, win: [0.4, 1], steps: 8 }));
     // the Windows 95 window (~/matthew/path) pops up and installs itself: installer.js
 

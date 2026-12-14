@@ -279,3 +279,12 @@
   .about.story.st-on .ab-notes .n-city p { font-size: clamp(1.35rem, 2vw, 1.6rem); }
   .about.story.st-on .guitar-wrap { will-change: transform, opacity; }
 }
+
+/* About me: each note drops in and sticks when it scrolls into view (story.js) */
+.about .st-wait:not(.st-in) { opacity: 0; }
+.about .st-in { animation: st-drop .62s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes st-drop {
+  from { opacity: 0; translate: 0 -38px; scale: 1.06; filter: drop-shadow(0 26px 18px rgba(0, 0, 0, .25)); }
+  60%  { opacity: 1; }
+  to   { opacity: 1; translate: 0 0; scale: 1; filter: none; }
+}
