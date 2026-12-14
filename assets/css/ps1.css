@@ -9,6 +9,9 @@
 .ps1[data-model="laptop"] > .ps1-canvas, .ps1[data-model="guitar"] > .ps1-canvas, .ps1[data-model="gamepad"] > .ps1-canvas, .ps1[data-model="playdate"] > .ps1-canvas { cursor: grab; }
 .ps1.ps1-live > :not(.ps1-canvas) { visibility: hidden; }
 .ps1[data-model="ipod"].ps1-live { pointer-events: none; }
+/* dragged somewhere else (ps1.js sets --ipx / --ipy); the picked-up iPod ignores it */
+.ps1.ipod3d:not(.ipod-big) { translate: var(--ipx, 0px) var(--ipy, 0px); }
+.ps1.ipod3d:not(.ipod-big) > .ps1-canvas { touch-action: none; }
 /* the page's own HTML iPod should get visually hidden by the page CSS under html.ps1-ipod-on */
 
 /* the 3D iPod picked up (ps1.js makeIpodGlb): it sits over a dark layer with a 3 px checker */

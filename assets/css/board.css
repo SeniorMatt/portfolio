@@ -54,7 +54,7 @@
   .board-hint { margin-left: 22px; }
 }
 
-/* ---------- the pages behind it: about.html, linux.html, contributions.html ---------- */
+/* ---------- the Linux world page (linux.html, with the contributions) behind the teaser on index.html ---------- */
 .sub-back { max-width: 1240px; margin: 0 auto; padding: 1.4rem clamp(1rem, 4vw, 3rem) 0; }
 .sub-back a {
   position: relative; isolation: isolate; display: inline-block; margin-left: 22px; padding: .45rem .3rem;
@@ -72,16 +72,17 @@
 .sub .desk .proj-next { padding: 0 0 clamp(3rem, 6vw, 5rem); color: var(--paper-2); }
 .sub .desk .proj-next a:hover, .sub .desk .proj-next a:focus-visible { background: var(--lime); color: var(--ink); }
 
-/* linux.html: my setup and the things I made. contributions.html: patches.log on its own, big */
-.oss-grid.g-linux { grid-template-areas: "setup repos"; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+/* linux.html: my setup, the things I made, and patches.log (the contributions) underneath */
+.oss-grid.g-linux { grid-template-areas: "setup repos" "prs prs"; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.oss-grid.g-linux .oss-prs { grid-area: prs; justify-self: center; width: min(100%, 54rem); scroll-margin-top: 5rem; }
 .oss-grid.g-contrib { grid-template-areas: "prs"; grid-template-columns: minmax(0, 54rem); justify-content: center; }
 .oss-grid.g-contrib .oss-prs { transform: rotate(-.4deg); }
 @media (max-width: 980px) {
-  .oss-grid.g-linux { grid-template-columns: minmax(0, 1fr); grid-template-areas: "setup" "repos"; }
+  .oss-grid.g-linux { grid-template-columns: minmax(0, 1fr); grid-template-areas: "setup" "repos" "prs"; }
   .oss-grid.g-contrib { grid-template-columns: minmax(0, 1fr); }
 }
 /* the teal eats into the paper above it: keep that edge under the header and the back strip */
 .sub .desk { margin-top: clamp(4rem, 9vw, 8rem); }
-/* contributions.html: a long word in the heading; on phones Tux makes room for it */
+/* linux.html: the heading is big; on phones Tux makes room for it */
 .fixes h2 { font-size: clamp(2.3rem, 9vw, 6.5rem); }
 @media (max-width: 700px) { .fixes .oss-head img.tux { display: none; } }

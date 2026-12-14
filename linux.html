@@ -6,8 +6,8 @@
 <script>try{if(localStorage.getItem("snow")==="1")document.documentElement.classList.add("snow")}catch(e){}</script>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
-<title>Linux and open source — Matthew</title>
-<meta name="description" content="The Linux setup of Matthew, 17: KDE Plasma, Neovim, the distros I have used, and the things I made.">
+<title>Linux world — Matthew</title>
+<meta name="description" content="The Linux world of Matthew, 17: KDE Plasma, Neovim, the distros I have used, the things I made and the fixes I sent to KDE and Linux Mint.">
 <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/snow.css">
@@ -35,22 +35,21 @@
   <a class="name" href="index.html">Matthew O.</a>
   <nav aria-label="Main">
     <a href="index.html#work">Work</a>
-    <a href="about.html">About</a>
-    <a href="linux.html" aria-current="page">Linux</a>
-    <a href="contributions.html">Fixes</a>
+    <a href="index.html#about-me">About</a>
+    <a href="linux.html" aria-current="page">Linux world</a>
     <a href="#contact">Contact</a>
     <button class="snow-btn" type="button" aria-pressed="false"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM3 6h1v1h-1z"/></svg><span class="snow-t">let it snow</span></button>
   </nav>
 </header>
-<p class="sub-back"><a href="index.html#board">&larr; back to the board</a></p>
+<p class="sub-back"><a href="index.html#linux">&larr; back to the book</a></p>
 
 <main>
 <section id="opensource" class="spread oss desk" aria-labelledby="oss-h">
   <div class="desk-bg" aria-hidden="true"></div>
   <header class="oss-head">
     <img class="tux" src="assets/img/icons/tux.png" alt="" width="204" height="228">
-    <h2 id="oss-h">Open <em>source</em></h2>
-    <p class="kicker">My open source journey.</p>
+    <h2 id="oss-h">Linux <em>world</em></h2>
+    <p class="kicker">My setup, the tools I made, and the fixes I sent back.</p>
     <p class="oss-intro">I use <a href="https://en.wikipedia.org/wiki/Linux">Linux</a> every day. Almost every tool I like is <a href="https://en.wikipedia.org/wiki/Open-source_software">open source</a>, so anyone can read the code and change it. I moved from Unity to <a href="https://godotengine.org/">Godot</a>, which is open source too. When something on my computer bugs me, I try to fix it and send the fix back.</p>
   </header>
 
@@ -97,10 +96,36 @@
         <li class="more"><a href="https://github.com/SeniorMatt"><span class="ic"><img src="assets/img/icons/github.png" alt="" width="48" height="48"></span><span class="nm">More on GitHub</span><span class="d">Game jam games, configs, and small experiments.</span></a></li>
       </ul>
     </div>
+  
+    <div class="win w95 oss-prs" id="contributions">
+      <div class="w95-title" aria-hidden="true"><span>patches.log - Notepad</span><b class="b-min"></b><b class="b-max"></b><b class="b-x"></b></div>
+    <div class="w95-menu" aria-hidden="true"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>S</u>earch</span><span><u>H</u>elp</span></div>
+      <div class="w95-field np">
+        <h3><img src="assets/img/icons/kde.png" alt="" width="48" height="48"> Merged into KDE Plasma</h3>
+        <p class="os-note"><a href="https://kde.org/">KDE</a> makes Plasma, the desktop I use every day. A merge request is KDE’s name for a pull request.</p>
+        <ul class="prs">
+          <li class="merged"><span class="st">[merged]</span><a href="https://invent.kde.org/plasma/plasma-desktop/-/merge_requests/4081">Fixed H J K L (Vim-style) key navigation in Kickoff, the Plasma app launcher</a><span class="repo">plasma-desktop · 2026</span></li>
+          <li><span class="st">[open]</span><a href="https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/7394">Task manager: re-filter launchers whenever the filtered windows change</a><span class="repo">plasma-workspace</span></li>
+        </ul>
+        <p>I also wrote a <a href="https://github.com/SeniorMatt/kde-settings-redesign-ci">CI setup</a> that builds and tests patches for a System Settings redesign.</p>
+        <h3><img src="assets/img/icons/mint.png" alt="" width="48" height="48"> And Linux Mint</h3>
+        <p class="os-note">Linux Mint is a popular Linux for beginners. Its desktop is called <a href="https://en.wikipedia.org/wiki/Cinnamon_(desktop_environment)">Cinnamon</a>. A <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests">pull request</a> is a fix I offer; “merged” means they took it.</p>
+        <ul class="prs">
+          <li class="merged"><span class="st">[merged]</span><a href="https://github.com/linuxmint/cinnamon/pull/14161">The app menu no longer flashes all its buttons after it’s closed</a><span class="repo">cinnamon · 2026</span></li>
+          <li class="merged"><span class="st">[merged]</span><a href="https://github.com/linuxmint/mint-themes/pull/523">Fixed the app menu animation, so it can be on by default</a><span class="repo">mint-themes · 2025</span></li>
+          <li><span class="st">[open]</span><a href="https://github.com/linuxmint/cinnamon/pull/14160">Blur window shadows on the GPU</a><span class="repo">cinnamon</span></li>
+          <li><span class="st">[open]</span><a href="https://github.com/linuxmint/cinnamon/pull/14157">Only reload an icon when something it needs has changed</a><span class="repo">cinnamon</span></li>
+          <li><span class="st">[open]</span><a href="https://github.com/linuxmint/muffin/pull/897">Let the Super key end a window move</a><span class="repo">muffin</span></li>
+          <li><span class="st">[open]</span><a href="https://github.com/linuxmint/muffin/pull/896">Switch keyboard layouts correctly on Wayland</a><span class="repo">muffin</span></li>
+          <li><span class="st">[open]</span><a href="https://github.com/linuxmint/folder-color-switcher/pull/39">Stop redrawing the folder colour buttons on every right-click</a><span class="repo">folder-color-switcher</span></li>
+        </ul>
+
+      </div>
+    </div>
   </div>
   <nav class="proj-next" aria-label="More">
-  <a href="about.html">&larr; About me</a>
-  <a href="contributions.html">Next: my contributions &rarr;</a>
+  <a href="index.html#learning">&larr; How I learned</a>
+  <a href="index.html#taste">Next: my taste &rarr;</a>
 </nav>
 </section>
 </main>

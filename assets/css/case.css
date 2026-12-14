@@ -1,0 +1,71 @@
+/* The "How I learned" notebook, read inline on index.html (inside the case file). A school-notebook blue cover with
+   cards on a real scan of lined paper (assets/img/craft/note-lined.webp). Scoped under .case-learn. */
+.case-learn {
+  --cover: #2f4d6e; --ink: #1d1a16; --red: #a8281a; --cream: #f4ead8;
+  background: var(--cover); color: var(--cream); font: 400 1.125rem/1.6 var(--body); padding: clamp(2.5rem, 6vw, 5rem) 0;
+}
+.case-learn .ln-in { max-width: 1100px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); }
+.case-learn .ln-kind { font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .14em; color: #f2c9a0; }
+.case-learn .ln-title { margin: 1rem 0 .8rem; font: italic 800 clamp(3rem, 9vw, 7rem)/.92 var(--body); letter-spacing: -.035em; }
+.case-learn .ln-deck { font: italic 400 clamp(1.3rem, 2.6vw, 2rem)/1.25 var(--body); max-width: 26em; }
+.case-learn .ln-what { margin-top: 1.6rem; max-width: 62ch; font-size: 1.25rem; }
+.case-learn .ln-facts { margin: clamp(1.5rem, 3vw, 2.2rem) 0 clamp(2rem, 5vw, 3.5rem); }
+.case-learn .ln-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.5rem; }
+.case-learn .ln-facts div { border-top: 3px solid var(--cream); padding-top: .5rem; }
+.case-learn .ln-facts dt { font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .1em; color: #f2c9a0; margin-bottom: .35rem; }
+.case-learn .ln-facts dd { font: 600 1.15rem/1.25 var(--display); }
+
+
+/* paper cards: the real scan, stretched to the card */
+.case-learn .ln-time { display: grid; gap: clamp(1.2rem, 3vw, 2rem); }
+.case-learn .ln-card {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 2rem; align-items: center; color: var(--ink);
+  padding: clamp(2.4rem, 4vw, 3.2rem) clamp(1.2rem, 3vw, 2.2rem) clamp(1.4rem, 3vw, 2rem) clamp(2.8rem, 7vw, 4.6rem);
+  background: url(../img/craft/note-lined.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35));
+}
+.case-learn .ln-card-flat { grid-template-columns: minmax(0, 1fr); }
+.case-learn .ln-card:nth-child(even) .ln-medias { order: -1; }
+.case-learn .ln-card-flat .ln-text { max-width: 62ch; }
+.case-learn .ln-date { font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .12em; color: var(--red); }
+.case-learn .ln-card h3 { margin: .5rem 0 .6rem; font: italic 800 clamp(1.6rem, 3vw, 2.2rem)/1.05 var(--body); letter-spacing: -.02em; }
+.case-learn .ln-card p:not(.ln-date) { font-size: 1.125rem; line-height: 1.55; max-width: 60ch; }
+.case-learn .ln-media { margin: 0; }
+.case-learn .ln-media img, .case-learn .ln-media video { width: 100%; height: auto; background: #111; border: 1px solid var(--ink); }
+.case-learn .ln-media figcaption { margin-top: .4rem; font: italic 400 1rem/1.35 var(--body); }
+
+/* the rest of the notes */
+.case-learn .ln-notes { margin-top: clamp(1.5rem, 3vw, 2.2rem); max-width: 56rem; }
+.case-learn .ln-notes > summary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.2rem; cursor: pointer; background: var(--cream); color: var(--ink); font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .1em; }
+.case-learn .ln-time-small { margin-top: 1.4rem; gap: 1rem; }
+.case-learn .ln-time-small li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem; padding-bottom: 1rem; border-bottom: 1px dashed rgba(244, 234, 216, .5); }
+.case-learn .ln-notes b { font: 700 1rem/1.4 var(--display); text-transform: uppercase; letter-spacing: .08em; color: #f2c9a0; }
+.case-learn .ln-time-small p { max-width: 62ch; }
+
+.case-learn .ln-cta { margin-top: 1.2rem; }
+.case-learn .ln-btn { display: inline-flex; gap: .8em; align-items: center; min-height: 48px; padding: 1em 1.5em; background: var(--cream); color: var(--ink); text-decoration: none; font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .14em; }
+.case-learn .ln-btn:hover, .case-learn .ln-btn:focus-visible { background: #f2c9a0; }
+
+@media (max-width: 860px) {
+  .case-learn .ln-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case-learn .ln-card { grid-template-columns: minmax(0, 1fr); }
+  .case-learn .ln-card:nth-child(even) .ln-medias { order: 0; }
+  .case-learn .ln-time-small li { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+}
+.case-learn .ln-medias { display: grid; gap: .9rem; }
+.case-learn .ln-medias.ln-pair { grid-template-columns: minmax(0, 1fr); }
+.case-learn .ln-card h3 { font-family: var(--body); }
+.case-learn .ln-time, .case-learn .ln-time-small { list-style: none; margin: 0; padding: 0; }
+.case-learn .ln-time-small { margin-top: 1.4rem; display: grid; }
+.case-learn .ln-card p:not(.ln-date) { margin: 0; }
+.case-learn .ln-card .ln-cta { margin-top: 1rem; }
+.case-learn .ln-media video { image-rendering: pixelated; }
+
+/* Linux world teaser (index.html) */
+.linux-tease { display: grid; grid-template-columns: auto minmax(0, 40rem); gap: 1.5rem clamp(1.5rem, 4vw, 3rem); align-items: center; justify-content: center; padding-top: clamp(3rem, 7vw, 5rem); padding-bottom: clamp(3rem, 7vw, 5rem); }
+.linux-tease .lx-tux { width: clamp(72px, 12vw, 120px); height: auto; image-rendering: pixelated; }
+.linux-tease h2 { margin: 0 0 .6rem; }
+.linux-tease p { max-width: 46ch; }
+.linux-tease .lx-nums { display: flex; flex-wrap: wrap; gap: .4rem .5rem; margin: 1rem 0; padding: 0; }
+.linux-tease .lx-nums span { padding: .3rem .7rem; border: 2px solid currentColor; font: 700 .95rem/1.2 var(--mono); }
+.linux-tease .lx-link { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
+@media (max-width: 600px) { .linux-tease { grid-template-columns: minmax(0, 1fr); } }

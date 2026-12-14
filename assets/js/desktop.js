@@ -13,7 +13,7 @@
   const still = SHOT || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const IO = "IntersectionObserver" in window;
   const anim = !still && IO && "animate" in root && !!(window.CSS && CSS.supports("translate", "1px"));
-  // the desktop lives on linux.html and contributions.html; about.html only has the paper part
+  // the desktop lives on linux.html (the Linux world, contributions included)
   const desk = document.getElementById("opensource");
   if (!desk && !document.querySelector(".about")) return;
   if (desk) root.classList.add("dk");

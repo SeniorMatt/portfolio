@@ -2,7 +2,7 @@
 // A real 3D cork board: "PSX-Style Cork Board, Notes, Polaroids & Pins" by Icevanilla (CC BY 4.0),
 // assets/3d/models/corkboard_icevanilla.glb. Only the kit's own pieces are used: the board, polaroids,
 // post-its, pins, clips and tape, moved, turned, scaled and cloned. Nothing is modelled here.
-//  - three big pinned polaroids carry my pictures and open about.html, linux.html, contributions.html;
+//  - three big pinned polaroids carry my pictures and jump down the page to About me, How I learned and the Linux world teaser;
 //  - a few small notes and photos (Almaty, languages, Level 4, my Playdate, my guitar);
 //  - a red thread between the pins, drawn as pixels into the same small canvas as the 3D.
 // PS1 look like the shelf: rendered at a third of the CSS size (3 px blocks; 2 px on phones), copied into a 2D canvas
@@ -10,7 +10,7 @@
 // the board is on screen. prefers-reduced-motion: a still board. No WebGL: the <img> and the plain links stay.
 // Hover: the photo lifts and swings on its pin (damped springs, smooth, 60 fps: the owner found 12 fps laggy), its threads twitch.
 // Click: the photo is torn off toward the camera for TEAR_MS, then the page goes.
-// Test hook: window.BOARD.hover("about" | "linux" | "contrib" | null), window.BOARD.tear(id).
+// Test hook: window.BOARD.hover("about" | "learn" | "linux" | null), window.BOARD.tear(id).
 import * as THREE from './vendor/three.module.min.js';
 import { gltfLoader } from './gltf.js';   // GLTFLoader + the meshopt decoder
 
@@ -25,42 +25,42 @@ const THREAD = '#d42a2f', THREAD_SH = 'rgba(70, 8, 10, .62)';
 // src: the kit piece (P1/P2/P3 = square / tall / wide polaroid; N[L|M|S] = post-it; suffix p = with a pin,
 // t = with tape, c = with a paper clip). pic: picture painter; cap: written on the polaroid; note: post-it text.
 const PIECES = {
-  about:    { src: 'P1p', pic: 'me', cap: 'about me', href: 'about.html' },
-  linux:    { src: 'P2p', pic: 'tux', cap: 'linux', href: 'linux.html' },
-  contrib:  { src: 'P3p', pic: 'merged', cap: 'my contributions', href: 'contributions.html' },
+  about:    { src: 'P1p', pic: 'me', cap: 'about me', href: '#about-me' },
+  learn:    { src: 'P2p', pic: 'learn', cap: 'how I learned', href: '#learning' },
+  linux:    { src: 'P3p', pic: 'merged', cap: 'linux world', href: '#linux' },
   almaty:   { src: 'NLp', note: ['Almaty', 'since 2022'] },
   langs:    { src: 'NMc', note: ['RU EN DE', 'DE: learning'] },
   level:    { src: 'NSp', note: ['Level 4:', 'Godot + C#'] },
   playdate: { src: 'P1t', pic: 'playdate', cap: 'my Playdate', pin: true },
   guitar:   { src: 'P2t', pic: 'guitar', cap: 'my guitar' },
 };
-const BIG = ['about', 'linux', 'contrib'];
+const BIG = ['about', 'learn', 'linux'];
 // x, y: centre on the cork in metres (the board is 1.38 x 0.87 m); r: turn in degrees; s: scale.
 const WIDE = {
   tilt: { x: 4, y: -7, z: -0.6 },
   at: {
     about:    { x: -0.395, y: 0.035, r: -5, s: 3.05 },
-    linux:    { x: 0.015, y: 0.075, r: 3, s: 2.95 },
-    contrib:  { x: 0.405, y: -0.03, r: -3, s: 3.05 },
+    learn:    { x: 0.015, y: 0.075, r: 3, s: 2.95 },
+    linux:    { x: 0.405, y: -0.03, r: -3, s: 3.05 },
     almaty:   { x: -0.565, y: 0.295, r: 5, s: 2.3 },
     langs:    { x: -0.575, y: -0.285, r: -7, s: 2.2 },
     level:    { x: 0.56, y: 0.29, r: -4, s: 2.3 },
     playdate: { x: -0.155, y: -0.255, r: 7, s: 1.75 },
     guitar:   { x: 0.165, y: -0.27, r: -5, s: 1.6 },
   },
-  threads: [['about', 'linux'], ['linux', 'contrib'], ['about', 'almaty'], ['about', 'playdate'], ['linux', 'level']],
+  threads: [['about', 'learn'], ['learn', 'linux'], ['about', 'almaty'], ['about', 'playdate'], ['learn', 'level']],
 };
 // phones: the board hangs the other way up (portrait) and the camera comes closer; most small notes drop out
 const TALL = {
   tilt: { x: 4, y: -4, z: -0.4 },
   at: {
     about:   { x: -0.14, y: 0.43, r: -4, s: 4.3 },
-    linux:   { x: 0.2, y: -0.02, r: 3, s: 3.95 },
-    contrib: { x: -0.01, y: -0.45, r: -3, s: 4.5 },
+    learn:   { x: 0.2, y: -0.02, r: 3, s: 3.95 },
+    linux:   { x: -0.01, y: -0.45, r: -3, s: 4.5 },
     almaty:  { x: 0.275, y: 0.53, r: 6, s: 2.4 },
     level:   { x: -0.25, y: -0.075, r: -5, s: 2.4 },
   },
-  threads: [['about', 'linux'], ['linux', 'contrib'], ['about', 'almaty'], ['linux', 'level']],
+  threads: [['about', 'learn'], ['learn', 'linux'], ['about', 'almaty'], ['learn', 'level']],
 };
 
 // ---------------------------------------------------------------- pictures (drawn into canvases)
@@ -79,7 +79,20 @@ const PAINT = {
     const s = (h * 1.12) / I.guitar.height; g.drawImage(I.guitar, -I.guitar.width * s / 2, -I.guitar.height * s / 2, I.guitar.width * s, I.guitar.height * s);
     g.restore();
   },
-  // a tiny Notepad window: the patches.log from contributions.html, with the KDE logo and "merged"
+  // a school exercise book: blue cover, cream label
+  learn: (g, w, h) => {
+    const u = h / 100;
+    g.fillStyle = '#2f4d6e'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#243d58'; g.fillRect(0, 0, 7 * u, h);
+    g.fillStyle = '#f4ead8'; g.fillRect(16 * u, 18 * u, w - 28 * u, 46 * u);
+    g.fillStyle = '#a8281a'; g.fillRect(16 * u, 18 * u, w - 28 * u, 3 * u);
+    g.fillStyle = '#1d2a66'; g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.font = `700 ${11 * u}px "Board Px", monospace`; g.fillText('How I', 16 * u + (w - 28 * u) / 2, 34 * u);
+    g.fillText('learned', 16 * u + (w - 28 * u) / 2, 48 * u);
+    g.font = `${6.5 * u}px "Board Px", monospace`; g.fillText('2022-2025', 16 * u + (w - 28 * u) / 2, 60 * u);
+    g.textAlign = 'left';
+  },
+  // a tiny Notepad window: the patches.log from linux.html, with the KDE logo and "merged"
   merged: (g, w, h, I) => {
     const u = h / 100;
     g.fillStyle = '#c0c0c0'; g.fillRect(0, 0, w, h);
@@ -507,6 +520,7 @@ async function start(host) {
     a.addEventListener('focus', () => setHover(id));
     a.addEventListener('blur', () => { if (hover === id) setHover(null); });
     a.addEventListener('click', (e) => {
+      if (a.getAttribute('href').charAt(0) === '#') return;   // same page: the browser just scrolls down to it
       if (STILL || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
       const href = a.href;
       e.preventDefault();                            // cursor.js sees this and stays out (no second sound, no 140 ms timer)

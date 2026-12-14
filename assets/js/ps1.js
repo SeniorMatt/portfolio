@@ -982,6 +982,29 @@ function makeIpodGlb(ctx, gltf, opt) {
     bind(mm) {
       const c = mm.canvas;
       let down = null, hoverOn = false;
+      /* the corner iPod can be dragged anywhere on the screen (mouse and touch). The move is an offset from its
+         usual corner, kept in the html element's --ipx / --ipy and in localStorage; CSS turns it into translate
+         for every .ipod3d that is not picked up, so the "put back" flight lands where you left it. */
+      const KEY = 'ipod-pos', offs = { x: 0, y: 0 };
+      const clampOff = (x, y) => {
+        const r = el.getBoundingClientRect(), bl = r.left - offs.x, bt = r.top - offs.y, br = bl + r.width, bb = bt + r.height;
+        return { x: clamp(x, -bl, Math.max(0, innerWidth - br)), y: clamp(y, -bt, Math.max(0, innerHeight - bb)) };
+      };
+      const setOff = (x, y) => {
+        if (big) return;
+        const o = clampOff(x, y); offs.x = o.x; offs.y = o.y;
+        root.style.setProperty('--ipx', o.x + 'px'); root.style.setProperty('--ipy', o.y + 'px');
+      };
+      try {   // (the mount may not be laid out yet at bind time, so wait for a real size before clamping)
+        const v = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (v && isFinite(v.x) && isFinite(v.y)) {
+          let tries = 0;
+          const restore = () => { if (el.getBoundingClientRect().width > 20 || ++tries > 120) setOff(v.x, v.y); else requestAnimationFrame(restore); };
+          requestAnimationFrame(restore);
+        }
+      } catch (_) {}
+      addEventListener('resize', () => { if (offs.x || offs.y) setOff(offs.x, offs.y); });
+      if (COARSE.matches) el.style.pointerEvents = 'auto';   // a finger has no hover, so the mount itself takes the touch
       const setHover = (on) => { if (on === hoverOn) return; hoverOn = on; el.style.pointerEvents = on ? 'auto' : ''; c.style.cursor = on ? 'pointer' : ''; };
       // corner, mouse: the mount lets clicks through, except over the model itself
       addEventListener('pointermove', (e) => {
@@ -998,7 +1021,7 @@ function makeIpodGlb(ctx, gltf, opt) {
       c.addEventListener('pointerdown', (e) => {
         if (e.button > 0) return;
         const h = pick(ndcOf(mm, e)), part = big ? wheelPart(h) : null;
-        down = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, touch: e.pointerType === 'touch', hit: !!h, part, dragging: false, ang: null, turn: 0, steps: 0 };
+        down = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, touch: e.pointerType === 'touch', hit: !!h, part, dragging: false, ang: null, turn: 0, steps: 0, ox: offs.x, oy: offs.y };
         if (part && part !== 'select') { down.wc = wheelScreen(); down.ang = Math.atan2(e.clientY - down.wc.y, e.clientX - down.wc.x); }
         if (part) pressIn(part);
         if (big) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} }
@@ -1014,6 +1037,14 @@ function makeIpodGlb(ctx, gltf, opt) {
             while (down.turn < -STEP) { ui.scroll(-1); down.turn += STEP; down.steps++; }
             if (down.steps || Math.abs(down.turn) > 0.12) { pressOut(); glowAt(a); }   // going round: no press, the shade follows
             kick(); return;
+          }
+          if (!big) {   // in the corner a drag carries the iPod across the screen
+            if (!down.dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > (down.touch ? 8 : 4)) {
+              down.dragging = true; c.style.cursor = 'grabbing';
+              try { c.setPointerCapture(e.pointerId); } catch (_) {}
+            }
+            if (down.dragging) { setOff(down.ox + e.clientX - down.x, down.oy + e.clientY - down.y); kick(); }
+            return;
           }
           if (!down.hit) return;
           const dx = e.clientX - down.lx, dy = e.clientY - down.ly, tx = e.clientX - down.x, ty = e.clientY - down.y;
@@ -1037,9 +1068,10 @@ function makeIpodGlb(ctx, gltf, opt) {
         const d = down; down = null; mm.drag.active = false;
         pressOut();
         c.style.cursor = !big && hoverOn ? 'pointer' : '';
+        if (d.dragging && !big) { try { localStorage.setItem(KEY, JSON.stringify({ x: offs.x, y: offs.y })); } catch (_) {} }
         if (e.type !== 'pointerup' || d.dragging || d.steps) return;
         const moved = Math.hypot(e.clientX - d.x, e.clientY - d.y);
-        if (!big) { if (d.hit && moved < 10) open(); return; }
+        if (!big) { if ((d.hit || (d.touch && COARSE.matches && innerWidth <= 820)) && moved < 10) open(); return; }
         if (d.part) { ui.press(d.part); kick(); return; }
         if (!d.hit && moved < 10) close();
       };
