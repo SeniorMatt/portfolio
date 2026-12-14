@@ -1,36 +1,43 @@
-/* The case file as a notch at the top of the screen (notch.js). Closed: a small black pill hanging from the top
-   edge. Hover the top edge or the pill (tap it on a phone) and it opens down into the cork board, the way a
-   phone's notch grows into a panel. Only clip-path and opacity move. */
-.notch-zone { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 2147483001; }
+/* The case file as a small red bookmark at the top right (notch.js). A fabric ribbon hangs from the top edge;
+   point at it and it slides down a little, then the cork board opens out of it (clip-path from the ribbon to the
+   whole panel). Only clip-path, transform and opacity move. */
 .notch {
-  --pw: 150px; --ph: 30px;
-  position: fixed; top: 0; left: 50%; z-index: 2147483002; width: min(1000px, 94vw); translate: -50% 0;
+  --pw: 34px; --ph: 96px; --edge: clamp(.8rem, 2.4vw, 2.2rem);
+  position: fixed; top: 0; right: var(--edge); z-index: 2147483002; width: min(1000px, calc(100vw - 2 * var(--edge)));
   pointer-events: none;
 }
 .notch-pill {
-  pointer-events: auto; position: absolute; z-index: 2; top: 0; left: 50%; translate: -50% 0;
-  display: flex; align-items: center; gap: .55rem; height: var(--ph); padding: 0 1.05rem 0 .85rem;
-  background: #0c0c0c; color: #f4f4f0; border: 0; border-radius: 0 0 16px 16px;
-  font: 500 .74rem/1 var(--mono, ui-monospace, monospace); letter-spacing: .1em; text-transform: uppercase;
-  cursor: pointer; transition: opacity .18s;
+  pointer-events: auto; position: absolute; z-index: 2; top: 0; right: 0;
+  width: var(--pw); height: var(--ph); padding: 18px 0 18px; border: 0; cursor: pointer;
+  background: linear-gradient(90deg, #b80f08 0, #e1140a 22%, #f0261c 50%, #e1140a 78%, #b80f08 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 13px), 0 100%);
+  box-shadow: 0 6px 10px -4px rgba(0, 0, 0, .4);
+  transform: translateY(-14px); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), opacity .18s;
 }
-.notch-pill i { width: 7px; height: 7px; border-radius: 50%; background: #e1140a; }
-.notch-pill:focus-visible { outline: 2px solid #e1140a; outline-offset: 2px; }
+.notch-pill span {
+  display: block; writing-mode: vertical-rl; rotate: 180deg; margin: 0 auto;
+  font: 700 .6rem/1 var(--mono, ui-monospace, monospace); letter-spacing: .16em; text-transform: uppercase; color: #fff;
+}
+.notch-pill::after {   /* the stitched edge */
+  content: ""; position: absolute; inset: 3px 4px 16px; border-left: 1px dashed rgba(255, 255, 255, .45); border-right: 1px dashed rgba(255, 255, 255, .45); pointer-events: none;
+}
+.notch-pill:hover, .notch-pill:focus-visible { transform: translateY(0); }
+.notch-pill:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
 .notch.open .notch-pill { opacity: 0; pointer-events: none; }
 
 .notch-panel {
   display: none; pointer-events: auto; position: relative;
-  background: #0c0c0c; color: #f4f4f0; border-radius: 0 0 28px 28px;
+  background: #0c0c0c; color: #f4f4f0; border-radius: 0 0 24px 24px;
   padding: 2.4rem clamp(1rem, 3vw, 2.2rem) 1.6rem;
   max-height: 94vh; overflow: hidden;
-  clip-path: inset(0 calc(50% - var(--pw) / 2) calc(100% - var(--ph)) calc(50% - var(--pw) / 2) round 0 0 16px 16px);
-  transition: clip-path .46s cubic-bezier(.2, .9, .1, 1);
+  clip-path: inset(0 0 calc(100% - var(--ph)) calc(100% - var(--pw)) round 0 0 6px 6px);
+  transition: clip-path .5s cubic-bezier(.2, .9, .1, 1);
 }
 .notch.show .notch-panel { display: block; }
-.notch.open .notch-panel { clip-path: inset(0 0 0 0 round 0 0 28px 28px); }
-.notch.closing .notch-panel { transition-duration: .3s; transition-timing-function: cubic-bezier(.5, 0, .7, .4); }
+.notch.open .notch-panel { clip-path: inset(0 0 0 0 round 0 0 24px 24px); }
+.notch.closing .notch-panel { transition-duration: .32s; transition-timing-function: cubic-bezier(.5, 0, .7, .4); }
 .notch-panel > * { opacity: 0; transition: opacity .16s; }
-.notch.open .notch-panel > * { opacity: 1; transition: opacity .3s .12s; }
+.notch.open .notch-panel > * { opacity: 1; transition: opacity .3s .14s; }
 
 /* the board inside it */
 .notch .board { padding: 0; }
@@ -40,5 +47,7 @@
 .notch .board3d { max-height: calc(94vh - 10rem); }
 
 @media (prefers-reduced-motion: reduce) {
-  .notch-panel, .notch.open .notch-panel > * { transition: none; }
+  .notch-pill, .notch-panel, .notch.open .notch-panel > * { transition: none; }
 }
+/* the header's links keep clear of the bookmark */
+header.top nav { margin-right: calc(var(--edge-bk, clamp(.8rem, 2.4vw, 2.2rem)) + 34px - clamp(0px, 1vw, 1rem)); }
