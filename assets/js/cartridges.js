@@ -74,7 +74,7 @@ async function init() {
   const DX = 1.02, DY = 1.18, TILT = 0.5;
   const px = new Float32Array(N), py = new Float32Array(N), jit = new Float32Array(N);
   const near = new Float32Array(N), cur = new Float32Array(N), t0 = new Float32Array(N);   // lift target / now, entrance start
-  const vel = new Float32Array(N), pend = new Float32Array(N), due = new Float64Array(N);    // spring speed; wave: next target + when it arrives
+  const vel = new Float32Array(N), pend = new Float32Array(N), due = new Float64Array(N), imp = new Float32Array(N);    // spring speed; wave: next target + when it arrives
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
   function layout() {
     COLS = PHONE.matches ? 5 : 10; ROWS = Math.ceil(N / COLS);
@@ -94,7 +94,7 @@ async function init() {
       const L = cur[i], up = Math.max(0, L), flat = Math.max(0, 1 - Math.abs(L) * 1.5);
       tmpP.set(px[i], py[i] + (1 - e) * -1.6 + L * 0.3, L * 1.8);   // rises toward you
       tmpQ.setFromEuler(tmpE.set(up * TILT * 0.75, 0, jit[i] * flat));   // and turns its label to face you
-      tmpS.setScalar((0.001 + 0.999 * e) * (1 + up * up * 0.85));
+      tmpS.setScalar((0.001 + 0.999 * e) * (1 + up * 0.3 + up * up * 0.55));
       tmpM.compose(tmpP, tmpQ, tmpS); mesh.setMatrixAt(i, tmpM);
     }
     mesh.instanceMatrix.needsUpdate = true; mesh.boundingSphere = null;
@@ -127,7 +127,7 @@ async function init() {
     let busy = false;
     const dt = Math.min(3, Math.max(0.25, last ? (now - last) / 16.67 : 1)); last = now;
     for (let i = 0; i < N; i++) {
-      if (due[i]) { if (now >= due[i]) { near[i] = pend[i]; due[i] = 0; } busy = true; }
+      if (due[i]) { if (now >= due[i]) { near[i] = pend[i]; if (!STILL) vel[i] += imp[i]; imp[i] = 0; due[i] = 0; } busy = true; }
       if (STILL) { cur[i] = near[i]; vel[i] = 0; continue; }
       // a soft spring: overshoots a little, then settles
       for (let k = 0; k < 2; k++) { const a = (near[i] - cur[i]) * 0.085 - vel[i] * 0.24; vel[i] += a * dt / 2; cur[i] += vel[i] * dt / 2; }
@@ -151,8 +151,10 @@ async function init() {
       const oc = o % COLS, or = Math.floor(o / COLS);
       for (let j = 0; j < N; j++) {
         const dc = (j % COLS) - oc, dr = (Math.floor(j / COLS) - or) * 1.15, d = Math.sqrt(dc * dc + dr * dr);
-        pend[j] = i < 0 ? 0 : j === i ? 1 : 0.5 * Math.exp(-(d * d) / 2.6);
-        due[j] = now + d * 42 + 0.01;
+        pend[j] = i < 0 ? 0 : j === i ? 1 : 0.6 * Math.exp(-(d * d) / 4);
+        // plus a ripple: every cart gets a kick when the ring reaches it, bobs up and settles back
+        imp[j] = i < 0 || j === i ? 0 : 0.3 * Math.exp(-d / 6);
+        due[j] = now + d * 55 + 0.01;
       }
     }
     const a = i >= 0 ? links[i] : null;
