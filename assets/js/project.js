@@ -66,7 +66,7 @@
     if (!sec || still.matches) return;
     const track = sec.querySelector(".ki-track"), items = [...track.children], n = items.length;
     const call = sec.querySelector(".ki-call"), cb = call.querySelector("b"), cs = call.querySelector("span");
-    const count = sec.querySelector(".ki-count");
+    const count = sec.querySelector(".ki-count"), thumb = sec.querySelector(".ki-bar i");
     let sc = sec.parentElement;
     while (sc && sc !== document.body && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
     const win = !sc || sc === document.body;
@@ -84,6 +84,7 @@
         tm = setTimeout(() => { cb.textContent = c.querySelector("b").textContent; cs.innerHTML = c.querySelector("span").innerHTML; call.classList.remove("swap"); }, 160);
       }
       if (count) count.textContent = String(i + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0");
+      if (cur >= 0 && thumb) { thumb.classList.remove("hop"); void thumb.offsetWidth; thumb.classList.add("hop"); }   // the TrackPoint hops
       cur = i;
     };
     const read = () => {
