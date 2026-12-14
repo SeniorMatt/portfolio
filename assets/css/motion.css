@@ -83,3 +83,6 @@ pre.ascii-ring { position: absolute; inset: 0; margin: 0; padding: 0; overflow: 
   .scroll-hint.nudge { animation: sh-nudge 2.4s infinite; }
   @keyframes sh-nudge { 0%, 60%, 100% { rotate: 0deg; } 63% { rotate: -3deg; } 67% { rotate: 3deg; } 71% { rotate: -2deg; } 75% { rotate: 2deg; } 79% { rotate: 0deg; } }
 }
+
+/* scroll-scrubbed (scrub.js writes --ps; without it the value is 1 = at rest) */
+.mo .board-wrap[data-scrub] { scale: calc(.86 + .14 * var(--ps, 1)); transform-origin: 50% 0; }

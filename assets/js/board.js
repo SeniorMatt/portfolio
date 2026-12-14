@@ -422,10 +422,15 @@ async function start(host) {
       a.style.width = Math.round((x1 - x0) * PX) + 'px'; a.style.height = Math.round((y1 - y0) * PX) + 'px';
     }
   }
+  // the thread is drawn pin to pin as the board scrolls up (scrub.js); one thread after another
+  let threadK = window.Scrub && !window.Scrub.reduced ? 0 : 1;
   function drawThreads(t) {
-    for (let i = 0; i < L.threads.length; i++) {
+    const n = L.threads.length;
+    for (let i = 0; i < n; i++) {
       const [ia, ib] = L.threads[i], pa = P[ia], pb = P[ib];
       if (!pa.at || !pb.at) continue;
+      const k = Math.min(1, Math.max(0, threadK * (n + 1) / 2 - i / 2));
+      if (k <= 0) continue;
       const end = (p) => (p.pin ? toPx(p.pin.mesh, p.pin.at) : toPx(p.parts.frame || p.parts.note, new THREE.Vector3()));
       const a = end(pa), b = end(pb);
       const len = Math.hypot(b.x - a.x, b.y - a.y);
@@ -433,10 +438,11 @@ async function start(host) {
       const tw = TW[i] ? TW[i].o : 0;     // a twitch when a photo at either end is touched or torn
       const sag = len * (0.05 * (1 + (STILL ? 0 : 0.22 * Math.sin(t * 2.4 + ph))) + tw);
       const sway = STILL ? 0 : len * (0.012 * Math.sin(t * 1.7 + ph * 1.3) + tw * 0.5);
-      const pts = threadPoints(a, b, sag, sway);
+      let pts = threadPoints(a, b, sag, sway);
+      if (k < 1) pts = pts.slice(0, Math.ceil(pts.length * k));
       g2.fillStyle = THREAD_SH; for (const [x, y] of pts) g2.fillRect(x + 2, y + 2, 2, 2);
       g2.fillStyle = THREAD; for (const [x, y] of pts) g2.fillRect(x, y, 2, 2);
-      for (const [p, q] of [[pa, a], [pb, b]]) if (!p.pin) { g2.fillStyle = THREAD; g2.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 2, 4, 4); }
+      for (const [p, q] of [[pa, a], [pb, b]]) if (!p.pin && (k >= 1 || p === pa)) { g2.fillStyle = THREAD; g2.fillRect(Math.round(q.x) - 2, Math.round(q.y) - 2, 4, 4); }
     }
   }
   function frame(now) {
@@ -468,6 +474,7 @@ async function start(host) {
   }
   const kick = () => { if (visible && !raf) raf = requestAnimationFrame(tick); };
   const redraw = () => { dirty = true; if (STILL) { if (visible) frame(0); } else kick(); };
+  if (threadK < 1) window.Scrub.on(wrap, (k) => { threadK = k; if (visible) { if (STILL) frame(0); else kick(); } }, { from: 0.9, to: 0.3, steps: 40 });
 
   // ---------------------------------------------------------------- go live
   if (!layout()) await new Promise((r) => requestAnimationFrame(r)), layout();
