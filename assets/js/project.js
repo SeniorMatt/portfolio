@@ -198,6 +198,44 @@
       run.querySelectorAll(".lit, .on").forEach((el) => el.classList.remove("lit", "on"));
     });
   }
+  // things that move with the scroll while they cross the screen: data-move="x:-6%,6%; y:20px,-20px; s:1.2,1; r:-3,3"
+  // (from = entering at the bottom, to = leaving at the top). Used for the paper pieces of Full Steam and Blend'a.
+  function moves(root, done) {
+    const els = [...root.querySelectorAll("[data-move]")];
+    if (!els.length || still.matches) return;
+    const sc = scroller(els[0]), tgt = sc || window;
+    const spec = els.map((el) => {
+      const o = {};
+      for (const part of el.dataset.move.split(";")) {
+        const [k, v] = part.split(":").map((t) => t && t.trim());
+        if (!k || !v) continue;
+        const [a, b] = v.split(",").map((t) => t.trim());
+        const u = (a.match(/[a-z%]+$/) || [""])[0];
+        o[k] = [parseFloat(a), parseFloat(b), u];
+      }
+      return { el, o };
+    });
+    let raf = 0;
+    const lerp = (v, p) => v[0] + (v[1] - v[0]) * p;
+    const draw = () => {
+      raf = 0;
+      const vh = sc ? sc.clientHeight : innerHeight, top0 = sc ? sc.getBoundingClientRect().top : 0;
+      for (const { el, o } of spec) {
+        const r = el.getBoundingClientRect(), p = Math.min(1, Math.max(0, (vh - (r.top - top0)) / (vh + r.height)));
+        let t = "";
+        if (o.x) t += `translateX(${lerp(o.x, p).toFixed(2)}${o.x[2] || "px"}) `;
+        if (o.y) t += `translateY(${lerp(o.y, p).toFixed(2)}${o.y[2] || "px"}) `;
+        if (o.r) t += `rotate(${lerp(o.r, p).toFixed(2)}deg) `;
+        if (o.s) t += `scale(${lerp(o.s, p).toFixed(4)})`;
+        el.style.transform = t;
+      }
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    tgt.addEventListener("scroll", kick, { passive: true });
+    addEventListener("resize", kick, { passive: true });
+    kick();
+    done.push(() => { tgt.removeEventListener("scroll", kick); removeEventListener("resize", kick); cancelAnimationFrame(raf); for (const { el } of spec) el.style.transform = ""; });
+  }
   function mount(root) {
     if (!root || live.has(root)) return;
     const done = [];
@@ -206,6 +244,7 @@
     strip(root, done);
     dolly(root, done);
     tour(root, done);
+    moves(root, done);
     root.classList.add("pj-js");
     live.set(root, done);
   }
