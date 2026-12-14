@@ -1,0 +1,44 @@
+/* The case file as a notch at the top of the screen (notch.js). Closed: a small black pill hanging from the top
+   edge. Hover the top edge or the pill (tap it on a phone) and it opens down into the cork board, the way a
+   phone's notch grows into a panel. Only clip-path and opacity move. */
+.notch-zone { position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 2147483001; }
+.notch {
+  --pw: 150px; --ph: 30px;
+  position: fixed; top: 0; left: 50%; z-index: 2147483002; width: min(1000px, 94vw); translate: -50% 0;
+  pointer-events: none;
+}
+.notch-pill {
+  pointer-events: auto; position: absolute; z-index: 2; top: 0; left: 50%; translate: -50% 0;
+  display: flex; align-items: center; gap: .55rem; height: var(--ph); padding: 0 1.05rem 0 .85rem;
+  background: #0c0c0c; color: #f4f4f0; border: 0; border-radius: 0 0 16px 16px;
+  font: 500 .74rem/1 var(--mono, ui-monospace, monospace); letter-spacing: .1em; text-transform: uppercase;
+  cursor: pointer; transition: opacity .18s;
+}
+.notch-pill i { width: 7px; height: 7px; border-radius: 50%; background: #e1140a; }
+.notch-pill:focus-visible { outline: 2px solid #e1140a; outline-offset: 2px; }
+.notch.open .notch-pill { opacity: 0; pointer-events: none; }
+
+.notch-panel {
+  display: none; pointer-events: auto; position: relative;
+  background: #0c0c0c; color: #f4f4f0; border-radius: 0 0 28px 28px;
+  padding: 2.4rem clamp(1rem, 3vw, 2.2rem) 1.6rem;
+  max-height: 94vh; overflow: hidden;
+  clip-path: inset(0 calc(50% - var(--pw) / 2) calc(100% - var(--ph)) calc(50% - var(--pw) / 2) round 0 0 16px 16px);
+  transition: clip-path .46s cubic-bezier(.2, .9, .1, 1);
+}
+.notch.show .notch-panel { display: block; }
+.notch.open .notch-panel { clip-path: inset(0 0 0 0 round 0 0 28px 28px); }
+.notch.closing .notch-panel { transition-duration: .3s; transition-timing-function: cubic-bezier(.5, 0, .7, .4); }
+.notch-panel > * { opacity: 0; transition: opacity .16s; }
+.notch.open .notch-panel > * { opacity: 1; transition: opacity .3s .12s; }
+
+/* the board inside it */
+.notch .board { padding: 0; }
+.notch .board-head { margin-bottom: 1rem; }
+.notch .board-head h2 { color: #f4f4f0; font-size: clamp(1.8rem, 3.4vw, 2.8rem); margin: 0; }
+.notch .board-head .kicker { color: #bdbdb6; margin: .3rem 0 0; }
+.notch .board3d { max-height: calc(94vh - 10rem); }
+
+@media (prefers-reduced-motion: reduce) {
+  .notch-panel, .notch.open .notch-panel > * { transition: none; }
+}

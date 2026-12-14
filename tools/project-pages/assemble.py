@@ -20,7 +20,7 @@ T = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../assets/img/favicon.png" type="image/png">
-<title>{title} · Matthew O.</title>
+<title>{title} · Matthew P.</title>
 <meta name="description" content="{desc}">
 <link rel="stylesheet" href="../assets/css/project.css?v=3">
 <link rel="stylesheet" href="../assets/css/p-{slug}.css?v=3">
@@ -29,7 +29,7 @@ T = """<!doctype html>
 <body class="pp" data-page="{slug}">
 
 <header class="top">
-  <a class="name" href="../index.html">Matthew O.</a>
+  <a class="name" href="../index.html">Matthew P.</a>
   <nav aria-label="Main">
     <a href="../index.html#work">Work</a>
     <a href="../index.html#about">About</a>

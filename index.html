@@ -20,7 +20,8 @@
 <link rel="stylesheet" href="assets/css/pixel.css">
 <link rel="stylesheet" href="assets/css/about.css">
 <link rel="stylesheet" href="assets/css/win95.css">
-<link rel="stylesheet" href="assets/css/board.css">
+<link rel="stylesheet" href="assets/css/board.css?v=2">
+<link rel="stylesheet" href="assets/css/notch.css">
 <link rel="stylesheet" href="assets/css/case.css?v=2">
 <link rel="stylesheet" href="assets/css/loves.css">
 <link rel="stylesheet" href="assets/css/discs.css">
@@ -42,16 +43,40 @@
 
 
 <header class="top">
-  <a class="name" href="#top">Matthew O.</a>
+  <a class="name" href="#top">Matthew P.</a>
   <nav aria-label="Main">
-    <a href="#about-me">About</a>
-    <a href="#work">Work</a>
-    <a href="linux.html">Linux world</a>
     <a href="#taste">Taste</a>
     <a href="#contact">Contact</a>
     <button class="snow-btn" type="button" aria-pressed="false"><svg viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 0h1v1h-1zM1 1h1v1h-1zM3 1h1v1h-1zM5 1h1v1h-1zM2 2h3v1h-3zM0 3h7v1h-7zM2 4h3v1h-3zM1 5h1v1h-1zM3 5h1v1h-1zM5 5h1v1h-1zM3 6h1v1h-1z"/></svg><span class="snow-t">let it snow</span></button>
   </nav>
 </header>
+
+<!-- THE CASE FILE: a notch at the top of the screen (notch.js). Hover the top edge (or tap the pill) and it opens
+     into the cork board (board.js); a pin takes you there and it closes again -->
+<div class="notch-zone" aria-hidden="true"></div>
+<div class="notch">
+  <button class="notch-pill" type="button" aria-expanded="false" aria-controls="casefile"><i aria-hidden="true"></i><span>Case file</span></button>
+  <div class="notch-panel">
+<section id="casefile" class="board" aria-labelledby="board-h">
+  <div class="board-head">
+    <div>
+      <h2 id="board-h">Case <em>file</em></h2>
+      <p class="kicker">Who I am and how I learned. Pick a pin.</p>
+    </div>
+  </div>
+  <div class="board-wrap">
+    <div class="board3d">
+      <picture><source media="(max-width: 700px)" srcset="assets/img/board-tall.webp" width="358" height="559"><img class="board-still" src="assets/img/board.webp" alt="A cork board with three pinned photos tied together by red thread: a drawing of me, Tux, and a Notepad window that says merged" width="1144" height="706" loading="lazy"></picture>
+    </div>
+    <ul class="board-links">
+      <li><a data-pin="about" href="#about-me">About me<span class="tag" aria-hidden="true">about me &darr;</span></a></li>
+      <li><a data-pin="learn" href="#learning">How I learned<span class="tag" aria-hidden="true">how I learned &darr;</span></a></li>
+      <li><a data-pin="linux" href="#about-linux">Linux world<span class="tag" aria-hidden="true">linux world &darr;</span></a></li>
+    </ul>
+  </div>
+</section>
+  </div>
+</div>
 
 <!-- the "scroll" label: stuck to the bottom of the first screen until you scroll (motion.js, motion.css) -->
 <a class="scroll-hint" href="#work" aria-label="Scroll down"><span>scroll</span><svg class="sh-arrow" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><path fill="currentColor" d="M3 0h1v4H3zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z"/></svg></a>
@@ -162,27 +187,7 @@
   </div>
 </section>
 
-<!-- THE BOARD: me, Linux and my fixes, pinned up and tied together with red thread (board.js) -->
-<section id="board" class="spread board" aria-labelledby="board-h">
-  <span class="anchor" id="about"></span>
-  <div class="board-head">
-    <div>
-      <h2 id="board-h">Case <em>file</em></h2>
-      <p class="kicker">Who I am and how I learned. Follow the red thread.</p>
-    </div>
-    <p class="board-hint">pick a pin &darr;</p>
-  </div>
-  <div class="board-wrap" data-scrub data-scrub-range="enter" data-scrub-steps="30" data-scrub-ease="out">
-    <div class="board3d">
-      <picture><source media="(max-width: 700px)" srcset="assets/img/board-tall.webp" width="358" height="559"><img class="board-still" src="assets/img/board.webp" alt="A cork board with three pinned photos tied together by red thread: a drawing of me, Tux, and a Notepad window that says merged" width="1144" height="706" loading="lazy"></picture>
-    </div>
-    <ul class="board-links">
-      <li><a data-pin="about" href="#about-me">About me<span class="tag" aria-hidden="true">about me &darr;</span></a></li>
-      <li><a data-pin="learn" href="#learning">How I learned<span class="tag" aria-hidden="true">how I learned &darr;</span></a></li>
-      <li><a data-pin="linux" href="#linux">Linux world<span class="tag" aria-hidden="true">linux world &darr;</span></a></li>
-    </ul>
-  </div>
-</section>
+
 
 <section id="about-me" class="spread about" aria-labelledby="about-h">
   <div class="ab-top">
@@ -199,10 +204,9 @@
       <ul class="ab-notes">
         <li class="n-city"><img src="assets/img/icons/almaty.png" alt="" width="96" height="56"><p>I grew up in Moscow. I’ve lived in <b>Almaty</b> since 2022.</p></li>
         <li class="n-school"><img src="assets/img/icons/school.png" alt="" width="96" height="54"><p>I studied at Wunder school and finished all 11 grades.</p></li>
-        <li class="n-pc"><img src="assets/img/icons/thinkpad.png" alt="" width="76" height="80"><p>I run Linux on a ThinkPad T61.</p></li>
+        <li class="n-pc" id="about-linux"><img src="assets/img/icons/thinkpad.png" alt="" width="76" height="80"><p>I run Linux on a ThinkPad T61, every day. I build my tools for it and send fixes back: one was merged into <b>KDE Plasma</b>. <a href="linux.html">My Linux world&nbsp;&rarr;</a></p></li>
         <li class="n-music"><span class="ic2"><img src="assets/img/icons/guitar.png" alt="" width="96" height="106"><img src="assets/img/icons/piano.png" alt="" width="96" height="52"></span><p>I taught myself <b>guitar</b>. Then <b>piano</b>. Then <b>coding</b>. Then <b>music theory</b>. Then <b>pixel art</b>.</p></li>
         <li class="n-lang"><span class="langs" aria-hidden="true"><i>RU</i><i>EN</i><i>DE</i></span><p>I speak Russian and English, and I’m learning German. I’ve also taught English at a school.</p></li>
-        <li class="n-learn"><span class="braces" aria-hidden="true">{ }</span><p><b>Where I learn:</b> clean code from <a href="https://www.youtube.com/@CodeAesthetic">Code Aesthetic</a> on YouTube. I try to be a “never nester”: leave a function early instead of stacking ifs, and give things names that say what they do. Game feel from reading the open-source C# code of <a href="https://github.com/EXOK/Celeste64">Celeste 64</a>.</p></li>
       </ul>
     </div>
 
@@ -350,16 +354,6 @@
   </div>
 </section>
 
-<!-- LINUX WORLD: a short teaser, the full page is linux.html -->
-<section id="linux" class="spread linux-tease" aria-labelledby="lx-h">
-  <img class="lx-tux" src="assets/img/icons/tux.png" alt="" width="96" height="96" loading="lazy">
-  <div class="lx-text">
-    <h2 id="lx-h">Linux <em>world</em></h2>
-    <p>I run Linux every day, build my tools for it, and send fixes back to the projects I use. One of them was merged into KDE Plasma.</p>
-    <p class="lx-nums"><span data-stars="kinoklip">Kinoklip ★ 285</span><span data-stars="kiri">Kiri ★ 281</span><span>merged into KDE Plasma</span></p>
-    <p><a class="lx-link" href="linux.html">Open the Linux world <span aria-hidden="true">→</span></a></p>
-  </div>
-</section>
 
 <!-- MY TASTE: my favourite games standing in a dreamy field (dreamcore; loves.css, loves.js), then my music -->
 <section id="taste" class="spread loves" aria-labelledby="loves-h">
@@ -490,7 +484,7 @@
 <script src="assets/js/case.js?v=2" defer></script>
 <script src="assets/js/stats.js" defer></script>
 <script src="assets/js/installer.js" defer></script>
-<script src="assets/js/transitions.js" defer></script>
+<script src="assets/js/notch.js" defer></script>
 <script src="assets/js/loves.js" defer></script>
 <script type="module" src="assets/js/discs.js"></script>
 <script type="module" src="assets/js/cartridges.js?v=4"></script>
