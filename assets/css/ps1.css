@@ -42,6 +42,10 @@ html.ipod-open, html.ipod-open body { overflow: hidden; }
   html .ps1.ipod3d { width: 74px; height: 112px; right: 0; bottom: -42px; }
   html .dk-bar .ps1.ipod3d { bottom: calc(var(--tb, 0px) - 42px); }
 }
+/* project pages on a phone: only the screen's top edge peeks (the first 46px), so it hides as little text as possible */
+@media (max-width: 700px) {
+  html body.pp .ps1.ipod3d { width: 66px; height: 100px; bottom: -54px; right: 2px; }
+}
 
 /* ---------- Windows XP cursor, in big pixels (assets/img/cursor, drawn 2x). Mouse only; phones never see it ---------- */
 @media (pointer: fine) {

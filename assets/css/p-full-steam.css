@@ -81,3 +81,20 @@
 }
 .p-full-steam .fs-pull { margin-top: auto; padding-top: 1.4rem; border-top: 3px double var(--rule); font: italic 400 clamp(2.4rem, 4.6vw, 4.4rem)/.95 "Newsreader", serif; letter-spacing: -.02em; }
 .p-full-steam .fs-pull small { display: block; margin-bottom: .6rem; font: 700 1rem/1 "PJ Jost", sans-serif; font-style: normal; text-transform: uppercase; letter-spacing: .14em; color: var(--red); }
+
+/* ---------- process block: design doc -> game ---------- */
+.p-full-steam .fs-doc { margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 1.4rem; border-top: 3px double var(--rule); max-width: 62rem; }
+.p-full-steam .fs-doc-h { margin: .6rem 0 .6rem; font: 800 clamp(1.8rem, 3.6vw, 2.8rem)/1 "Newsreader", serif; letter-spacing: -.03em; }
+.p-full-steam .fs-doc-lede { font-size: 1.15rem; max-width: 62ch; }
+.p-full-steam .fs-sketches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem 2rem; margin: 1.6rem 0; }
+.p-full-steam .fs-sketches img { width: 100%; height: auto; aspect-ratio: 16 / 9; background: #fff; border: 1px solid var(--rule); image-rendering: auto; }
+.p-full-steam .fs-sketches figcaption { margin-top: .6rem; font: 400 1rem/1.4 "Newsreader", serif; max-width: 34em; }
+.p-full-steam .fs-sketches b { font: 700 1rem/1 "PJ Jost", sans-serif; text-transform: uppercase; letter-spacing: .12em; margin-right: .5em; color: var(--red); }
+.p-full-steam .fs-diff { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem 2rem; }
+.p-full-steam .fs-diff section { border-top: 3px solid var(--ink); padding-top: .6rem; }
+.p-full-steam .fs-diff h4 { font: 800 1rem/1.2 "PJ Jost", sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--red); margin-bottom: .5rem; }
+.p-full-steam .fs-diff li { font-size: 1.05rem; line-height: 1.4; }
+.p-full-steam .fs-diff li + li { margin-top: .5rem; }
+@media (max-width: 860px) {
+  .p-full-steam .fs-sketches, .p-full-steam .fs-diff { grid-template-columns: minmax(0, 1fr); }
+}

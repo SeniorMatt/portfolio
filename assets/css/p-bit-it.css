@@ -68,7 +68,7 @@
 .p-bit-it .bi-make { padding: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 4vw, 3rem) 0; max-width: 1240px; margin: 0 auto; }
 .p-bit-it .bi-make-lede { max-width: 44rem; margin-bottom: 2rem; font-size: 1.125rem; }
 .p-bit-it .bi-log { display: grid; gap: 1.1rem; max-width: 56rem; }
-.p-bit-it .bi-log li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1.2rem; align-items: start; padding-bottom: 1.1rem; border-bottom: 3px dotted var(--mid); }
+.p-bit-it .bi-log li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 1.4rem; align-items: start; padding-bottom: 1.1rem; border-bottom: 3px dotted var(--mid); }
 .p-bit-it .bi-log b { font-family: "PJ Silkscreen", monospace; justify-self: start; padding: .25em .5em .15em; background: var(--w); color: var(--c); clip-path: var(--px); text-transform: uppercase; white-space: nowrap; }
 .p-bit-it .bi-log p { font-size: 1.125rem; line-height: 1.6; max-width: 66ch; }
 .p-bit-it .bi-make-code { margin-top: clamp(2rem, 4vw, 3rem); max-width: 56rem; }
@@ -140,3 +140,27 @@
 .dither-field { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .dither-field canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .4s steps(4); }
 .dither-field.is-live canvas { opacity: 1; }
+
+/* ---------- playtests: they said / I changed ---------- */
+.p-bit-it .bi-play { padding: clamp(3rem, 7vw, 5.5rem) clamp(1rem, 4vw, 3rem) 0; max-width: 1240px; margin: 0 auto; }
+.p-bit-it .bi-play-lede, .p-bit-it .bi-play-school { max-width: 66ch; font-size: 1.125rem; line-height: 1.6; }
+.p-bit-it .bi-play q { quotes: "“" "”"; color: var(--w); font-weight: 700; }
+.p-bit-it .bi-pairs { display: grid; gap: 0; max-width: 56rem; margin: 1.6rem 0; }
+.p-bit-it .bi-pairs li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.5rem; padding: .7rem 0; border-bottom: 3px dotted var(--mid); }
+.p-bit-it .bi-pairs li p { font-size: 1.125rem; line-height: 1.45; }
+.p-bit-it .bi-pairs li p + p { padding-left: 1rem; border-left: 3px solid var(--w); }
+.p-bit-it .bi-pair-head { padding: 0 0 .5rem !important; font: 700 1rem/1 "PJ Silkscreen", monospace; text-transform: uppercase; color: var(--mid); }
+.p-bit-it .bi-pair-head span + span { padding-left: 1rem; }
+.p-bit-it .bi-play-school { margin-top: 1.4rem; }
+.p-bit-it .bi-play-notes > :not(summary) { max-width: 66ch; }
+.p-bit-it .bi-play-h3 { margin: 1.6rem 0 .6rem; font: 700 1.1rem/1.2 "PJ Silkscreen", monospace; text-transform: uppercase; }
+.p-bit-it .bi-play-list { display: grid; gap: .6rem; }
+.p-bit-it .bi-play-list li { padding-left: 1.4rem; position: relative; font-size: 1.125rem; line-height: 1.55; }
+.p-bit-it .bi-play-list li::before { content: ">"; position: absolute; left: 0; font-weight: 700; }
+.p-bit-it .bi-play-notes p { font-size: 1.125rem; line-height: 1.55; }
+.p-bit-it .bi-where { margin-top: 2.2rem; text-align: center; font: 700 1.1rem/1.3 "PJ Silkscreen", monospace; text-transform: uppercase; }
+.p-bit-it .bi-where a { color: var(--w); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 3px; }
+@media (max-width: 720px) {
+  .p-bit-it .bi-pairs li { gap: 0 .8rem; }
+  .p-bit-it .bi-pairs li p + p, .p-bit-it .bi-pair-head span + span { padding-left: .6rem; }
+}

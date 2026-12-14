@@ -62,3 +62,20 @@ html.cv-open .ipod { z-index: 10003; }
 
 @media (prefers-reduced-motion: reduce) { .cv-gl, .cv-dim { visibility: hidden; } }
 @media print { .cv-gl, .cv-dim, .cv-close { display: none; } }
+
+/* ?open=a|b|c variants (caseview.js): the 2D parts, drawn on twos at 12 fps by the script; hard edges, no blur */
+.cv-fx { position: absolute; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+.cv-fx > * { position: absolute; display: block; opacity: 0; }
+.cv-fx-iris { inset: 0; }
+.cv-fx-flash { inset: 0; background: #fff; }
+.cv-fx-streak { inset: -30%; background: repeating-conic-gradient(from 0deg at 50% 50%, #fff 0 1.2deg, transparent 1.2deg 9deg);
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 18%, #000 65%); mask: radial-gradient(circle at 50% 50%, transparent 18%, #000 65%); }
+.cv-fx-bar { top: 0; bottom: 0; width: 20.2%; background: #0d130d; border-right: 4px solid #9bf00b; opacity: 1; transform: scaleY(0); transform-origin: 50% 0; }
+.cv-fx-bar:nth-child(2) { left: 0; transform-origin: 50% 100%; }
+.cv-fx-bar:nth-child(3) { left: 20%; }
+.cv-fx-bar:nth-child(4) { left: 40%; transform-origin: 50% 100%; }
+.cv-fx-bar:nth-child(5) { left: 60%; }
+.cv-fx-bar:nth-child(6) { left: 80%; transform-origin: 50% 100%; }
+.cv-fx-lines { inset: -30%; --a: 0deg; background: repeating-conic-gradient(from var(--a) at 50% 50%, #fff 0 .8deg, transparent .8deg 5deg);
+  -webkit-mask: radial-gradient(circle at 50% 50%, transparent 22%, #000 70%); mask: radial-gradient(circle at 50% 50%, transparent 22%, #000 70%); }
+.cv-fx-solid { inset: 0; background: #9bf00b; }

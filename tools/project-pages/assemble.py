@@ -5,6 +5,7 @@ FR = os.path.dirname(os.path.abspath(__file__))
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(FR, "..", "..", "projects")
 PAGES = {
     "bit-it": ("Bit It", "Bit It: A two-player platformer in a one-bit world. You only get through together.", "kinoklip", "Kinoklip", False),
+    "learning": ("How I learned", "How I learned: Three years of private Unity lessons, from a first shooter to my own code patterns.", "bit-it", "Bit It", False),
     "kinoklip": ("Kinoklip", "Kinoklip: A GPU-accelerated video editor for Linux.", "kiri", "Kiri", False),
     "kiri": ("Kiri", "Kiri: Scrolling tiling windows for KDE Plasma 6.", "scroll-past-your-life", "Scroll past your life", False),
     "scroll-past-your-life": ("Scroll past your life", "Scroll past your life: Doom-scroll for five minutes. By the end you are eighty.", "blenda-maniac", "Blend’a Maniac", False),

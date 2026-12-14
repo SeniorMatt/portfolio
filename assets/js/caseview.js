@@ -23,10 +23,10 @@
   const U = (p) => new URL(p, ME).href;
   const FINE = 0.8;                              // the shelf's pixel when ps1.js can't say (SCALE.shelf: 0.8 rendered px per CSS px)
   const FOV = 30, CAMZ = 10;
-  const FPS = 15;                                 // the fade's steps: the mosaic and the brightness change every other frame at 60 Hz
-  const LV = 8;                                  // mosaic levels each way: the block grows by 1/8 of the biggest and the light drops 1/8 a step
-  const HOLD = 1;                                // steps of black between the two (after the out's last one, already black)
-  const NSTEP = LV + HOLD + LV;                  // out: levels 1..LV, the hold, in: LV-1..0 (0 is the page itself)
+  let FPS = 15;                                 // the fade's steps: the mosaic and the brightness change every other frame at 60 Hz
+  let LV = 8;                                  // mosaic levels each way: the block grows by 1/8 of the biggest and the light drops 1/8 a step
+  let HOLD = 1;                                // steps of black between the two (after the out's last one, already black)
+  let NSTEP = LV + HOLD + LV;                  // out: levels 1..LV, the hold, in: LV-1..0 (0 is the page itself)
   const FADE = 3;                                // frames the overlay's case and the shelf's cross-fade over
   const HINGE_X = -0.4176;                       // the spine hinge in model units (tools/build_caseview_glb.mjs)
   const OPEN_W = 1.66;                           // the open case is 1.66 x as wide as it is tall
@@ -40,6 +40,22 @@
   T.out = [T.reveal[0], LV / FPS];               // the 3D's half of it
   T.mid = T.reveal[0] + LV / FPS;                // the black hold: the page changes here
   T.end = T.reveal[0] + T.reveal[1];
+  // the default open ("mosaic", fast, 12 fps): the whole view goes to 4/8/16/32-px blocks while it fades to black, one black
+  // frame, then the page comes back the same way. mosaicMode() swaps the fade's numbers for it and settle() puts them back
+  let MOS = false;
+  const DEF = { FPS, LV, HOLD, NSTEP, T: JSON.parse(JSON.stringify(T)) };
+  function mosaicMode(on) {
+    if (on === MOS) return;
+    MOS = on;
+    if (on) {
+      FPS = 12; LV = 5; HOLD = 0; NSTEP = 10;
+      T.fly = [0, 0.3]; T.open = [0.03, 0.3]; T.lift = T.spin = T.come = [9, 0.1]; T.reveal = [4 / 12, NSTEP / FPS];
+    } else {
+      ({ FPS, LV, HOLD, NSTEP } = DEF);
+      Object.assign(T, JSON.parse(JSON.stringify(DEF.T)));
+    }
+    T.out = [T.reveal[0], LV / FPS]; T.mid = T.reveal[0] + LV / FPS; T.end = T.reveal[0] + T.reveal[1];
+  }
   const SPIN = 2 * Math.PI * 1.1;                // the disc's turn once it is up to speed, rad/s (about 33 degrees a step at 12 fps)
   const CLOSE_SPEED = 1.3;                       // the flight back is a little quicker (the stepped part keeps 12 fps)
 
@@ -172,7 +188,7 @@
       if (!o.isMesh) return;
       const m = o.material;
       if ("metalness" in m) { m.metalness = 0; m.roughness = Math.max(m.roughness ?? 0.6, 0.55); }
-      if (m.name === "Glossy") { m.opacity = 0.5; m.depthWrite = false; }   // the green see-through plastic
+      if (m.name === "Glossy") { m.transparent = false; m.opacity = 1; m.depthWrite = true; m.alphaTest = 0; m.needsUpdate = true; }   // the green plastic: opaque (review: it read as glass)
       if (m.map) { m.map.anisotropy = 4; }
       mats[m.name] = m;
     });
@@ -458,15 +474,17 @@
     if (c.parentNode !== cur.el) cur.el.append(c);
   }
 
+  // the open timeline in use: T (default) or a ?open=a|b|c variant's (see the variants block, before open())
+  let TT = T, EZ = {}, VX = null;
   // the disc's turn: it speeds up out of the hub, then keeps going (it never stops while it is on screen)
   function spinAt(t) {
-    const x = t - T.spin[0], r = T.spin[1];
-    return x <= 0 ? 0 : x < r ? SPIN * x * x / (2 * r) : SPIN * (x - r / 2);
+    const x = t - TT.spin[0], r = TT.spin[1], K = VX ? VX.spinK : 1;
+    return K * (x <= 0 ? 0 : x < r ? SPIN * x * x / (2 * r) : SPIN * (x - r / 2));
   }
   // set every moving part for timeline time t (seconds); the whole open is a pure function of t
   function pose(t) {
     const { root, upper, disc, m4, v, q, q2, s, zAxis } = G, A = cur.A;
-    const e1 = io3(ph(t, T.fly)), e2 = io3(ph(t, T.open));
+    const e1 = (EZ.fly || io3)(ph(t, TT.fly)), e2 = (EZ.open || io3)(ph(t, TT.open));
     const S = start(), sc = lerp(A.sC, A.sO, e2);
     root.scale.copy(S.s).lerp(G.v2.set(sc, sc, sc), e1);
     root.position.copy(S.p).lerp(G.v2.set(-HINGE_X * sc * e2, 0, 0), e1);
@@ -480,10 +498,11 @@
     upper.rotation.y = -Math.PI * e2;
     bend(Math.PI * e2);
     ghostAt(e1);
+    if (VX && VX.root) VX.root(t, root);   // ?open=b: the dolly and the tilt
     root.updateMatrixWorld(true);
     // the disc: rest place on the cover -> lifted out of the hub -> right in front of the camera
     m4.multiplyMatrices(upper.matrixWorld, G.discRest).decompose(v, q, s);
-    const e3 = o3(ph(t, T.lift)), e4 = io3(ph(t, T.come)), pr = ph(t, T.out);
+    const e3 = (EZ.lift || o3)(ph(t, TT.lift)), e4 = io3(ph(t, TT.come)) * (VX ? VX.comeMax : 1), pr = ph(t, TT.out);
     v.z += e3 * 0.17 * s.x; v.y += e3 * 0.03 * s.x;
     // come closer evenly in apparent size (interpolate 1/distance), and keep coming while it breaks up
     const d0 = CAMZ - v.z, d1 = A.dFill;
@@ -532,6 +551,7 @@
     const range = document.createRange();
     const visit = (el) => {
       for (const ch of el.children) {
+        if (ch.classList && ch.classList.contains("cv")) continue;   // the overlay itself
         const s = getComputedStyle(ch);
         if (s.display === "none" || +s.opacity < 0.05) continue;
         const r = ch.getBoundingClientRect();
@@ -560,8 +580,8 @@
     visit(root);
   }
   // the page as it is on screen right now, 1:1 in CSS px; its mosaic levels are averaged from it
-  function makeSnap() {
-    const W = innerWidth, H = innerHeight, pe = pageEl(), t0 = performance.now();
+  function makeSnap(root, key = "snap") {
+    const W = innerWidth, H = innerHeight, pe = root || pageEl(), t0 = performance.now();
     const shot = (pics) => {                        // a new canvas each time: one that a picture from elsewhere tainted stays so
       const c = document.createElement("canvas"); c.width = W; c.height = H;
       const g = c.getContext("2d", { willReadFrequently: true }), bg = getComputedStyle(pe).backgroundColor;
@@ -571,7 +591,8 @@
     };
     let img;
     try { img = shot(true); } catch (e) { img = shot(false); }   // a picture from elsewhere got in: without pictures
-    dropSnap();
+    if (key === "snapS") { if (cur.snapS) cur.snapS.tex.forEach((t) => t.dispose()); cur.snapS = { img, W, H, tex: new Map(), grid: new Map() }; return; }
+    if (cur.snap) cur.snap.tex.forEach((t) => t.dispose());
     cur.snap = { img, W, H, tex: new Map(), grid: new Map() };
     cur.k = null;
     stats.snapMs = Math.max(stats.snapMs || 0, Math.round(performance.now() - t0));
@@ -588,7 +609,7 @@
     }
     return list.length ? Promise.race([Promise.all(list), new Promise((r) => setTimeout(r, ms))]) : null;
   }
-  function dropSnap() { if (cur.snap) cur.snap.tex.forEach((t) => t.dispose()); cur.snap = null; }
+  function dropSnap() { if (cur.snap) cur.snap.tex.forEach((t) => t.dispose()); cur.snap = null; if (cur.snapS) cur.snapS.tex.forEach((t) => t.dispose()); cur.snapS = null; }
   // the page's colour sums and pixel counts in B x B blocks: from the pixels for the smallest block, the
   // bigger ones (its multiples) from its blocks, so the whole set costs about one pass over the page
   function grid(B) {
@@ -640,7 +661,7 @@
   // step s of the fade: its mosaic level (0 sharp .. LV black) and whether it shows the page or the 3D
   const stepOf = (s) => (s < LV ? { lv: s + 1, page: false } : s < LV + HOLD ? { lv: LV, page: false } : { lv: NSTEP - 1 - s, page: true });
   // the block of a level, in CSS px: even steps up to the biggest, like the console's mosaic register
-  const blockOf = (lv) => Math.max(2, Math.round(cur.A.bmax * lv / LV));
+  const blockOf = (lv) => MOS ? 2 ** (lv + 1) : Math.max(2, Math.round(cur.A.bmax * lv / LV));
   const dim = (v) => { const s = v > 0 ? String(+v.toFixed(3)) : "0"; if (cur.dim.style.opacity !== s) cur.dim.style.opacity = s; };
   // the 3D in blocks: the canvas runs past the window to the next whole block, so the view is widened by
   // as much (the picture stays where it is; the last blocks are only partly on screen)
@@ -664,11 +685,17 @@
     if (st.page && !st.lv && cur.page) { showPage(true); showGl(false); return; }
     showGl(true);
     if (cur.shown) showPage(false);
-    const B = st.lv ? blockOf(st.lv) : 0;
+    const B = st.lv ? blockOf(st.lv) : MOS ? 4 : 0;
     setMode(B);
     renderer.setClearColor(0, 0); renderer.clear();
     if (st.lv === LV) return;                       // black: nothing to draw
     if (st.page) { if (cur.snap && B) { G.quadM.map = snapTex(B); renderer.render(G.qScene, G.qCam); } }
+    else if (MOS && st.lv && cur.snapS) {            // the shelf and the case together, in blocks
+      const keep = cur.snap; cur.snap = cur.snapS; G.quadM.map = snapTex(B); cur.snap = keep;
+      renderer.render(G.qScene, G.qCam); renderer.clearDepth();
+      pose(t); fitView(B);
+      const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(G.scene, G.cam); renderer.autoClear = ac;
+    }
     else if (o.show3d !== false) {
       pose(t);                                      // smooth (owner: no low fps)
       if (B) fitView(B);
@@ -762,6 +789,7 @@
   // the page is up: the rest of the site sleeps, except the music player
   const KEEP = ".ipod3d, .ipod, .ipod-dim";
   function settle() {
+    mosaicMode(false);
     showGl(false);
     for (const el of document.body.children) {
       if (el === cur.el || el.inert || el.matches(KEEP)) continue;
@@ -783,6 +811,122 @@
     }
   }
   const held = (name) => { const f = window.CaseView.freeze; return f && f[name]; };   // tests: stop on a hand-over frame
+
+  /* ------------------------------------------------------------------ open variants: default iris; ?open=a|b|c (or old)
+     Three short, stylised opens (about 0.8 s to the page) that sit next to the default one, which stays as it
+     was. The 3D uses the same pose() with another timeline and easing (smooth, every frame); the 2D parts
+     (flash, bars, speed lines) are a pure function of t drawn on twos at 12 fps. Debug: ?open=a&freeze=0.3 holds
+     the open at t = 0.3 s (use with #slug to open a case without clicks). The close is still the default one. */
+  const FXFPS = 12;
+  const backOut = (x, k = 1.9) => { x -= 1; return x * x * ((k + 1) * x + k) + 1; };
+  const outQ = (x) => 1 - Math.pow(1 - x, 4);
+  const stepT = (t) => Math.floor(t * FXFPS + 1e-6) / FXFPS;
+  const ramp = (t, a, b) => clamp01((t - a) / (b - a));
+  const putOp = (el, v) => { const s = v > 0 ? String(+v.toFixed(2)) : "0"; if (el.style.opacity !== s) el.style.opacity = s; };
+  const VARS = {
+    // A: snap open. The case is thrown to the middle, the cover snaps open past flat and settles, the disc pops
+    // out and spins up, a white flash covers the cut and drains away over the page.
+    a: { name: "snap open", pageAt: 0.62, end: 0.86, spinK: 1.6, comeMax: 0.5,
+      T: { fly: [0, 0.28], open: [0.1, 0.3], lift: [0.34, 0.14], spin: [0.34, 0.16], come: [0.36, 0.3], out: [9, 0.1] },
+      EZ: { fly: outQ, open: (x) => backOut(x, 2.2), lift: (x) => backOut(x, 2.6) },
+      build(fx) { fx.innerHTML = '<i class="cv-fx-flash"></i>'; this.f = fx.firstChild; },
+      fx(ts) { putOp(this.f, ts < 0.5 ? 0 : ts < 0.62 ? (ts - 0.4) / 0.2 : Math.max(0, 1 - (ts - 0.58) / 0.28)); } },
+    // B: console zoom. Short flight with a tilt, then the camera dollies into the open case (everything grows
+    // and rolls back level) under stepped streaks; black bars slam across in turn and lift off the page.
+    b: { name: "console zoom", pageAt: 0.7, end: 0.9, spinK: 1.2, comeMax: 0.3,
+      T: { fly: [0, 0.26], open: [0.08, 0.28], lift: [0.3, 0.12], spin: [0.3, 0.2], come: [0.34, 0.3], out: [9, 0.1] },
+      EZ: { fly: outQ, open: (x) => backOut(x, 1.4) },
+      root(t, root) {
+        const z = io3(ph(t, [0.3, 0.4])), r = 0.2 * Math.sin(Math.PI * ph(t, [0, 0.7])) * (1 - z);
+        root.scale.multiplyScalar(1 + 0.7 * z);
+        root.quaternion.premultiply(G.q3.setFromAxisAngle(G.zAxis, r));
+      },
+      build(fx) { fx.innerHTML = '<i class="cv-fx-streak"></i>' + '<b class="cv-fx-bar"></b>'.repeat(5); this.s = fx.firstChild; this.bars = [...fx.querySelectorAll("b")]; },
+      fx(ts) {
+        putOp(this.s, ph(ts, [0.3, 0.2]) * (1 - ph(ts, [0.58, 0.12])) * 0.55);
+        this.s.style.transform = "rotate(" + Math.round(ts * FXFPS) * 7 + "deg) scale(1.6)";
+        this.bars.forEach((b, i) => {   // in at 0.5.., out at 0.7.., staggered by 0.03 s: a bar is a column fifth, scaled in height
+          const k = ts < 0.7 ? ramp(ts, 0.5 + i * 0.03, 0.62 + i * 0.015) : 1 - ramp(ts, 0.7 + i * 0.03, 0.84 + i * 0.015);
+          const v = "scaleY(" + (Math.round(k * 4) / 4) + ")";
+          if (b.style.transform !== v) b.style.transform = v;
+        });
+      } },
+    // C: disc tray. Quick case, the disc slides out and spins up fast under speed lines, hard cut to the page
+    // through one solid green frame.
+    c: { name: "disc tray", pageAt: 0.62, end: 0.76, spinK: 3.2, comeMax: 0.85,
+      T: { fly: [0, 0.2], open: [0.06, 0.2], lift: [0.2, 0.12], spin: [0.18, 0.25], come: [0.22, 0.34], out: [9, 0.1] },
+      EZ: { fly: outQ, open: (x) => backOut(x, 1.2) },
+      build(fx) { fx.innerHTML = '<i class="cv-fx-lines"></i><i class="cv-fx-solid"></i>'; this.l = fx.firstChild; this.s = fx.lastChild; },
+      fx(ts) {
+        putOp(this.l, ph(ts, [0.22, 0.12]) * (ts < 0.55 ? 1 : 0));
+        const a = Math.round(ts * FXFPS) * 11 + "deg";
+        if (this.l.style.getPropertyValue("--a") !== a) this.l.style.setProperty("--a", a);
+        putOp(this.s, ts >= 0.5 && ts < 0.55 ? 1 : 0);   // one 12-fps frame (0.5 s)
+      } },
+    // IRIS (the default): the cover swings open, then a hard-edged black circle closes in on the case, holds
+    // black for two 12-fps frames (the page is swapped in under it) and opens out again onto the page.
+    // Plain circle mask, no assets. 3 steps in, 2 black, 3 steps out; about 1.08 s in all.
+    iris: { name: "iris", pageAt: 9 / 12, end: 13 / 12, spinK: 0, comeMax: 0,
+      T: { fly: [0, 0.3], open: [0.04, 0.36], lift: [9, 0.1], spin: [9, 0.1], come: [9, 0.1], out: [9, 0.1] },
+      EZ: { fly: outQ, open: (x) => backOut(x, 1.1) },
+      // the circle is drawn on a low-res canvas (one cell = P CSS px, the same grid as the 3D) and scaled up hard-edged
+      build(fx) {
+        const c = document.createElement("canvas"); c.className = "cv-fx-iris"; c.style.opacity = "1"; fx.append(c);
+        this.c = c; this.g = c.getContext("2d"); this.k = "";
+      },
+      fx(ts) {
+        const n = Math.round((ts - 5 / 12) * FXFPS), R = n >= 0 ? [0.75, 0.45, 0.18, 0, 0, 0.18, 0.45, 0.75][n] : null;
+        const P = this.P = VARS.iris.P || 4, w = Math.ceil(innerWidth / P), h = Math.ceil(innerHeight / P), key = w + "x" + h + ":" + R;
+        if (key === this.k) return;
+        this.k = key;
+        const c = this.c;
+        if (c.width !== w || c.height !== h) { c.width = w; c.height = h; c.style.width = w * P + "px"; c.style.height = h * P + "px"; }
+        const g = this.g; g.clearRect(0, 0, w, h);
+        if (R == null) return;
+        const r = R * Math.hypot(w, h) / 2, im = g.createImageData(w, h), d = im.data, r2 = r * r;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const dx = x + 0.5 - w / 2, dy = y + 0.5 - h / 2;
+          if (dx * dx + dy * dy > r2) d[(y * w + x) * 4 + 3] = 255;
+        }
+        g.putImageData(im, 0, 0);
+      } },
+  };
+  const variantName = () => (new URLSearchParams(location.search).get("open") || "").toLowerCase();
+  async function openVariant(el, pageP, href, V) {
+    const fx = document.createElement("div");
+    fx.className = "cv-fx"; fx.setAttribute("aria-hidden", "true");
+    cur.el.append(fx); V.build(fx);
+    if (V === VARS.iris) V.P = Math.max(3, Math.round(innerWidth / 360));   // chunky, PS1-style: 4 CSS px per rendered pixel at 1440
+    TT = V.T; EZ = V.EZ; VX = V;
+    const frame = (t) => {
+      const on = t >= V.pageAt && cur.page;
+      if (on && !cur.shown) showPage(true);
+      if (on) showGl(false);
+      else {
+        showGl(true); setMode(V.P || 0); cur.t = t;
+        G.renderer.setClearColor(0, 0); G.renderer.clear();
+        pose(t); if (V.P) fitView(V.P); G.renderer.render(G.scene, G.cam);
+      }
+      V.fx(stepT(t), t);
+    };
+    let paused = false;
+    try {
+      await run("open", 0, V.pageAt, (t) => { frame(t); if (!paused && t > 0.15) { paused = true; pause(true); } });
+      if (!paused) pause(true);
+      if (!cur || cur.el !== el) return;
+      if (!cur.page) {                              // the page is late: hold the covered frame, then go on
+        const page = await waiting(pageP);
+        if (!cur || cur.el !== el) return;
+        if (!cur.page) fill(page || errorPage(href));
+        await nextFrame();
+      }
+      await run("open", V.pageAt, V.end, frame);
+      if (!cur || cur.el !== el) return;
+      cur.stats = report("open");
+      fx.remove();
+      settle();
+    } finally { TT = T; EZ = {}; VX = null; }
+  }
 
   /* ------------------------------------------------------------------ open / close */
   // the first click: the page, the 3D, the cover, and one frame drawn at the real size so nothing is
@@ -829,6 +973,12 @@
     await crossfade(0, 1);
     if (!cur || cur.el !== el) return;
     if (opts.hide) opts.hide(true);
+    const vn = variantName(), V = vn === "old" || vn === "mosaic" || !vn ? null : VARS[vn];   // default: mosaic; ?open=old: the earlier slow one
+    if (V) return openVariant(el, pageP, href, V);
+    if (vn !== "old") {
+      mosaicMode(true);
+      try { makeSnap(document.body, "snapS"); for (let lv = 1; lv < LV; lv++) { const keep = cur.snap; cur.snap = cur.snapS; snapTex(blockOf(lv)); cur.snap = keep; } } catch (e) { cur.snapS = null; }
+    }
     let paused = false;
     await run("open", 0, T.reveal[0], (t) => {
       draw(t);
@@ -854,6 +1004,7 @@
   function use(c) { G.mats.Label.map = c.label; G.mats.CD_label.map = c.cd; G.paper.material.map = c.inner; }
 
   async function close() {
+    mosaicMode(false);
     if (!cur || busy) return;
     busy = true;
     delete stats.close;
@@ -1006,5 +1157,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", deep); else deep();
 
-  window.CaseView = { open, close, prefetch, warm, stats, freeze: null, lastStats: null, get state() { return cur && { slug: cur.slug, t: cur.t, busy, A: cur.A, stats: cur.stats }; } };
+  window.CaseView = { open, close, prefetch, warm, stats, freeze: (() => { const f = new URLSearchParams(location.search).get("freeze"); return f != null && f !== "" ? { open: +f } : null; })(), lastStats: null, get state() { return cur && { slug: cur.slug, t: cur.t, busy, A: cur.A, stats: cur.stats }; } };
 })();
