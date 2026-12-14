@@ -22,51 +22,84 @@
 .case-learn .ln-card:nth-child(3n) { background: linear-gradient(165deg, #f4ffd0 0%, #ffffff 55%, #f8ffe6 100%); }
 .case-learn .ln-in { max-width: 1160px; margin: 0 auto; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 4vw, 3rem) clamp(3rem, 7vw, 5.5rem); }
 
-/* --- the opener: one clean ad page. Sky at the top fading to white, one product shot on a soft reflection,
-   a quiet title, one Japanese line and the small print. Lots of air, like jp-02 and jp-09. --- */
-.case-learn .ln-sky { position: relative; }
-.case-learn .ln-stage { position: relative; height: 100svh; min-height: 600px; overflow: hidden; isolation: isolate;
-  background: linear-gradient(180deg, #8ec8f4 0, #cfe7fa 38%, #f4f8fc 62%, #ffffff 100%); }
-.case-learn .ln-cloud { position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: 64%; object-fit: cover; object-position: 50% 45%;
-  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent); mask-image: linear-gradient(180deg, #000 45%, transparent); opacity: .9; }
-.case-learn .ln-head { position: absolute; left: clamp(1.2rem, 5vw, 4rem); top: clamp(3.5rem, 11svh, 7rem); max-width: 36rem; }
-.case-learn .ln-kind { margin: 0 0 .9rem; font: 400 .8rem/1 var(--mono); text-transform: uppercase; letter-spacing: .2em; color: var(--navy); }
-.case-learn .ln-title { margin: 0; font: 700 clamp(2.8rem, 6.5vw, 6rem)/.95 var(--jost); letter-spacing: -.035em; color: var(--navy); }
-.case-learn .ln-deck { margin: 1rem 0 0; font: 400 clamp(1.1rem, 1.6vw, 1.4rem)/1.4 var(--jost); color: var(--navy); }
-.case-learn .ln-spec { position: absolute; left: clamp(1.2rem, 5vw, 4rem); right: clamp(1.2rem, 5vw, 4rem); bottom: clamp(1.2rem, 4svh, 2.4rem); margin: 0;
-  display: flex; flex-wrap: wrap; gap: .4rem 2.4rem; padding-top: .8rem; border-top: 1px solid rgba(11, 30, 91, .25); }
-.case-learn .ln-spec dt { font: 400 .66rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: #6b7487; margin-bottom: .3rem; }
-.case-learn .ln-spec dd { margin: 0; font: 600 .95rem/1.2 var(--jost); color: var(--navy); }
-.mo .case-learn .ln-sky { height: 160svh; }
-.mo .case-learn .ln-stage { position: sticky; top: 0; }
-/* the collage: pieces cut from the refs, placed in % of one box so it scales as a whole */
-.case-learn .ln-head { max-width: 30rem; z-index: 6; }
-.case-learn .ln-col { position: absolute; right: clamp(1rem, 4vw, 4rem); top: 50%; translate: 0 -52%;
-  width: min(66vw, (100svh - 8rem) * 1.25); aspect-ratio: 5 / 4; }
-.case-learn .lc { position: absolute; display: block; height: auto; filter: drop-shadow(0 14px 18px rgba(11, 30, 91, .35)); will-change: transform; }
-.case-learn .lc-cd     { left: 69%; top: 0;   width: 28%; rotate: 7deg; }
-.case-learn .lc-imac   { left: 24%; top: 9%;  width: 50%; rotate: -3deg; }
-.case-learn .lc-gb     { left: 1%;  top: 30%; width: 25%; rotate: -10deg; }
-.case-learn .lc-phones { left: 56%; top: 64%; width: 40%; rotate: 4deg; }
-.case-learn .lc-globe  { left: 15%; top: 2%;  width: 14%; filter: drop-shadow(0 8px 10px rgba(11, 30, 91, .3)); }
-.case-learn .ln-col .tape { width: 16%; height: 5.5%; }
-.case-learn .lc-t1 { left: 43%; top: 7%;   rotate: -4deg; }
-.case-learn .lc-t2 { left: -3%; top: 36%;  rotate: -42deg; }
-.case-learn .lc-t3 { left: 68%; top: 61%;  rotate: 9deg; }
-.case-learn .lc-tag { position: absolute; z-index: 7; padding: .35em .6em; background: #0b0b0b; color: #fff;
-  font: 400 clamp(.55rem, .9vw, .72rem)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
-.case-learn .lc-tag1 { left: 30%; top: 83%; rotate: -2deg; }
-.case-learn .lc-tag2 { left: 0;   top: 88%; rotate: 3deg; }
+/* --- the opener: a copy of the Sony CMD-J5 ad layout (refs/how-i-learned/jp-01) --- */
+.case-learn .ln-sky { position: relative; isolation: isolate; color: var(--navy);
+  background: linear-gradient(180deg, rgba(232, 240, 250, .55), rgba(240, 244, 250, .82) 55%, #f3f6fa),
+              url(../img/learn/sky.webp) 50% 0 / cover; }
+.case-learn .ln-sky::after { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 50%; width: 3px;   /* the magazine fold */
+  background: linear-gradient(90deg, rgba(255, 255, 255, .7), rgba(11, 30, 91, .1), rgba(255, 255, 255, .5)); }
+.case-learn .ln-ad { position: relative; max-width: 1280px; margin: 0 auto; padding: clamp(3rem, 7vw, 5rem) clamp(1.2rem, 4vw, 3rem) 2rem;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(.8rem, 1.6vw, 1.6rem); align-items: start; }
+.case-learn .ad-top { grid-area: 1 / 1 / 2 / 10; }
+.case-learn .ad-brand { margin: 0; font: 700 clamp(1.6rem, 2.6vw, 2.4rem)/1 var(--serif, Georgia, serif); letter-spacing: .14em; color: #111; }
+.case-learn .ad-sub { margin: .7rem 0 0; font: italic 700 clamp(.95rem, 1.3vw, 1.15rem)/1.2 var(--jost); color: #1b2440; }
+.case-learn .ad-new { grid-area: 1 / 10 / 2 / 13; justify-self: end; margin: 0; padding: .25rem .8rem .3rem; text-align: center;
+  border: 2px solid #1b2440; border-radius: 8px; background: rgba(255, 255, 255, .8); font: 800 1.5rem/1 var(--jost); color: #1b2440; }
+.case-learn .ad-new small { display: block; margin-top: .2rem; font: 500 .72rem/1 var(--jost); color: #2a55a8; }
+.case-learn .ad-title { grid-area: 2 / 1 / 3 / 10; margin: clamp(1rem, 2.4vw, 2rem) 0 0; transform: scaleX(1.22); transform-origin: 0 50%;
+  font: 800 clamp(2.5rem, 5.6vw, 5.6rem)/.95 var(--jost); text-transform: uppercase; letter-spacing: .01em; white-space: nowrap;
+  background: linear-gradient(180deg, #f1f6ff 0%, #a9c2ea 26%, #2c5bb0 47%, #0b1e5b 55%, #23498f 70%, #9bb8e6 88%, #e8f0ff 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1.5px #0b1e5b;
+  filter: drop-shadow(1.5px 2px 0 #fff) drop-shadow(0 6px 6px rgba(11, 30, 91, .35)); }
+.case-learn .ad-kind { grid-area: 3 / 1 / 4 / 10; margin: .5rem 0 0; font: 400 .95rem/1.2 var(--jost); color: #1b2440; }
+.case-learn .ad-hero { grid-area: 4 / 1 / 5 / 10; position: relative; height: clamp(300px, 33vw, 440px); margin-top: .6rem; }
+.case-learn .ad-hero img { position: absolute; height: auto; filter: drop-shadow(0 18px 16px rgba(11, 30, 91, .3)); }
+.case-learn .ad-gb { left: 0; top: 4%; width: 26%; }
+.case-learn .ad-imac { left: 29%; top: 0; width: 48%; }
+.case-learn .ad-bubble { position: absolute; left: 79%; top: 6%; width: clamp(7.5rem, 11vw, 10rem); aspect-ratio: 1; margin: 0; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; text-align: center;
+  background: rgba(255, 255, 255, .75); border: 1px solid #6f8ccc; font: 500 .72rem/1.15 var(--jost); color: #1b2440; }
+.case-learn .ad-bubble b { font-size: .8rem; color: #2a55a8; }
+.case-learn .ad-bubble span { font: 700 1.25rem/1 var(--jost); color: #2a55a8; }
+.case-learn .ad-side { grid-area: 2 / 10 / 5 / 13; position: relative; }
+.case-learn .ad-cd { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 20px 30px -16px rgba(11, 30, 91, .5); }
+.case-learn .ad-copy { margin: 1rem 0 0; font: 400 .9rem/1.6 var(--jost); color: #1b2440; }
+.case-learn .ad-copy b { display: block; margin-bottom: .4rem; font: 800 1.25rem/1.2 var(--jost); color: #111; }
+.case-learn .ad-view, .case-learn .ad-var { margin-top: 1.6rem; padding: 1.6rem 1rem 1rem; border: 1.5px solid rgba(42, 85, 168, .45); border-radius: 14px;
+  background: rgba(255, 255, 255, .4); position: relative; }
+.case-learn .ad-view { grid-area: 5 / 1 / 6 / 9; }
+.case-learn .ad-var { grid-area: 5 / 9 / 6 / 13; }
+.case-learn .ad-view h3, .case-learn .ad-var h3 { position: absolute; left: 1rem; top: -.75rem; margin: 0; padding: 0 .5rem; background: #eef3fa;
+  font: 800 italic 1.3rem/1.1 var(--jost); color: #2a55a8; letter-spacing: .02em; }
+.case-learn .ad-var h3 { font-size: .8rem; top: -.45rem; font-style: normal; letter-spacing: .08em; }
+.case-learn .ad-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .8rem; }
+.case-learn .ad-row figure { margin: 0; text-align: center; }
+.case-learn .ad-view img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 6px 10px -6px rgba(11, 30, 91, .5); }
+.case-learn .ad-var img { display: block; width: 56%; max-width: 72px; height: auto; margin: .2rem auto 0; }
+.case-learn .ad-row figcaption { margin-top: .45rem; font: 600 .72rem/1.2 var(--jost); color: #1b2440; }
+.case-learn .ad-row figcaption small { display: block; font-weight: 400; color: #55607a; }
+.case-learn .ad-panel { grid-area: 6 / 1 / 8 / 6; margin-top: 1.6rem; padding: 1.2rem 1.4rem 1.4rem; border-radius: 16px; color: #fff;
+  background: linear-gradient(160deg, #2f62c4, #1b3f8e 70%, #163377); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+.case-learn .ad-panel h3 { margin: 0 0 .7rem; font: 700 1.05rem/1 var(--jost); }
+.case-learn .ad-panel ul { margin: 0; padding: 0; list-style: none; columns: 1; }
+.case-learn .ad-panel li { font: 400 .86rem/1.75 var(--jost); }
+.case-learn .ad-panel li::before { content: "· "; }
+.case-learn .ad-slogan { grid-area: 6 / 6 / 7 / 13; justify-self: center; margin: 1.8rem 0 0; transform: scaleX(1.5); white-space: nowrap;
+  font: 500 clamp(1.4rem, 2.6vw, 2.3rem)/1 var(--jost); letter-spacing: .12em; color: transparent; -webkit-text-stroke: 1.2px #1b3f8e; }
+.case-learn .ad-circles { grid-area: 7 / 6 / 8 / 13; display: flex; justify-content: space-around; gap: .8rem; margin-top: 1rem; }
+.case-learn .ad-circles img { width: clamp(6rem, 11vw, 10rem); aspect-ratio: 1; object-fit: cover; border-radius: 50%;
+  border: 4px solid #fff; box-shadow: 0 0 0 1.5px #6f8ccc, 0 12px 18px -8px rgba(11, 30, 91, .5); }
+.case-learn .ad-spec { grid-area: 8 / 1 / 9 / 13; margin: 1.8rem 0 0; padding-top: .8rem; border-top: 1px solid rgba(11, 30, 91, .3);
+  display: flex; flex-wrap: wrap; gap: .3rem 2rem; font: 400 .75rem/1.3 var(--jost); color: #1b2440; }
+.case-learn .ad-spec dt { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.case-learn .ad-spec dd { margin: 0; }
 
-/* phones: no pinning, the page simply stacks */
+/* phones: one column; the lineups swipe sideways */
 @media (max-width: 820px) {
-  .mo .case-learn .ln-sky { height: auto; }
-  .mo .case-learn .ln-stage { position: relative; }
-  .case-learn .ln-stage { height: auto; min-height: 0; padding: 4.5rem 1.2rem 1.6rem; display: flex; flex-direction: column; gap: 1.6rem; }
-  .case-learn .ln-cloud { height: 300px; }
-  .case-learn .ln-head, .case-learn .ln-col, .case-learn .ln-spec { position: relative; left: auto; right: auto; top: auto; bottom: auto; translate: none; }
-  .case-learn .ln-spec { gap: .8rem 1.6rem; }
-  .case-learn .ln-col { width: 100%; translate: none; margin: .5rem 0 1rem; }
+  .case-learn .ln-sky::after { display: none; }
+  .case-learn .ln-ad { grid-template-columns: minmax(0, 1fr); padding-top: 4rem; }
+  .case-learn .ln-ad > * { grid-area: auto !important; }
+  .case-learn .ad-new { position: absolute; right: 3.4rem; top: 3.4rem; font-size: 1.1rem; }
+  .case-learn .ad-title { font-size: clamp(1.9rem, 9.4vw, 3rem); transform: scaleX(1.1); }
+  .case-learn .ad-hero { height: 72vw; }
+  .case-learn .ad-gb { width: 30%; top: 8%; } .case-learn .ad-imac { left: 26%; width: 62%; }
+  .case-learn .ad-bubble { left: auto; right: -2%; top: auto; bottom: -4%; width: 6.6rem; font-size: .62rem; }
+  .case-learn .ad-side { display: grid; grid-template-columns: 42% 1fr; gap: 1rem; align-items: center; margin-top: 1.2rem; }
+  .case-learn .ad-copy { margin: 0; font-size: .85rem; }
+  .case-learn .ad-view .ad-row { grid-auto-columns: 42%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .4rem; }
+  .case-learn .ad-view .ad-row figure { scroll-snap-align: start; }
+  .case-learn .ad-slogan { margin-top: 2rem; transform: scaleX(1.3); }
+  .case-learn .ad-circles img { width: 27vw; }
 }
 
 /* --- the words and the facts --- */
@@ -153,5 +186,3 @@
 .case-learn .ln-code { margin-top: .9rem; }
 .case-learn .ln-code summary { cursor: pointer; font: 700 .8rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pink); }
 .case-learn .ln-code pre { margin: .7rem 0 0; padding: .9rem 1rem; overflow-x: auto; background: #0d1530; color: #d7e3ff; border-radius: 8px; font: 400 .82rem/1.5 var(--mono); }
-/* the title sits on the sky photo: white, like the type on jp-01 */
-.case-learn .ln-head .ln-kind, .case-learn .ln-head .ln-title, .case-learn .ln-head .ln-deck { color: #fff; text-shadow: 0 2px 14px rgba(11, 30, 91, .35); }

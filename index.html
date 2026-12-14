@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="assets/css/win95.css?v=2">
 <link rel="stylesheet" href="assets/css/board.css?v=2">
 <link rel="stylesheet" href="assets/css/notch.css?v=4">
-<link rel="stylesheet" href="assets/css/case.css?v=9">
+<link rel="stylesheet" href="assets/css/case.css?v=11">
 <link rel="stylesheet" href="assets/css/loves.css?v=3">
 <link rel="stylesheet" href="assets/css/discs.css">
 <link rel="stylesheet" href="assets/css/tree.css">
@@ -247,29 +247,63 @@
 
 <!-- HOW I LEARNED: a clean 2000s Japanese magazine ad (refs/how-i-learned jp-01, jp-02, jp-09): sky, one product shot, a tagline, small print (case.css, case.js) -->
 <section id="learning" class="case-learn" aria-labelledby="ln-title">
+  <!-- the opener copies the layout of a 2000s Sony phone ad (refs/how-i-learned/jp-01): chrome product name, the
+       product shots, a lineup, a blue key-features panel, round close-ups and the small print. All of it is mine. -->
   <div class="ln-sky">
-    <div class="ln-stage">
-      <img class="ln-cloud" src="assets/img/learn/sky.webp" alt="" width="1024" height="683" loading="lazy" decoding="async">
-      <div class="ln-head">
-        <p class="ln-kind">Unity · C# · 2022–2025</p>
-        <h2 id="ln-title" class="ln-title">How I learned</h2>
-        <p class="ln-deck">Three years, one small game at a time.</p>
+    <div class="ln-ad">
+      <div class="ad-top">
+        <p class="ad-brand">MATTHEW P.</p>
+        <p class="ad-sub">Three years, one small game at a time.</p>
       </div>
-      <!-- a magazine collage cut from the 2000s ads in refs/how-i-learned; my own games sit on the screens -->
-      <div class="ln-col" aria-label="A collage: an iMac showing my first prototype, a Game Boy showing Bomberdamn, a CD and headphones" role="img">
-        <img class="lc lc-cd" data-d="-60" src="assets/img/learn/col-cd.webp" alt="" width="410" height="570" loading="lazy" decoding="async">
-        <img class="lc lc-imac" data-d="30" src="assets/img/learn/col-imac.webp" alt="" width="470" height="488" loading="lazy" decoding="async">
-        <img class="lc lc-gb" data-d="90" src="assets/img/learn/col-gameboy.webp" alt="" width="251" height="433" loading="lazy" decoding="async">
-        <img class="lc lc-phones" data-d="120" src="assets/img/learn/col-phones.webp" alt="" width="430" height="250" loading="lazy" decoding="async">
-        <img class="lc lc-globe" data-d="-90" src="assets/img/learn/col-globe.webp" alt="" width="148" height="144" loading="lazy" decoding="async">
-        <span class="tape lc-t1" data-d="30" aria-hidden="true"></span><span class="tape lc-t2" data-d="90" aria-hidden="true"></span><span class="tape lc-t3" data-d="120" aria-hidden="true"></span>
-        <span class="lc-tag lc-tag1" data-d="30">July 2022 · my first prototype</span>
-        <span class="lc-tag lc-tag2" data-d="90">Bomberdamn, 2023</span>
+      <p class="ad-new">NEW<small>2025.07</small></p>
+      <h2 id="ln-title" class="ad-title">How I learned</h2>
+      <p class="ad-kind">Game Development System · Unity · C#</p>
+      <div class="ad-hero">
+        <img class="ad-imac" src="assets/img/learn/col-imac.webp" alt="An old iMac showing my first prototype from July 2022" width="470" height="488" loading="lazy" decoding="async">
+        <img class="ad-gb" src="assets/img/learn/col-gameboy.webp" alt="A Game Boy showing Bomberdamn, 2023" width="251" height="433" loading="lazy" decoding="async">
+        <p class="ad-bubble"><small>From Unity to Godot</small><b>C# all the way</b><span>3 years</span></p>
       </div>
-      <dl class="ln-spec">
-        <div><dt>Started</dt><dd>2022, in Unity</dd></div>
-        <div><dt>Now</dt><dd>Godot 4 with C#</dd></div>
-        <div><dt>First release</dt><dd>Bomberdamn, 2023</dd></div>
+      <div class="ad-side">
+        <img class="ad-cd" src="assets/img/learn/col-cd.webp" alt="" width="410" height="570" loading="lazy" decoding="async">
+        <p class="ad-copy"><b>One game at a time.</b>A shooter, a platformer, a dialogue box, a Bomberman game with real players, and then Godot. Every clip below is from my own files, in order.</p>
+      </div>
+      <section class="ad-view" aria-label="2022 to 2025">
+        <h3>2022→2025 <i>VIEW</i></h3>
+        <div class="ad-row">
+          <figure><img src="assets/img/learn/fireball-2022.webp" alt="" width="800" height="450" loading="lazy" decoding="async"><figcaption>Jul 2022</figcaption></figure>
+          <figure><img src="assets/img/learn/dialogue-2023.webp" alt="" width="400" height="225" loading="lazy" decoding="async"><figcaption>May 2023</figcaption></figure>
+          <figure><img src="assets/img/learn/bomberman-proto-2023.webp" alt="" width="400" height="225" loading="lazy" decoding="async"><figcaption>Jul 2023</figcaption></figure>
+          <figure><img src="assets/img/learn/menzo-2023.webp" alt="" width="400" height="225" loading="lazy" decoding="async"><figcaption>Dec 2023</figcaption></figure>
+          <figure><img src="assets/img/learn/cube-2024.webp" alt="" width="400" height="225" loading="lazy" decoding="async"><figcaption>Jan 2024</figcaption></figure>
+        </div>
+      </section>
+      <section class="ad-var" aria-label="Engines">
+        <h3>ENGINE VARIATION</h3>
+        <div class="ad-row">
+          <figure><img src="assets/img/icons/unity.png" alt="" width="64" height="64" loading="lazy"><figcaption>Unity<small>2022–2024</small></figcaption></figure>
+          <figure><img src="assets/img/icons/godot.png" alt="" width="64" height="64" loading="lazy"><figcaption>Godot 4<small>2025–now</small></figcaption></figure>
+        </div>
+      </section>
+      <div class="ad-panel">
+        <h3>Key Features</h3>
+        <ul>
+          <li>First prototype, July 2022</li>
+          <li>Branching dialogue system, May 2023</li>
+          <li>Bomberdamn on Yandex Games, Oct 2023</li>
+          <li>Events and ScriptableObjects, 2024</li>
+          <li>Own architecture patterns, 2024–2025</li>
+          <li>Godot 4 with C#, 2025</li>
+        </ul>
+      </div>
+      <p class="ad-slogan" aria-hidden="true">KEEP MAKING.</p>
+      <div class="ad-circles" aria-hidden="true">
+        <img src="assets/img/learn/dialogue-2023.webp" alt="" width="400" height="225" loading="lazy">
+        <img src="assets/img/learn/bomberdamn-oct14-2023.webp" alt="" width="400" height="225" loading="lazy">
+        <img src="assets/img/learn/godot-stack-2025.webp" alt="" width="400" height="225" loading="lazy">
+      </div>
+      <dl class="ad-spec">
+        <dt>Technical specifications</dt>
+        <dd>Started: 2022, in Unity</dd><dd>Language: C#</dd><dd>Now: Godot 4</dd><dd>First release: Bomberdamn, 2023</dd>
       </dl>
     </div>
   </div>
@@ -278,10 +312,10 @@
     <div class="ln-path">
       <h3 id="path-h">How I got to Godot <span>the lineup</span></h3>
       <ol class="lvls" aria-labelledby="path-h">
-        <li><span class="ico"><img src="assets/img/icons/scratch.png" alt="" width="60" height="64"></span><span class="nm"><b>Scratch</b><small>Level 1</small></span><span class="what">Where it started. Blocks, a cat, and my first little games.</span></li>
-        <li><span class="ico"><img src="assets/img/icons/minecraft.png" alt="" width="52" height="62"></span><span class="nm"><b>Minecraft mods</b><small>Level 2</small></span><span class="what">My first time changing a real game.</span></li>
-        <li><span class="ico"><img src="assets/img/icons/unity.png" alt="" width="52" height="58"></span><span class="nm"><b>Unity</b><small>Level 3</small></span><span class="what">My first real engine. This is where I learned C#.</span></li>
-        <li class="now"><span class="ico"><img src="assets/img/icons/godot.png" alt="" width="60" height="56"></span><span class="nm"><b>Godot + C#</b><small>Level 4</small></span><span class="what">I taught myself Godot with C# (Mono). I’m still here.</span></li>
+        <li><span class="ico"><img src="assets/img/icons/scratch.png" alt="" width="60" height="64"></span><span class="nm"><b>Scratch</b></span><span class="what">Where it started. Blocks, a cat, and my first little games.</span></li>
+        <li><span class="ico"><img src="assets/img/icons/minecraft.png" alt="" width="52" height="62"></span><span class="nm"><b>Minecraft mods</b></span><span class="what">My first time changing a real game.</span></li>
+        <li><span class="ico"><img src="assets/img/icons/unity.png" alt="" width="52" height="58"></span><span class="nm"><b>Unity</b></span><span class="what">My first real engine. This is where I learned C#.</span></li>
+        <li class="now"><span class="ico"><img src="assets/img/icons/godot.png" alt="" width="60" height="56"></span><span class="nm"><b>Godot + C#</b></span><span class="what">I taught myself Godot with C# (Mono). I’m still here.</span></li>
       </ol>
     </div>
     <dl class="ln-facts">
@@ -516,7 +550,7 @@ public void scipTextClick()
 <script src="assets/js/fx.js" defer></script>
 <script src="assets/js/pixel.js" defer></script>
 <script src="assets/js/caseview.js?v=6" defer></script>
-<script src="assets/js/case.js?v=7" defer></script>
+<script src="assets/js/case.js?v=8" defer></script>
 <script src="assets/js/stats.js" defer></script>
 <script src="assets/js/installer.js?v=2" defer></script>
 <script src="assets/js/story.js?v=2" defer></script>

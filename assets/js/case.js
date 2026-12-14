@@ -23,26 +23,6 @@
   var mix = function (a, b, t) { return a + (b - a) * t; };
   var out = function (t) { return 1 - Math.pow(1 - t, 3); };
 
-  var sky = document.querySelector(".case-learn .ln-sky");
-  if (sky && matchMedia("(min-width: 821px)").matches) {
-    var st = sky.querySelector(".ln-stage"), q = function (s) { return st.querySelector(s); };
-    var cloud = q(".ln-cloud"), head = q(".ln-head"), spec = q(".ln-spec");
-    var bits = [].slice.call(st.querySelectorAll(".lc, .ln-col .tape, .lc-tag"));
-    var draw = function (k) {
-      cloud.style.transform = "translate3d(0," + (-k * 40).toFixed(1) + "px,0)";
-      var a = out(sub(k, 0, 0.4)), c = out(sub(k, 0.3, 0.7));
-      head.style.transform = "translate3d(0," + ((1 - a) * 24).toFixed(1) + "px,0)";
-      head.style.opacity = (0.35 + 0.65 * a).toFixed(3);
-      // each cut-out drifts at its own depth, like layers of paper
-      bits.forEach(function (el, i) {
-        var d = +(el.dataset.d || (i % 2 ? 50 : -40)), e = out(sub(k, 0.02 * i, 0.5 + 0.03 * i));
-        el.style.transform = "translate3d(0," + ((1 - e) * d + (k - 0.5) * -d * 0.3).toFixed(1) + "px,0)";
-      });
-      spec.style.opacity = c.toFixed(3);
-    };
-    draw(0);
-    S.on(sky, draw, { range: "pin", smooth: 0.15 });
-  }
 })();
 (function () {
   var S = window.Scrub, root = document.documentElement;
