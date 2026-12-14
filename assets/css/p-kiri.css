@@ -1,130 +1,116 @@
-/* Kiri — vibe F: a ThinkPad at night (refs: X41 BIOS setup, dark desk under a warm lamp, a terminal).
-   Hero photo: "ThinkPad X200 with ThinkLight" by Robert (Jemimus), CC BY 2.0,
-   https://commons.wikimedia.org/w/index.php?curid=105508287 (cropped/graded; see assets/img/CREDITS.txt).
+/* Kiri: "the strip, in daylight". An IBM-era print ad on paper (refs: ThinkPad 235 ad, annotated diagram with
+   callouts, serif heads). Paper, black, IBM blue, hairline grey; TrackPoint red is the only accent.
+   The one big piece: a pinned strip of real window captures (frames of the Kiri demo) that the page scroll moves
+   sideways, like Kiri moves its columns. project.js (strip) drives it; without JS it is a sideways scroller.
    Everything is scoped under .p-kiri. */
 .p-kiri {
-  --night: #0d0a07; --amber: #f2c98a; --amber-dim: #a98352; --bios: #0000a8; --bios-hi: #5555ff; --bios-grey: #aaaaaa;
-  background: var(--night); color: var(--amber);
-  font: 400 1.35rem/1.25 "PJ VT323", "Mono", monospace;
+  --paper: #f4f4f0; --ink: #111; --blue: #1f70c1; --hair: #8c8c8c; --red: #e1140a;
+  --pad: clamp(1.1rem, 4.5vw, 4rem);
+  overflow: clip;                      /* not hidden: hidden would stop the sticky strip */
+  background: var(--paper); color: var(--ink);
+  font: 400 1.15rem/1.5 "Newsreader", Georgia, serif;
+}
+.p-kiri code, .p-kiri .ki-kind, .p-kiri .ki-fig, .p-kiri .ki-hint, .p-kiri dt, .p-kiri .ki-small { font-family: "Mono", ui-monospace, monospace; }
+.p-kiri code { font-size: .82em; background: #e6e6e0; padding: .05em .35em; }
+.p-kiri a { color: var(--blue); text-underline-offset: .18em; }
+
+/* ---------- hero: an ad page, mostly white space ---------- */
+.p-kiri .ki-hero {
+  display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); column-gap: clamp(1.5rem, 5vw, 5rem);
+  align-items: end; padding: clamp(2.5rem, 9vh, 6rem) var(--pad) clamp(2rem, 6vh, 4rem);
+  min-height: min(88svh, 900px); border-bottom: 1px solid var(--ink);
+}
+.p-kiri .ki-kind {
+  grid-column: 1 / -1; align-self: start; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; padding-bottom: .7rem; border-bottom: 1px solid var(--hair);
+}
+.p-kiri .ki-h1 {
+  grid-column: 1; font: 500 clamp(6.5rem, 22vw, 19rem)/.78 "Newsreader", Georgia, serif; letter-spacing: -.045em;
+  margin: clamp(2rem, 8vh, 5rem) 0 0 -.04em;
+}
+.p-kiri .ki-dot {                       /* the TrackPoint */
+  display: inline-block; width: .13em; height: .13em; margin-left: .03em; border-radius: 50%; background: var(--red);
+  box-shadow: inset -.015em -.02em 0 rgb(0 0 0 / .25);
+}
+.p-kiri .ki-pitch { grid-column: 1; font: italic 400 clamp(1.5rem, 3vw, 2.4rem)/1.12 "Newsreader", serif; margin-top: 1.1rem; max-width: 16em; }
+.p-kiri .ki-lede { grid-column: 2; grid-row: 2 / 4; align-self: end; max-width: 22em; font-size: clamp(1.05rem, 1.4vw, 1.25rem); }
+.p-kiri .ki-hint { grid-column: 1 / -1; margin-top: clamp(1.5rem, 5vh, 3rem); font-size: .78rem; color: var(--hair); }
+
+/* ---------- the strip ---------- */
+.p-kiri .ki-strip { --lead: clamp(1.8rem, 5.5vh, 3.4rem); --n: 7; --col: min(78vw, 980px, calc((max(var(--vh, 100svh), 520px) - 19rem) * 16 / 9)); --gap: clamp(1rem, 3vw, 2.6rem); }
+.p-kiri .ki-view { position: relative; padding: clamp(1.2rem, 4vh, 2.4rem) 0 clamp(1.4rem, 4vh, 2.4rem); }
+.p-kiri .ki-fig {
+  display: flex; justify-content: space-between; gap: 1rem; margin: 0 var(--pad);
+  font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; padding-bottom: .6rem; border-bottom: 1px solid var(--hair);
+}
+.p-kiri .ki-count { color: var(--hair); }
+.p-kiri .ki-track {
+  display: flex; gap: var(--gap); padding: 1.6rem calc((100% - var(--col)) / 2) 1rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin;
+}
+.p-kiri .ki-track li { flex: 0 0 var(--col); scroll-snap-align: center; }
+.p-kiri .ki-track img {
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #222;
+  outline: 1px solid var(--ink); outline-offset: 0;
+}
+.p-kiri .ki-track figcaption { margin-top: .7rem; max-width: 34em; }
+.p-kiri .ki-track figcaption b { font: 600 1.25rem/1.2 "Newsreader", serif; display: block; }
+.p-kiri .ki-call, .p-kiri .ki-bar { display: none; }
+
+/* JS on (project.js adds .ki-on): the strip pins and the page scroll moves it */
+.p-kiri .ki-strip.ki-on { height: calc(var(--n) * .62 * var(--vh, 100svh) + var(--vh, 100svh)); }
+.p-kiri .ki-on .ki-view {
+  position: sticky; top: 0; height: var(--vh, 100svh); min-height: 520px; display: flex; flex-direction: column; justify-content: center;
+}
+.p-kiri .ki-on .ki-track {
+  overflow: visible; scroll-snap-type: none; padding-top: 0; padding-bottom: 0; margin-top: var(--lead);
+  transform: translate3d(var(--x, 0px), 0, 0); will-change: transform;
+}
+.p-kiri .ki-on .ki-track figcaption { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.p-kiri .ki-on .ki-track img { transition: outline-color .15s steps(2); }
+.p-kiri .ki-on .ki-track li.on img { outline: 3px solid var(--red); outline-offset: 5px; }   /* Kiri's own focus ring */
+.p-kiri .ki-on .ki-call {               /* the callout, with its leader line down to the focused window */
+  display: flex; flex-direction: column; justify-content: flex-end; position: relative;
+  width: min(30rem, 84vw); min-height: 5.4rem; margin: clamp(1rem, 3vh, 2rem) auto 0; text-align: center;
+}
+.p-kiri .ki-call::after {
+  content: ""; position: absolute; left: 50%; top: calc(100% + .5rem); width: 1px; height: calc(var(--lead) - 1rem); background: var(--ink);
+}
+.p-kiri .ki-call b { display: block; font: 600 clamp(1.5rem, 2.6vw, 2.1rem)/1.05 "Newsreader", serif; }
+.p-kiri .ki-call span { display: block; margin-top: .3rem; font-size: clamp(.98rem, 1.3vw, 1.12rem); line-height: 1.3; }
+.p-kiri .ki-call.swap b, .p-kiri .ki-call.swap span { opacity: 0; transform: translateY(6px); }
+.p-kiri .ki-call b, .p-kiri .ki-call span { transition: opacity .16s ease, transform .16s ease; }
+.p-kiri .ki-on .ki-bar {                /* a scrollbar for the strip, with the TrackPoint as its thumb */
+  display: block; position: relative; height: 1px; background: var(--hair); margin: clamp(1.2rem, 4vh, 2.4rem) var(--pad) 0;
+}
+.p-kiri .ki-bar i {
+  position: absolute; top: -5px; left: calc(var(--p, 0) * (100% - 11px)); width: 11px; height: 11px; border-radius: 50%; background: var(--red);
 }
 
-/* ---------- hero: the laptop in the dark, Kiri playing on its screen ---------- */
-.p-kiri .ki-hero { position: relative; }
-.p-kiri .ki-photo { position: relative; overflow: hidden; aspect-ratio: 4 / 3; width: min(100%, calc(96vh * 4 / 3)); margin: 0 auto; }
-.p-kiri .ki-photo-img { width: 100%; height: 100%; object-fit: cover; }
-.p-kiri .ki-onscreen {
-  position: absolute; left: 0; top: 0; width: 1280px; height: 800px; max-width: none; transform-origin: 0 0;
-  object-fit: cover; opacity: 0; filter: brightness(.82) saturate(.9);
-}
-.p-kiri .pj-quad-on > .ki-onscreen { opacity: 1; }
-.p-kiri .ki-title {
-  position: absolute; left: clamp(1rem, 4vw, 3.5rem); bottom: clamp(1rem, 5vw, 4rem); max-width: 30rem;
-}
-.p-kiri .ki-kind { color: var(--amber-dim); font-size: 1.4rem; }
-.p-kiri .ki-title h1 { font: 400 clamp(6rem, 17vw, 15rem)/.8 "PJ VT323", monospace; color: var(--amber); margin: .1em 0 .12em -.05em; }
-.p-kiri .ki-pitch { font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: 1.1; color: #fff1d6; }
-.p-kiri .ki-cursor { animation: ki-blink 1.1s steps(1) infinite; }
-@keyframes ki-blink { 50% { opacity: 0; } }
-
-.p-kiri .ki-credit { position: absolute; right: .8rem; bottom: .5rem; font: 400 .95rem/1 "PJ VT323", monospace; color: rgba(242, 201, 138, .6); }
-.p-kiri .ki-credit a { color: inherit; }
-
-/* ---------- ThinkLight: the little lamp on top of the lid (Fn + PgUp on a T61). Off = only the screen lights the room ---------- */
-.p-kiri .ki-dark { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: 0;
-  background:
-    radial-gradient(ellipse 2.3% 2.1% at 56.9% 11.8%, #000 60%, transparent 100%),                 /* the lamp itself goes dark */
-    radial-gradient(ellipse 48% 26% at 40% 70%, #0c0f1a 0, #121729 50%, transparent 100%),            /* the keyboard it was lighting */
-    radial-gradient(ellipse 55% 22% at 45% 92%, #1a1e30 0, transparent 100%),                         /* the sofa in front */
-    radial-gradient(ellipse 70% 60% at 57% 36%, #7f88ad 0, #5d6487 50%, #33364a 100%);                /* the room: only screen glow left */
-  transition: opacity .12s steps(3, jump-none); }
-.p-kiri .ki-photo.lamp-off .ki-dark { opacity: 1; }
-.p-kiri .ki-led { position: absolute; left: 54.4%; top: 9.6%; width: 5%; height: 4.6%; padding: 0; border: 0; background: none; cursor: url("../img/cursor/hand.png") 11 0, pointer; border-radius: 3px; }
-.p-kiri .ki-led:focus-visible { outline: 2px dashed var(--amber); outline-offset: 2px; }
-
-/* the switch: two ThinkPad keycaps, the Fn legend in ThinkPad blue */
-.p-kiri .ki-fn { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1.1rem; padding: 0; border: 0; background: none;
-  color: var(--amber-dim); font: inherit; font-size: 1.25rem; cursor: url("../img/cursor/hand.png") 11 0, pointer; }
-.p-kiri .ki-fn kbd { display: inline-grid; place-items: center; min-width: 2.6rem; height: 2.3rem; padding: 0 .45rem;
-  background: #1a1a1a; color: #e8e8e8; border: 2px solid #000; border-radius: 4px; box-shadow: inset 0 -4px 0 #050505, 0 2px 0 #3a3226;
-  font: 400 1.15rem/1 "PJ VT323", monospace; transition: transform .06s, box-shadow .06s; }
-.p-kiri .ki-fn kbd:first-child { color: #4f8fe6; }
-.p-kiri .ki-fn:active kbd, .p-kiri .ki-fn.press kbd { transform: translateY(3px); box-shadow: inset 0 -1px 0 #050505, 0 0 0 #3a3226; }
-.p-kiri .ki-fn-l { margin-left: .4rem; }
-.p-kiri .ki-fn-l b { font-weight: 400; color: var(--amber); }
-.p-kiri .ki-fn:hover .ki-fn-l, .p-kiri .ki-fn:focus-visible .ki-fn-l { color: var(--amber); }
-.p-kiri .ki-fn:focus-visible { outline: 2px dashed var(--amber); outline-offset: 4px; }
-/* the room goes darker with the lamp: the words standing in it dim a little too */
-.p-kiri .ki-hero .ki-title { transition: opacity .12s steps(3, jump-none); }
-.p-kiri .ki-hero.lamp-off .ki-kind, .p-kiri .ki-hero.lamp-off .ki-pitch { opacity: .7; }
-@media (prefers-reduced-motion: reduce) { .p-kiri .ki-dark, .p-kiri .ki-hero .ki-title { transition: none; } }
-
-/* ---------- BIOS setup screen ---------- */
-.p-kiri .ki-bios { padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 4vw, 3rem); }
-.p-kiri .ki-screen {
-  max-width: 980px; margin: 0 auto; background: var(--bios); color: var(--bios-grey);
-  border: 3px solid #1b1712; outline: 14px solid #1b1712; box-shadow: 0 0 0 16px #2b251d, 0 30px 80px -10px rgba(242, 201, 138, .12);
-  font: 400 1.45rem/1.2 "PJ VT323", monospace;
-}
-.p-kiri .ki-bios-top { background: var(--bios-grey); color: var(--bios); text-align: center; padding: .2em; font: inherit; }
-.p-kiri .ki-bios-body { display: grid; grid-template-columns: 13rem 1fr; min-height: 18rem; border: 3px double var(--bios-grey); margin: .5rem; }
-.p-kiri .ki-bios-menu { border-right: 3px double var(--bios-grey); padding: .8rem 0; }
-.p-kiri .ki-bios-menu a { display: block; padding: .1em 1rem; color: #fff; text-decoration: none; }
-.p-kiri .ki-bios-menu li:first-child a, .p-kiri .ki-bios-menu a:hover, .p-kiri .ki-bios-menu a:focus-visible { background: var(--bios-grey); color: var(--bios); outline: none; }
-.p-kiri .ki-spec { padding: .8rem 1.2rem; }
-.p-kiri .ki-spec div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: .15em 0; }
-.p-kiri .ki-spec dt { color: var(--bios-grey); }
-
-.p-kiri .ki-spec dd { color: #fff; }
-.p-kiri .ki-spec dd::before { content: "["; color: #ffff55; } .p-kiri .ki-spec dd::after { content: "]"; color: #ffff55; }
-.p-kiri .ki-bios-keys { display: flex; flex-wrap: wrap; gap: .2rem 1.6rem; padding: .25em .8rem; background: var(--bios-grey); color: #000; }
-.p-kiri .ki-bios-keys b { font-weight: 400; color: var(--bios); }
-.p-kiri .ki-bios-keys a { text-decoration: none; background: #fff; padding: 0 .3em; }
-.p-kiri .ki-bios-keys a:hover { background: #ffff55; }
-
-/* ---------- terminal ---------- */
-.p-kiri .ki-term { padding: 0 clamp(1rem, 4vw, 3rem) clamp(3rem, 7vw, 5rem); max-width: 1040px; margin: 0 auto; }
-.p-kiri .ki-konsole { background: #120f0b; border: 1px solid #3a3024; }
-.p-kiri .ki-konsole-bar { padding: .3em .8em; background: #241d15; color: var(--amber-dim); font: inherit; font-size: 1.2rem; text-align: center; }
-.p-kiri .ki-konsole-body { padding: 1rem 1.2rem 1.4rem; font-size: 1.45rem; line-height: 1.3; overflow-wrap: anywhere; }
-.p-kiri .ki-konsole-body p + p { margin-top: .35em; }
-.p-kiri .ki-ps { color: #9fd36a; }
-.p-kiri .ki-out { color: #fff1d6; padding-left: 2.2ch; }
-.p-kiri .ki-konsole-body code { font: inherit; color: #b5e8a0; }
-.p-kiri .ki-dim { color: var(--amber-dim); }
-.p-kiri .ki-konsole-body a { color: #8fc4ff; }
-.p-kiri .ki-konsole-body a:hover { color: #fff; }
-.p-kiri .ki-gh { margin-top: 1.4rem; }
+/* ---------- text pages ---------- */
+.p-kiri .ki-how, .p-kiri .ki-get, .p-kiri .ki-kde, .p-kiri .ki-video { padding: clamp(3rem, 9vh, 6rem) var(--pad) 0; }
+.p-kiri .ki-h2 { font: 500 clamp(2.2rem, 5.4vw, 4.6rem)/1 "Newsreader", serif; letter-spacing: -.02em; max-width: 14em; }
+.p-kiri .ki-cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.2rem, 4vw, 4rem); margin-top: 1.6rem; border-top: 1px solid var(--ink); padding-top: 1.2rem; }
+.p-kiri .ki-cols code { display: inline-block; margin-top: .5rem; }
+.p-kiri .ki-spec { margin-top: 1.6rem; border-top: 1px solid var(--ink); }
+.p-kiri .ki-spec div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: .8rem 0; border-bottom: 1px solid var(--hair); }
+.p-kiri .ki-spec dt { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; padding-top: .3rem; color: var(--blue); }
+.p-kiri .ki-small { font-size: .78rem; color: var(--hair); margin-top: .8rem; }
+.p-kiri .ki-video video { width: 100%; margin-top: 1.4rem; outline: 1px solid var(--ink); background: #000; }
+.p-kiri .ki-kde { padding-bottom: clamp(3rem, 10vh, 6rem); }
+.p-kiri .ki-kde p { margin-top: 1rem; max-width: 40em; }
+.p-kiri .ki-gh { margin-top: 2rem !important; }
 .p-kiri .ki-btn {
-  display: inline-block; padding: .3em 1em; border: 2px solid var(--amber); color: var(--amber); text-decoration: none; font-size: 1.6rem;
+  display: inline-block; padding: .75rem 1.3rem; background: var(--ink); color: var(--paper); text-decoration: none;
+  font: 500 1.05rem/1 "Mono", monospace;
 }
-.p-kiri .ki-btn:hover, .p-kiri .ki-btn:focus-visible { background: var(--amber); color: var(--night); }
+.p-kiri .ki-btn:hover { background: var(--red); color: #fff; }
 
-/* ---------- demo video, in a dark bezel like the desk lamp is off ---------- */
-.p-kiri .ki-video { padding: 0 clamp(1rem, 4vw, 3rem) clamp(4rem, 8vw, 7rem); max-width: 1240px; margin: 0 auto; }
-.p-kiri .ki-label { font: inherit; color: var(--amber-dim); margin-bottom: .6rem; }
-.p-kiri .ki-monitor { background: #1b1712; padding: clamp(10px, 2vw, 22px); border-radius: 6px; box-shadow: 0 30px 80px -20px rgba(242, 201, 138, .18); }
-.p-kiri .ki-monitor video { width: 100%; background: #000; }
-
-@media (max-width: 720px) {
-  .p-kiri .ki-photo { width: 100%; }
-  .p-kiri .ki-title { position: static; padding: 1.4rem 1rem 0; }
-  .p-kiri .ki-bios-body { grid-template-columns: 1fr; }
-  .p-kiri .ki-bios-menu { border-right: 0; border-bottom: 3px double var(--bios-grey); display: flex; flex-wrap: wrap; padding: .3rem 0; }
-  .p-kiri .ki-spec div { grid-template-columns: 1fr; gap: 0; padding: .3em 0; }
-  .p-kiri .ki-screen { outline-width: 6px; box-shadow: 0 0 0 8px #2b251d; }
-}
-
-/* ---------- skeleton additions ---------- */
-.p-kiri .ki-term { margin-bottom: clamp(2rem, 5vw, 3.5rem); }
-.p-kiri .ki-notes { margin-top: 1rem; }
-.p-kiri .ki-notes > summary { cursor: pointer; color: #8fc4ff; margin-bottom: .6rem; }
-.p-kiri .ki-notes > summary:focus-visible { outline: 2px dashed var(--amber); outline-offset: 3px; }
-.p-kiri .ki-links { padding: 0 clamp(1rem, 4vw, 3rem) clamp(3rem, 7vw, 5rem); max-width: 1040px; margin: 0 auto; }
-.p-kiri .ki-gh { margin-top: 0; }
-.p-kiri .ki-video { padding-bottom: clamp(2rem, 5vw, 3.5rem); }
-.p-kiri .ki-credit { font-size: 1rem; }
-.p-kiri .ki-bios-menu a, .p-kiri .ki-bios-keys > * { min-height: 1.6em; }
-@media (max-width: 720px) {
-  .p-kiri .ki-bios-menu a { padding: .3em 1rem; }
-  .p-kiri .ki-bios-keys { font-size: 1.3rem; }
+@media (max-width: 760px) {
+  .p-kiri .ki-hero { grid-template-columns: 1fr; min-height: 0; }
+  .p-kiri .ki-lede { grid-column: 1; grid-row: auto; margin-top: 1.4rem; }
+  .p-kiri .ki-strip { --col: 86vw; }
+  .p-kiri .ki-on .ki-call { min-height: 6.2rem; }
+  .p-kiri .ki-cols { grid-template-columns: 1fr; }
+  .p-kiri .ki-spec div { grid-template-columns: 6.5rem 1fr; }
 }

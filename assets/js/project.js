@@ -59,23 +59,58 @@
     done.push(() => { io.disconnect(); vids.forEach((v) => v.pause()); });
   }
 
-  // Kiri: the ThinkLight. Fn+PgUp keycaps (or the lamp itself in the photo) switch it; the room in the photo goes dark.
-  function lamp(root, done) {
-    const hero = root.querySelector(".ki-hero"), photo = root.querySelector(".ki-photo");
-    if (!hero || !photo) return;
-    const btns = root.querySelectorAll(".ki-fn, .ki-led");
-    const set = (on) => {
-      photo.classList.toggle("lamp-off", !on); hero.classList.toggle("lamp-off", !on);
-      btns.forEach((b) => b.setAttribute("aria-pressed", String(on)));
-      const w = root.querySelector(".ki-fn-l b"); if (w) w.textContent = on ? "on" : "off";
+  // Kiri: the pinned strip. The page scroll (window, or the case view's scroller) slides the windows sideways
+  // like Kiri slides its columns; the one nearest the middle gets the red focus ring and its callout.
+  function strip(root, done) {
+    const sec = root.querySelector(".ki-strip");
+    if (!sec || still.matches) return;
+    const track = sec.querySelector(".ki-track"), items = [...track.children], n = items.length;
+    const call = sec.querySelector(".ki-call"), cb = call.querySelector("b"), cs = call.querySelector("span");
+    const count = sec.querySelector(".ki-count");
+    let sc = sec.parentElement;
+    while (sc && sc !== document.body && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+    const win = !sc || sc === document.body;
+    const tgt = win ? window : sc;
+    sec.classList.add("ki-on");
+    let step = 0, cur = -1, want = 0, now = 0, raf = 0, tm = 0;
+    const measure = () => { if (!win) sec.style.setProperty("--vh", sc.clientHeight + "px"); const a = items[0].getBoundingClientRect(), b = items[1].getBoundingClientRect(); step = b.left - a.left; };
+    const focus = (i) => {
+      if (i === cur) return;
+      items.forEach((li, k) => li.classList.toggle("on", k === i));
+      const c = items[i].querySelector("figcaption");
+      if (cur < 0) { cb.textContent = c.querySelector("b").textContent; cs.innerHTML = c.querySelector("span").innerHTML; }
+      else {
+        call.classList.add("swap"); clearTimeout(tm);
+        tm = setTimeout(() => { cb.textContent = c.querySelector("b").textContent; cs.innerHTML = c.querySelector("span").innerHTML; call.classList.remove("swap"); }, 160);
+      }
+      if (count) count.textContent = String(i + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0");
+      cur = i;
     };
-    const flip = () => {
-      const fn = root.querySelector(".ki-fn");
-      if (fn) { fn.classList.add("press"); setTimeout(() => fn.classList.remove("press"), 120); }
-      set(photo.classList.contains("lamp-off"));
+    const read = () => {
+      const vh = win ? innerHeight : sc.clientHeight, top0 = win ? 0 : sc.getBoundingClientRect().top;
+      const r = sec.getBoundingClientRect();
+      want = Math.min(1, Math.max(0, (top0 - r.top) / Math.max(1, r.height - vh)));
     };
-    btns.forEach((b) => b.addEventListener("click", flip));
-    done.push(() => btns.forEach((b) => b.removeEventListener("click", flip)));
+    const draw = () => {
+      raf = 0;
+      now += (want - now) * 0.22;
+      if (Math.abs(want - now) < 0.0004) now = want; else raf = requestAnimationFrame(draw);
+      const f = now * (n - 1);                       // which window, as a fraction
+      sec.style.setProperty("--x", (-f * step).toFixed(2) + "px");
+      sec.style.setProperty("--p", now.toFixed(4));
+      focus(Math.round(f));
+    };
+    const kick = () => { read(); if (!raf) raf = requestAnimationFrame(draw); };
+    const resize = () => { measure(); kick(); };
+    measure(); read(); now = want; draw();
+    tgt.addEventListener("scroll", kick, { passive: true });
+    addEventListener("resize", resize, { passive: true });
+    const ro = win ? null : new ResizeObserver(resize); if (ro) ro.observe(sc);   // the overlay grows in after mount
+    done.push(() => {
+      tgt.removeEventListener("scroll", kick); removeEventListener("resize", resize); if (ro) ro.disconnect(); sec.style.removeProperty("--vh");
+      cancelAnimationFrame(raf); clearTimeout(tm); sec.classList.remove("ki-on");
+      items.forEach((li) => li.classList.remove("on")); sec.style.removeProperty("--x"); sec.style.removeProperty("--p");
+    });
   }
 
   function mount(root) {
@@ -83,7 +118,7 @@
     const done = [];
     quads(root, done);
     clips(root, done);
-    lamp(root, done);
+    strip(root, done);
     root.classList.add("pj-js");
     live.set(root, done);
   }
