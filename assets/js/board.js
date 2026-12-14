@@ -80,7 +80,7 @@ const PAINT = {
     g.restore();
   },
   // a real screenshot: Bomberdamn (2023), my first published game
-  learn: (g, w, h, I) => { g.imageSmoothingEnabled = false; cover(g, I.learn, w, h, 0.3, 0.35, 1.3); },
+  learn: (g, w, h, I) => { g.imageSmoothingEnabled = false; cover(g, I.learn, w, h, 0.5, 0.5, 1); },
   // a tiny Notepad window: the patches.log from linux.html, with the KDE logo and "merged"
   merged: (g, w, h, I) => {
     const u = h / 100;
@@ -213,7 +213,7 @@ async function start(host) {
   ]);
   const [gltf, I] = await Promise.all([
     gltfLoader().loadAsync(A('3d/models/corkboard_icevanilla.glb')),
-    Promise.all([['me', 'img/me-drawing.webp'], ['playdate', 'img/playdate.webp'], ['guitar', 'img/guitar.webp'], ['tux', 'img/icons/tux.png'], ['kde', 'img/icons/kde.png'], ['learn', 'img/learn/bomberdamn-2023.webp']]
+    Promise.all([['me', 'img/me-drawing.webp'], ['playdate', 'img/playdate.webp'], ['guitar', 'img/guitar.webp'], ['tux', 'img/icons/tux.png'], ['kde', 'img/icons/kde.png'], ['learn', 'img/learn/fireball-2022.webp']]
       .map(([k, s]) => load(s).then((im) => [k, im]))).then(Object.fromEntries),
     fontsReady,
   ]);
