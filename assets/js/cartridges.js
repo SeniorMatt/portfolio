@@ -74,7 +74,8 @@ async function init() {
   const DX = 1.02, DY = 1.18, TILT = 0.5;
   const px = new Float32Array(N), py = new Float32Array(N), jit = new Float32Array(N);
   const near = new Float32Array(N), cur = new Float32Array(N), t0 = new Float32Array(N);   // lift target / now, entrance start
-  const vel = new Float32Array(N), pend = new Float32Array(N), due = new Float64Array(N), imp = new Float32Array(N);    // spring speed; wave: next target + when it arrives
+  const vel = new Float32Array(N);    // spring speed
+  let act = false, cx = 0, cy = 0;     // cursor on the grid plane (group space) while it is over the field
   let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
   function layout() {
     COLS = PHONE.matches ? 5 : 10; ROWS = Math.ceil(N / COLS);
@@ -127,10 +128,13 @@ async function init() {
     let busy = false;
     const dt = Math.min(3, Math.max(0.25, last ? (now - last) / 16.67 : 1)); last = now;
     for (let i = 0; i < N; i++) {
-      if (due[i]) { if (now >= due[i]) { near[i] = pend[i]; if (!STILL) vel[i] += imp[i]; imp[i] = 0; due[i] = 0; } busy = true; }
+      // the lift is a smooth hill under the cursor: it follows the pointer and nothing piles up, however long it moves
+      const dx = (px[i] - cx) / DX, dy = (py[i] - cy) / DY * 1.15, d = Math.sqrt(dx * dx + dy * dy);
+      near[i] = !act ? 0 : i === hov ? 1 : 0.55 * Math.exp(-(d * d) / 3);
       if (STILL) { cur[i] = near[i]; vel[i] = 0; continue; }
-      // a soft spring: overshoots a little, then settles
-      for (let k = 0; k < 2; k++) { const a = (near[i] - cur[i]) * 0.085 - vel[i] * 0.24; vel[i] += a * dt / 2; cur[i] += vel[i] * dt / 2; }
+      // a soft spring per cart; farther carts are a bit slower, so the hill rolls through the grid like a wave
+      const kk = 0.13 / (1 + 0.25 * d), cc = 2 * Math.sqrt(kk) * 0.62;
+      for (let k = 0; k < 2; k++) { const a = (near[i] - cur[i]) * kk - vel[i] * cc; vel[i] += a * dt / 2; cur[i] += vel[i] * dt / 2; }
       if (Math.abs(near[i] - cur[i]) > 0.002 || Math.abs(vel[i]) > 0.002) busy = true; else { cur[i] = near[i]; vel[i] = 0; }
     }
     if (!busy) last = 0;
@@ -144,19 +148,9 @@ async function init() {
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let hov = -1, tapped = -1;
   function setHover(i) {
+    kick();
     if (i === hov) return;
-    const o = i >= 0 ? i : hov, now = performance.now();
     hov = i;
-    if (o >= 0) {   // a wave: the hovered one jumps up, its neighbours follow a moment later, ring by ring
-      const oc = o % COLS, or = Math.floor(o / COLS);
-      for (let j = 0; j < N; j++) {
-        const dc = (j % COLS) - oc, dr = (Math.floor(j / COLS) - or) * 1.15, d = Math.sqrt(dc * dc + dr * dr);
-        pend[j] = i < 0 ? 0 : j === i ? 1 : 0.6 * Math.exp(-(d * d) / 4);
-        // plus a ripple: every cart gets a kick when the ring reaches it, bobs up and settles back
-        imp[j] = i < 0 || j === i ? 0 : 0.3 * Math.exp(-d / 6);
-        due[j] = now + d * 55 + 0.01;
-      }
-    }
     const a = i >= 0 ? links[i] : null;
     tag.hidden = !a; if (a) tag.textContent = a.querySelector('img')?.alt || a.querySelector('.tag')?.textContent || '';
     cv.style.cursor = a ? 'pointer' : '';
@@ -172,28 +166,30 @@ async function init() {
     const r = cv.getBoundingClientRect();
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, cam);
+    // where the cursor meets the flat grid plane: this drives the hill, and picks the cell under it
+    const lr = ray.ray.clone().applyMatrix4(tmpM.copy(group.matrixWorld).invert());
+    const t = Math.abs(lr.direction.z) < 1e-6 ? -1 : -lr.origin.z / lr.direction.z;
+    act = t >= 0; if (act) { cx = lr.origin.x + lr.direction.x * t; cy = lr.origin.y + lr.direction.y * t; }
     // keep the lifted one while the cursor is still on it, otherwise read the cell under the cursor from the flat
     // grid (not from the moving carts, which made the hover flicker on and off as they rose)
     if (hov >= 0 && ray.intersectObject(mesh, false).some((h) => h.instanceId === hov)) return hov;
-    const lr = ray.ray.clone().applyMatrix4(tmpM.copy(group.matrixWorld).invert());
-    if (Math.abs(lr.direction.z) < 1e-6) return -1;
-    const t = -lr.origin.z / lr.direction.z; if (t < 0) return -1;
-    const x = lr.origin.x + lr.direction.x * t, y = lr.origin.y + lr.direction.y * t;
+    if (!act) return -1;
+    const x = cx, y = cy;
     const c = Math.round(x / DX + (COLS - 1) / 2), rw = Math.round((ROWS - 1) / 2 - y / DY), j = rw * COLS + c;
     if (c < 0 || c >= COLS || rw < 0 || j >= N) return -1;
     return Math.abs(x - px[j]) < DX * 0.5 && Math.abs(y - py[j]) < DY * 0.55 ? j : -1;
   }
   cv.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') setHover(pick(e)); });
-  cv.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') setHover(-1); });
+  cv.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') { act = false; setHover(-1); } });
   cv.addEventListener('click', (e) => {
     const i = pick(e);
-    if (i < 0) { setHover(-1); tapped = -1; return; }
+    if (i < 0) { if (e.pointerType === 'touch') act = false; setHover(-1); tapped = -1; return; }
     if (e.pointerType === 'touch' || matchMedia('(hover: none)').matches) {
       if (tapped !== i) { tapped = i; setHover(i); return; }   // first tap pulls it out, the second opens it
     }
     window.open(links[i].href, '_blank', 'noopener');
   });
-  links.forEach((a, i) => { a.addEventListener('focus', () => setHover(i)); a.addEventListener('blur', () => setHover(-1)); });
+  links.forEach((a, i) => { a.addEventListener('focus', () => { act = true; cx = px[i]; cy = py[i]; setHover(i); }); a.addEventListener('blur', () => { act = false; setHover(-1); }); });
 
   layout(); document.documentElement.classList.add('carts-on');
   const refit = () => { if (frame()) { place(performance.now()); renderer.render(scene, cam); kick(); } };
