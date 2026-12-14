@@ -436,12 +436,7 @@ window.AsciiRing = (host, opt = {}) => {
     each("#about-me .pd-wrap .hand, #about-me .guitar-wrap .hand", (el) => play(el, [{ opacity: 0, scale: 1.2, rotate: "-6deg", offset: 0 }, { opacity: 1, offset: 0.2 }], { trigger: el.parentElement, win: [0.4, 1], steps: 8 }));
     // the Windows 95 window (~/matthew/path) pops up and installs itself: installer.js
 
-    // How I learned: the notebook fills in, and every entry is slapped in from its own side
-    each("#learning .ln-kind", (el) => slap(-60, 0, -2)(el));
-    each("#learning .ln-title", cutIn);
-    each("#learning .ln-deck, #learning .ln-what", (el) => slap(0, 22, 0.6)(el));
-    each("#learning .ln-facts > div", (el, k) => slap(0, -20, k % 2 ? 2 : -2)(el));
-    each("#learning .ln-card", (el) => slap(odd(el) ? -64 : 64, 18, odd(el) ? -1.6 : 1.6)(el));
+    // How I learned: its own scroll scene lives in case.js
 
     // Linux world: the penguin flops in, the heading is cut, the text follows (the numbers line is left alone)
     each("#linux .lx-tux", (el) => slap(-90, -40, -16)(el));

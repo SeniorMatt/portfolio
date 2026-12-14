@@ -16,12 +16,12 @@
 <link rel="stylesheet" href="assets/css/motion.css?v=3">
 <link rel="stylesheet" href="assets/css/caseview.css?v=3">
 <script src="assets/js/scrub.js?v=2"></script>
-<script src="assets/js/motion.js?v=2"></script>
+<script src="assets/js/motion.js?v=3"></script>
 <link rel="stylesheet" href="assets/css/pixel.css">
 <link rel="stylesheet" href="assets/css/about.css">
 <link rel="stylesheet" href="assets/css/win95.css">
 <link rel="stylesheet" href="assets/css/board.css">
-<link rel="stylesheet" href="assets/css/case.css">
+<link rel="stylesheet" href="assets/css/case.css?v=2">
 <link rel="stylesheet" href="assets/css/loves.css">
 <link rel="stylesheet" href="assets/css/discs.css">
 <link rel="stylesheet" href="assets/css/tree.css">
@@ -238,15 +238,26 @@
   </div>
 </section>
 
-<!-- HOW I LEARNED: read right on the page, a school notebook (case.css, case.js plays the clips when they are in view) -->
+<!-- HOW I LEARNED: Y2K catalogue. Scroll up from the sky into space (case.css; case.js drives the scene and plays the clips in view) -->
 <section id="learning" class="case-learn" aria-labelledby="ln-title">
+  <div class="ln-sky">
+    <div class="ln-stage">
+      <img class="ln-cloud" src="assets/img/learn/sky.webp" alt="" width="1024" height="683" loading="lazy" decoding="async">
+      <div class="ln-deep" aria-hidden="true"></div>
+      <img class="ln-earth" src="assets/img/learn/earth.webp" alt="" width="893" height="900" loading="lazy" decoding="async">
+      <img class="ln-astro" src="assets/img/learn/astronaut.webp" alt="" width="563" height="640" loading="lazy" decoding="async">
+      <div class="ln-head">
+        <p class="ln-kind">Unity · C# · 2022–2025</p>
+        <h2 id="ln-title" class="ln-title">How I learned</h2>
+      </div>
+      <p class="ln-deck">Three years of private lessons, one small game at a time.</p>
+      <p class="ln-credit">Photos: NASA. Bruce McCandless II, 1984 · Earth from Apollo 17, 1972</p>
+    </div>
+  </div>
   <div class="ln-in">
-    <p class="ln-kind">Unity · C# · 2022–2025</p>
-    <h2 id="ln-title" class="ln-title">How I learned</h2>
-    <p class="ln-deck">Three years of private lessons, one small game at a time.</p>
     <p class="ln-what">My private Unity teacher taught me game programming over voice calls, and I did homework between lessons. I started with a first-person shooter and a small platformer. By 2025 I was writing my own architecture patterns, and then I moved to Godot. These are the clips I made along the way, in order.</p>
-    <div class="ln-path"><!-- moved here from the ~/matthew/path window; a full redesign comes later -->
-      <h3 id="path-h">How I got to Godot</h3>
+    <div class="ln-path">
+      <h3 id="path-h">How I got to Godot <span>the lineup</span></h3>
       <ol class="lvls" aria-labelledby="path-h">
         <li><span class="ico"><img src="assets/img/icons/scratch.png" alt="" width="60" height="64"></span><span class="nm"><b>Scratch</b><small>Level 1</small></span><span class="what">Where it started. Blocks, a cat, and my first little games.</span></li>
         <li><span class="ico"><img src="assets/img/icons/minecraft.png" alt="" width="52" height="62"></span><span class="nm"><b>Minecraft mods</b><small>Level 2</small></span><span class="what">My first time changing a real game.</span></li>
@@ -476,7 +487,7 @@
 <script src="assets/js/fx.js" defer></script>
 <script src="assets/js/pixel.js" defer></script>
 <script src="assets/js/caseview.js?v=4" defer></script>
-<script src="assets/js/case.js" defer></script>
+<script src="assets/js/case.js?v=2" defer></script>
 <script src="assets/js/stats.js" defer></script>
 <script src="assets/js/installer.js" defer></script>
 <script src="assets/js/transitions.js" defer></script>

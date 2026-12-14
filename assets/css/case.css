@@ -1,49 +1,97 @@
-/* The "How I learned" notebook, read inline on index.html (inside the case file). A school-notebook blue cover with
-   cards on a real scan of lined paper (assets/img/craft/note-lined.webp). Scoped under .case-learn. */
+/* "How I learned" on index.html, as a Y2K catalogue (refs/how-i-learned: the skydiver sky, "are we alone?",
+   the phone lineup, the product catalogue). You scroll up out of a real sky into space: a NASA astronaut drifts by
+   and the Earth rises (case.js). Below it the lineup and the catalogue pages. Scoped under .case-learn. */
+@font-face { font-family: "Y2K Jost"; src: url(../fonts/jost.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
 .case-learn {
-  --cover: #2f4d6e; --ink: #1d1a16; --red: #a8281a; --cream: #f4ead8;
-  background: var(--cover); color: var(--cream); font: 400 1.125rem/1.6 var(--body); padding: clamp(2.5rem, 6vw, 5rem) 0;
+  --navy: #0b1e5b; --teal: #00a3a6; --acid: #e8f03c; --silver: #c9ccd1; --ink: #0b1e5b;
+  --jost: "Y2K Jost", "Futura", "Century Gothic", sans-serif;
+  background: var(--navy); color: #fff; font: 400 1.125rem/1.6 var(--jost);
 }
-.case-learn .ln-in { max-width: 1100px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); }
-.case-learn .ln-kind { font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .14em; color: #f2c9a0; }
-.case-learn .ln-title { margin: 1rem 0 .8rem; font: italic 800 clamp(3rem, 9vw, 7rem)/.92 var(--body); letter-spacing: -.035em; }
-.case-learn .ln-deck { font: italic 400 clamp(1.3rem, 2.6vw, 2rem)/1.25 var(--body); max-width: 26em; }
-.case-learn .ln-what { margin-top: 1.6rem; max-width: 62ch; font-size: 1.25rem; }
-.case-learn .ln-facts { margin: clamp(1.5rem, 3vw, 2.2rem) 0 clamp(2rem, 5vw, 3.5rem); }
-.case-learn .ln-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.5rem; }
-.case-learn .ln-facts div { border-top: 3px solid var(--cream); padding-top: .5rem; }
-.case-learn .ln-facts dt { font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .1em; color: #f2c9a0; margin-bottom: .35rem; }
-.case-learn .ln-facts dd { font: 600 1.15rem/1.25 var(--display); }
+.case-learn .ln-in { max-width: 1160px; margin: 0 auto; padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 4vw, 3rem) clamp(3rem, 7vw, 5.5rem); }
 
+/* --- the sky, then space --- */
+.case-learn .ln-sky { position: relative; }
+.case-learn .ln-stage { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #01030c; isolation: isolate; }
+.case-learn .ln-cloud { position: absolute; left: 0; top: 0; width: 100%; height: 115%; object-fit: cover; object-position: 50% 30%; will-change: transform, opacity; }
+.case-learn .ln-deep { position: absolute; inset: -100% 0 0; background: linear-gradient(#01030c 0 55%, #041038 75%, rgba(11, 30, 91, 0)); transform: translateY(-60%); will-change: transform; }
+.case-learn .ln-earth { position: absolute; left: 50%; bottom: 0; width: min(118vw, 1250px); height: auto; translate: -50% 0; transform: translateY(110%); will-change: transform; }
+.case-learn .ln-astro { position: absolute; left: 0; top: 0; width: clamp(170px, 27vw, 400px); height: auto; transform: translate(58vw, 38vh) rotate(-24deg) scale(.62); transform-origin: 50% 50%; will-change: transform; }
+.case-learn .ln-head { position: absolute; left: clamp(1rem, 4vw, 3rem); right: clamp(1rem, 4vw, 3rem); top: clamp(4.5rem, 11vh, 8rem); will-change: transform; }
+.case-learn .ln-kind { margin: 0 0 .6rem; font: 400 .9rem/1 var(--mono); text-transform: uppercase; letter-spacing: .16em; color: #fff; }
+.case-learn .ln-title { margin: 0; font: 800 clamp(3.6rem, 13vw, 12rem)/.86 var(--jost); letter-spacing: -.045em; color: #000; }
+.case-learn .ln-deck { position: absolute; left: clamp(1rem, 4vw, 3rem); top: 38%; max-width: 12em; margin: 0; font: 700 clamp(1.7rem, 3.6vw, 3.2rem)/1.05 var(--jost); letter-spacing: -.02em; color: var(--navy); }
+.case-learn .ln-credit { position: absolute; right: clamp(1rem, 4vw, 3rem); bottom: 1rem; margin: 0; font: 400 .72rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .75); text-align: right; }
+.mo .case-learn .ln-sky { height: 270vh; }
+.mo .case-learn .ln-stage { position: sticky; top: 0; }
+.mo .case-learn .ln-deck { color: #fff; opacity: 0; }
+.mo .case-learn .ln-credit { opacity: 0; }
+@media (max-width: 700px) {
+  .mo .case-learn .ln-sky { height: 220vh; }
+  .case-learn .ln-deck { top: 34%; max-width: 8.5em; }
+  .case-learn .ln-astro { width: 46vw; }
+}
 
-/* paper cards: the real scan, stretched to the card */
-.case-learn .ln-time { display: grid; gap: clamp(1.2rem, 3vw, 2rem); }
+/* --- the words and the facts, on navy --- */
+.case-learn .ln-what { margin: 0; max-width: 40em; font: 400 clamp(1.2rem, 1.9vw, 1.45rem)/1.5 var(--jost); }
+.case-learn .ln-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.5rem; margin: clamp(1.8rem, 3vw, 2.6rem) 0 clamp(2.5rem, 5vw, 4rem); }
+.case-learn .ln-facts div { border-top: 2px solid var(--teal); padding-top: .6rem; }
+.case-learn .ln-facts dt { margin-bottom: .4rem; font: 400 .8rem/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--acid); }
+.case-learn .ln-facts dd { margin: 0; font: 600 1.15rem/1.25 var(--jost); }
+
+/* --- the lineup: four "models" on a white sheet; the one you are on gets the starburst --- */
+.case-learn .ln-path { margin: clamp(2.5rem, 6vw, 4.5rem) 0; padding: clamp(1.4rem, 3vw, 2.4rem); background: #fff; color: var(--ink); }
+.case-learn .ln-path h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem; margin: 0 0 clamp(1.2rem, 3vw, 2rem); padding-bottom: .7rem; border-bottom: 2px solid var(--ink); font: 800 clamp(1.6rem, 3.4vw, 2.6rem)/1 var(--jost); letter-spacing: -.03em; }
+.case-learn .ln-path h3 span { align-self: flex-end; font: 400 .8rem/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--teal); }
+.case-learn .lvls { --rot: 0deg; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
+.case-learn .lvls li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .5rem; }
+.case-learn .lvls .ico { position: relative; display: grid; place-items: center; width: 140px; height: 140px; }
+.case-learn .lvls .ico::before { content: ""; position: absolute; inset: 0; z-index: 0; background: var(--acid); clip-path: polygon(50.0% 0.0%, 58.5% 13.0%, 71.7% 5.0%, 73.7% 20.3%, 89.1% 18.8%, 84.2% 33.5%, 98.7% 38.9%, 88.0% 50.0%, 98.7% 61.1%, 84.2% 66.5%, 89.1% 81.2%, 73.7% 79.7%, 71.7% 95.0%, 58.5% 87.0%, 50.0% 100.0%, 41.5% 87.0%, 28.3% 95.0%, 26.3% 79.7%, 10.9% 81.2%, 15.8% 66.5%, 1.3% 61.1%, 12.0% 50.0%, 1.3% 38.9%, 15.8% 33.5%, 10.9% 18.8%, 26.3% 20.3%, 28.3% 5.0%, 41.5% 13.0%); transform: rotate(var(--rot)) scale(0); transition: transform .22s steps(4, end); }
+.case-learn .lvls li.on .ico::before { transform: rotate(var(--rot)) scale(1); }
+.case-learn .lvls .ico img { position: relative; z-index: 1; width: auto; height: 78px; image-rendering: pixelated; }
+.case-learn .lvls .nm { display: flex; flex-direction: column; gap: .2rem; }
+.case-learn .lvls .nm b { font: 700 1.3rem/1.1 var(--jost); }
+.case-learn .lvls .nm small { font: 400 .78rem/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: var(--teal); }
+.case-learn .lvls .what { max-width: 18em; font-size: 1rem; line-height: 1.4; color: #2b3550; }
+.case-learn .lvls li.now .nm small::after { content: " · now"; color: var(--ink); }
+@media (max-width: 760px) {
+  .case-learn .lvls { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .case-learn .lvls li { flex-direction: row; text-align: left; gap: 1rem; }
+  .case-learn .lvls .ico { flex: none; width: 96px; height: 96px; }
+  .case-learn .lvls .ico img { height: 56px; }
+  .case-learn .lvls .nm { min-width: 7.5rem; }
+}
+
+/* --- the catalogue: one white page per entry, numbered like a folio --- */
+.case-learn .ln-time, .case-learn .ln-time-small { list-style: none; margin: 0; padding: 0; }
+.case-learn .ln-time { display: grid; gap: clamp(1.4rem, 3vw, 2.2rem); counter-reset: folio; }
 .case-learn .ln-card {
-  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem 2rem; align-items: center; color: var(--ink);
-  padding: clamp(2.4rem, 4vw, 3.2rem) clamp(1.2rem, 3vw, 2.2rem) clamp(1.4rem, 3vw, 2rem) clamp(2.8rem, 7vw, 4.6rem);
-  background: url(../img/craft/note-lined.webp) center / 100% 100% no-repeat; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35));
+  position: relative; counter-increment: folio; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem 2.5rem; align-items: center;
+  padding: clamp(4rem, 6.5vw, 5.4rem) clamp(1.2rem, 3vw, 2.6rem) clamp(1.4rem, 3vw, 2.4rem); background: #fff; color: var(--ink); overflow: hidden;
 }
+.case-learn .ln-card::before { content: counter(folio, decimal-leading-zero); position: absolute; right: clamp(.8rem, 2vw, 1.6rem); top: .5rem; font: 800 clamp(2.4rem, 4.4vw, 3.8rem)/1 var(--jost); letter-spacing: -.05em; color: var(--silver); }
+.case-learn .ln-card::after { content: "How I learned · 2022–2025"; position: absolute; left: clamp(1.2rem, 3vw, 2.6rem); top: 1.2rem; font: 400 .72rem/1 var(--mono); text-transform: uppercase; letter-spacing: .14em; color: #8f949c; }
 .case-learn .ln-card-flat { grid-template-columns: minmax(0, 1fr); }
 .case-learn .ln-card:nth-child(even) .ln-medias { order: -1; }
+.case-learn .ln-text, .case-learn .ln-medias { position: relative; z-index: 1; }
 .case-learn .ln-card-flat .ln-text { max-width: 62ch; }
-.case-learn .ln-date { font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .12em; color: var(--red); }
-.case-learn .ln-card h3 { margin: .5rem 0 .6rem; font: italic 800 clamp(1.6rem, 3vw, 2.2rem)/1.05 var(--body); letter-spacing: -.02em; }
-.case-learn .ln-card p:not(.ln-date) { font-size: 1.125rem; line-height: 1.55; max-width: 60ch; }
+.case-learn .ln-date { display: inline-block; margin: 0; padding: .35rem .6rem; background: var(--teal); color: #fff; font: 400 .8rem/1 var(--mono); text-transform: uppercase; letter-spacing: .12em; }
+.case-learn .ln-card h3 { margin: .8rem 0 .6rem; font: 800 clamp(1.7rem, 3.2vw, 2.5rem)/1 var(--jost); letter-spacing: -.03em; }
+.case-learn .ln-card p:not(.ln-date) { margin: 0; max-width: 60ch; font-size: 1.1rem; line-height: 1.55; color: #1d2740; }
+.case-learn .ln-medias { display: grid; gap: .9rem; }
 .case-learn .ln-media { margin: 0; }
-.case-learn .ln-media img, .case-learn .ln-media video { width: 100%; height: auto; background: #111; border: 1px solid var(--ink); }
-.case-learn .ln-media figcaption { margin-top: .4rem; font: italic 400 1rem/1.35 var(--body); }
+.case-learn .ln-media video { display: block; width: 100%; height: auto; background: #111; border: 1px solid var(--silver); image-rendering: pixelated; }
+.case-learn .ln-media figcaption { margin-top: .45rem; font: 400 .78rem/1.4 var(--mono); color: #5c6478; }
+.case-learn .ln-card .ln-cta { margin-top: 1.2rem; }
+.case-learn .ln-btn { display: inline-flex; gap: .8em; align-items: center; min-height: 48px; padding: 1em 1.5em; background: var(--acid); color: var(--navy); text-decoration: none; font: 700 1rem/1 var(--jost); text-transform: uppercase; letter-spacing: .1em; }
+.case-learn .ln-btn:hover, .case-learn .ln-btn:focus-visible { background: var(--navy); color: var(--acid); }
 
-/* the rest of the notes */
+/* --- the rest of the notes --- */
 .case-learn .ln-notes { margin-top: clamp(1.5rem, 3vw, 2.2rem); max-width: 56rem; }
-.case-learn .ln-notes > summary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.2rem; cursor: pointer; background: var(--cream); color: var(--ink); font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .1em; }
-.case-learn .ln-time-small { margin-top: 1.4rem; gap: 1rem; }
-.case-learn .ln-time-small li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem; padding-bottom: 1rem; border-bottom: 1px dashed rgba(244, 234, 216, .5); }
-.case-learn .ln-notes b { font: 700 1rem/1.4 var(--display); text-transform: uppercase; letter-spacing: .08em; color: #f2c9a0; }
-.case-learn .ln-time-small p { max-width: 62ch; }
-
-.case-learn .ln-cta { margin-top: 1.2rem; }
-.case-learn .ln-btn { display: inline-flex; gap: .8em; align-items: center; min-height: 48px; padding: 1em 1.5em; background: var(--cream); color: var(--ink); text-decoration: none; font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .14em; }
-.case-learn .ln-btn:hover, .case-learn .ln-btn:focus-visible { background: #f2c9a0; }
+.case-learn .ln-notes > summary { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.2rem; cursor: pointer; background: var(--acid); color: var(--navy); font: 700 1rem/1 var(--jost); text-transform: uppercase; letter-spacing: .1em; }
+.case-learn .ln-time-small { display: grid; gap: 1rem; margin-top: 1.4rem; }
+.case-learn .ln-time-small li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(201, 204, 209, .35); }
+.case-learn .ln-notes b { font: 400 .85rem/1.5 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--acid); }
+.case-learn .ln-time-small p { margin: 0; max-width: 62ch; }
 
 @media (max-width: 860px) {
   .case-learn .ln-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -51,14 +99,6 @@
   .case-learn .ln-card:nth-child(even) .ln-medias { order: 0; }
   .case-learn .ln-time-small li { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
 }
-.case-learn .ln-medias { display: grid; gap: .9rem; }
-.case-learn .ln-medias.ln-pair { grid-template-columns: minmax(0, 1fr); }
-.case-learn .ln-card h3 { font-family: var(--body); }
-.case-learn .ln-time, .case-learn .ln-time-small { list-style: none; margin: 0; padding: 0; }
-.case-learn .ln-time-small { margin-top: 1.4rem; display: grid; }
-.case-learn .ln-card p:not(.ln-date) { margin: 0; }
-.case-learn .ln-card .ln-cta { margin-top: 1rem; }
-.case-learn .ln-media video { image-rendering: pixelated; }
 
 /* Linux world teaser (index.html) */
 .linux-tease { display: grid; grid-template-columns: auto minmax(0, 40rem); gap: 1.5rem clamp(1.5rem, 4vw, 3rem); align-items: center; justify-content: center; padding-top: clamp(3rem, 7vw, 5rem); padding-bottom: clamp(3rem, 7vw, 5rem); }
@@ -69,17 +109,3 @@
 .linux-tease .lx-nums span { padding: .3rem .7rem; border: 2px solid currentColor; font: 700 .95rem/1.2 var(--mono); }
 .linux-tease .lx-link { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
 @media (max-width: 600px) { .linux-tease { grid-template-columns: minmax(0, 1fr); } }
-
-/* ===== TEMP (to be redesigned): "How I got to Godot" level row, moved here from the ~/matthew/path window ===== */
-.case-learn .ln-path { margin: clamp(1.5rem, 3vw, 2.2rem) 0; }
-.case-learn .ln-path h3 { margin: 0 0 1rem; font: 700 1rem/1 var(--display); text-transform: uppercase; letter-spacing: .1em; color: #f2c9a0; }
-.case-learn .lvls { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-.case-learn .lvls li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .4rem; padding: .8rem .6rem; border-top: 3px solid var(--cream); }
-.case-learn .lvls .ico { display: grid; place-items: center; height: 70px; }
-.case-learn .lvls .ico img { max-height: 64px; width: auto; image-rendering: pixelated; }
-.case-learn .lvls .nm { display: flex; flex-direction: column; }
-.case-learn .lvls .nm small { color: #f2c9a0; font-size: .85rem; }
-.case-learn .lvls .what { font-size: 1rem; line-height: 1.35; }
-.case-learn .lvls li.now { background: rgba(244, 234, 216, .12); }
-@media (max-width: 700px) { .case-learn .lvls { grid-template-columns: minmax(0, 1fr); } .case-learn .lvls li { flex-direction: row; text-align: left; } .case-learn .lvls .nm { align-items: flex-start; min-width: 6.5rem; } }
-/* ===== end TEMP ===== */
