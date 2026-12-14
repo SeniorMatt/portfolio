@@ -8,7 +8,7 @@
 <title>Platformer · Matthew P.</title>
 <meta name="description" content="Platformer: A 3D platformer test in the spirit of Mario.">
 <link rel="stylesheet" href="../assets/css/project.css?v=3">
-<link rel="stylesheet" href="../assets/css/p-platformer.css?v=6">
+<link rel="stylesheet" href="../assets/css/p-platformer.css?v=7">
 <link rel="stylesheet" href="../assets/css/ps1.css">
 </head>
 <body class="pp" data-page="platformer">
@@ -24,6 +24,7 @@
 
 <main class="projpage p-platformer" data-vibe="A">
   <!-- Photos: "impressive clouds 3" by lisafree54 (Flickr 27796294712) and grass-a (Flickr 2369385977), both CC0 via Openverse; see assets/img/CREDITS.txt -->
+  <div class="pf-run">
   <section class="pf-field" aria-labelledby="pf-title">
     <img class="pf-sky" src="../assets/img/proj/plat-sky.webp" alt="" width="1024" height="683">
     <img class="pf-hill" src="../assets/img/proj/plat-hill.webp" alt="" width="1024" height="959">
@@ -43,6 +44,7 @@
     </div>
 
   </section>
+  </div>
 
 
   <dl class="pf-facts" aria-label="Facts">
@@ -73,7 +75,7 @@
         <title id="pf-dg-t">The nine states. On the grass: Crouch, Idle and Walk. In the sky: Jump, Double jump, Fall, Wall, Strike and Dash. Idle jumps into Jump; Crouch jumps into a long jump or backflip. Jump goes to Double jump or Fall. Fall lands back in Idle, grabs a Wall, or slams into a Strike. From the Wall you wall-jump. Dash works from anywhere and ends in Fall.</title>
         <defs>
           <marker id="pf-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#fff"/></marker>
-          <linearGradient id="pf-sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fd0"/><stop offset=".75" stop-color="#a7cff4"/></linearGradient>
+          <linearGradient id="pf-sky-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fd0"/><stop offset=".75" stop-color="#4f8fe0"/></linearGradient>
         </defs>
         <rect width="960" height="520" rx="14" fill="url(#pf-sky-g)"/>
         <path d="M0 404C180 386 330 380 480 392S790 404 960 384V506a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" fill="#4f8f2c"/>
@@ -557,7 +559,7 @@
 <div class="ps1 ipod3d" data-model="ipod" aria-hidden="true"></div>
 
 <script src="../assets/js/main.js" defer></script>
-<script src="../assets/js/project.js?v=4" defer></script>
+<script src="../assets/js/project.js?v=5" defer></script>
 <script src="../assets/js/stats.js" defer></script>
 <script type="module" src="../assets/js/ps1.js"></script>
 </body>

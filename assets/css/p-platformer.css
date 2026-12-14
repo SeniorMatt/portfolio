@@ -191,3 +191,10 @@
   .p-platformer .pf-text { margin-bottom: 7rem; }
   .p-platformer .pf-pad { width: 200px; justify-self: end; }
 }
+
+/* the walk up to the screen (project.js dolly): the field holds still while the scroll brings the video up close */
+.p-platformer { overflow: clip; }
+.p-platformer .pf-run.dl-on { height: calc(var(--vh, 100svh) * 2.1); }
+.p-platformer .pf-run.dl-on .pf-field { position: sticky; top: 0; height: var(--vh, 100svh); min-height: 520px; aspect-ratio: auto; }
+.p-platformer .pf-run.dl-on .pf-screen { left: calc(50% - clamp(280px, 34%, 560px) / 2); transform: none; transform-origin: 50% 50%; will-change: transform; z-index: 3; }
+.p-platformer .pf-run.dl-on .pf-hill { transform-origin: 50% 100%; will-change: transform; }

@@ -114,12 +114,59 @@
     });
   }
 
+  // the scrolling box a page lives in: the window, or the case view's own scroller on the index
+  function scroller(el) {
+    let sc = el.parentElement;
+    while (sc && sc !== document.body && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+    return !sc || sc === document.body ? null : sc;
+  }
+  // Platformer: walk up to the screen on the grass. The field holds still (sticky in .pf-run) and the scroll
+  // brings the video from a small screen in the field to a big one in the middle; the title and the pad step aside.
+  function dolly(root, done) {
+    const run = root.querySelector(".pf-run");
+    if (!run || still.matches) return;
+    const field = run.querySelector(".pf-field"), scr = field.querySelector(".pf-screen"), text = field.querySelector(".pf-text"),
+      pad = field.querySelector(".pf-pad"), hill = field.querySelector(".pf-hill");
+    const sc = scroller(run), tgt = sc || window;
+    run.classList.add("dl-on");
+    let raf = 0, B = null;
+    const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const measure = () => {
+      run.style.setProperty("--vh", (sc ? sc.clientHeight : innerHeight) + "px");
+      scr.style.transform = "";
+      B = { fw: field.clientWidth, fh: field.clientHeight, x: scr.offsetLeft, y: scr.offsetTop, w: scr.offsetWidth, h: scr.offsetHeight };
+    };
+    const draw = () => {
+      raf = 0;
+      if (!B) measure();
+      const vh = sc ? sc.clientHeight : innerHeight, top = run.getBoundingClientRect().top - (sc ? sc.getBoundingClientRect().top : 0);
+      const p = Math.min(1, Math.max(0, -top / Math.max(1, run.offsetHeight - vh))), e = ease(Math.min(1, p / 0.8));
+      const want = Math.min(B.fw * 0.88, (B.fh * 0.84) * 16 / 9 + 12), s = 1 + (want / B.w - 1) * e;
+      const dx = (B.fw / 2 - (B.x + B.w / 2)) * e, dy = (B.fh / 2 - (B.y + B.h / 2)) * e;
+      scr.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(${s.toFixed(4)})`;
+      if (text) { text.style.opacity = Math.max(0, 1 - e * 1.5).toFixed(3); text.style.transform = `translateY(${(-50 * e).toFixed(1)}px)`; }
+      if (pad) pad.style.opacity = Math.max(0, 1 - e * 2).toFixed(3);
+      if (hill) hill.style.transform = `scale(${(1 + 0.14 * e).toFixed(4)})`;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    const resize = () => { B = null; kick(); };
+    tgt.addEventListener("scroll", kick, { passive: true });
+    addEventListener("resize", resize, { passive: true });
+    const ro = sc ? new ResizeObserver(resize) : null; if (ro) ro.observe(sc);
+    kick();
+    done.push(() => {
+      tgt.removeEventListener("scroll", kick); removeEventListener("resize", resize); if (ro) ro.disconnect(); cancelAnimationFrame(raf);
+      run.classList.remove("dl-on"); run.style.removeProperty("--vh");
+      for (const el of [scr, text, pad, hill]) if (el) { el.style.transform = ""; el.style.opacity = ""; }
+    });
+  }
   function mount(root) {
     if (!root || live.has(root)) return;
     const done = [];
     quads(root, done);
     clips(root, done);
     strip(root, done);
+    dolly(root, done);
     root.classList.add("pj-js");
     live.set(root, done);
   }
