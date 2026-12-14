@@ -22,6 +22,7 @@
   background: #0d130d; border: 2px solid #2d3a2d; border-radius: 999px; box-shadow: 0 3px 0 #000;
 }
 .cv.cv-on .cv-close { visibility: visible; }
+.cv.cv-panel .cv-close { display: none; }   /* the window closes with a click outside it, Esc or the browser's Back */
 .cv-close i { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; font-style: normal;
   background: #d8261c; color: #fff; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .3); font: 800 .95rem/1 "Bricolage", sans-serif; }
 .cv-close:hover, .cv-close:focus-visible { border-color: #9bf00b; outline: none; }

@@ -83,6 +83,24 @@
     }
     return pages.get(url);
   }
+  // every case page and its pictures load in the background soon after the site opens: nothing waits later
+  const keep = [];
+  async function preloadAll() {
+    const links = [...document.querySelectorAll(".shelf .cards a")].filter((a) => slugOf(a.getAttribute("href") || ""));
+    for (const a of links) {
+      const page = await getPage(a.getAttribute("href"));
+      if (!page || !page.main) continue;
+      const urls = new Set();
+      for (const n of page.main.querySelectorAll("img[src], video[poster], source[srcset], img[srcset]")) {
+        const u = n.getAttribute("src") || n.getAttribute("poster") || (n.getAttribute("srcset") || "").split(/[\s,]/)[0];
+        if (u && !u.startsWith("data:")) try { urls.add(new URL(u, page.url || location.href).href); } catch (e) {}
+      }
+      await Promise.all([...urls].map((u) => new Promise((done) => {
+        const i = new Image(); i.decoding = "async"; i.onload = i.onerror = () => done(); i.src = u; keep.push(i);
+      })));
+    }
+  }
+  addEventListener("load", () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => preloadAll().catch(() => {})), 1200), { once: true });
   async function fetchPage(url) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(res.status);
@@ -1096,6 +1114,79 @@
     return true;
   }
   const pullTf = (dx) => ({ rot: dx / innerWidth * 3, sc: 1 - Math.min(0.06, Math.abs(dx) / innerWidth * 0.15) });
+  // the window without the 3D: the page grows out of the case's box on the shelf and shrinks back into it
+  const GROW = 420, SHRINK = 340;
+  const outE = (u) => 1 - Math.pow(1 - u, 4), inOutE = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+  function boxSetup(el) {
+    const B = (cur.B = panelBox());
+    el.classList.add("cv-panel");
+    el.style.setProperty("--px", B.x + "px"); el.style.setProperty("--py", B.y + "px");
+  }
+  function startBox() {
+    const B = cur.B, r = cur.opts.rect ? cur.opts.rect() : null;
+    if (r && r.width > 8 && r.height > 8 && r.bottom !== 0) return r;
+    return { left: B.L + B.W * 0.4, top: B.T + B.H * 0.4, width: B.W * 0.2, height: B.H * 0.2 };
+  }
+  // the page fitted into box R (CSS px), its top-left corner as the transform origin
+  function fitTo(pe, R, B, k) {
+    const s = Math.min(R.width / B.W, R.height / B.H);
+    const x = R.left + (R.width - B.W * s) / 2 - B.L, y = R.top + (R.height - B.H * s) / 2 - B.T;
+    pe.style.transform = k >= 1 ? "" : `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  }
+  const lerpBox = (R, B, e) => ({ left: R.left + (B.L - R.left) * e, top: R.top + (B.T - R.top) * e,
+    width: R.width + (B.W - R.width) * e, height: R.height + (B.H - R.height) * e });
+  function tween(ms, ease, f, stop) {
+    return new Promise((done) => {
+      let t1 = 0;
+      const step = (now) => {
+        if (stop && stop()) return done(false);
+        if (!t1) t1 = now;
+        const u = clamp01((now - t1) / ms);
+        f(ease(u), u);
+        if (u < 1) requestAnimationFrame(step); else done(true);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  async function growOpen(el, pageP, href) {
+    const gone = () => !cur || cur.el !== el || cur.cut;
+    boxSetup(el);
+    cur.opening = true; cur.t = PM.at;
+    if (!cur.page) {
+      const page = await waiting(pageP);
+      if (gone()) return;
+      if (!cur.page) fill(page || errorPage(href));
+    }
+    const B = cur.B, R = startBox(), pe = pageEl();
+    pe.style.transition = "none"; pe.style.clipPath = ""; pe.style.transformOrigin = "0 0"; pe.style.willChange = "transform, opacity";
+    fitTo(pe, R, B, 0); pe.style.opacity = "0";
+    showPage(true);
+    await tween(GROW, outE, (e, u) => {
+      fitTo(pe, lerpBox(R, B, e), B, u);
+      pe.style.opacity = String(+Math.min(1, u * 5).toFixed(3));
+      dim(PM.dim * Math.min(1, u * 2));
+    }, gone);
+    if (gone()) return;
+    pe.style.transform = ""; pe.style.opacity = ""; pe.style.transformOrigin = ""; pe.style.willChange = "";
+    cur.opening = false; cur.opts.dimFrom = 0; cur.t = PM.at + PM.len; cur.quick = true;
+    pause(true);
+    cur.stats = report("open");
+    panelNav(el);
+    settle();
+  }
+  async function shrinkClose(o) {
+    const el = cur.el, pe = pageEl(), B = cur.B || panelBox();
+    pause(false);
+    for (const n of el.querySelectorAll(".cv-nav")) n.remove();
+    const R = startBox();
+    pe.style.transition = "none"; pe.style.transformOrigin = "0 0"; pe.style.willChange = "transform, opacity";
+    const d0 = parseFloat(cur.dim.style.opacity) || PM.dim;
+    await tween(SHRINK / (o.speed || 1), inOutE, (e, u) => {
+      fitTo(pe, lerpBox(R, B, 1 - e), B, 0);
+      pe.style.opacity = String(+(1 - ramp(u, 0.55, 1)).toFixed(3));
+      cur.dim.style.opacity = String(+(d0 * (1 - e)).toFixed(3));
+    });
+  }
   // switching between open cases: the old window slides out, the next slides in from the other side (no disc)
   const SLIDE = 460, slideE = (u) => 1 - Math.pow(1 - u, 3);
   function slideOut(o, dx0, dir) {
@@ -1120,9 +1211,7 @@
   }
   async function slideIn(el, pageP, href, dir) {
     const gone = () => !cur || cur.el !== el || cur.cut;
-    panelSetup(el); panelOff();
-    showGl(false);
-    if (cur.opts.hide) cur.opts.hide(true);
+    boxSetup(el);
     cur.opening = true; cur.t = PM.at;
     if (!cur.page) {
       const page = await waiting(pageP);
@@ -1146,7 +1235,7 @@
       requestAnimationFrame(f);
     });
     if (gone()) return;
-    pe.style.willChange = ""; cur.sx = 0;
+    pe.style.willChange = ""; cur.sx = 0; cur.quick = true;
     cur.opening = false; cur.opts.dimFrom = 0; cur.t = PM.at + PM.len;
     pause(true);
     cur.stats = report("open");
@@ -1158,7 +1247,7 @@
     const a = to || neighbour(dir);
     if (!a) return;
     const s = slugOf(a.getAttribute("href"));
-    if (!(G && !RM && cur.A && cur.B && cur.el.classList.contains("cv-panel"))) {   // no 3D: plain close, then open
+    if (!(cur.quick && cur.B && !RM)) {   // no 3D: plain close, then open
       close({ speed: 1.7, dir }).then(() => { history.replaceState({ cv: s }, "", "#" + s); const f = window.ShelfOpts && window.ShelfOpts.get(a); open(a, f ? f() : {}); });
       return;
     }
@@ -1264,6 +1353,7 @@
     cur = { a, opts, el, slug, from: slug, href, t: 0, k: null, dim: el.querySelector(".cv-dim") };
     if (!history.state || history.state.cv !== slug) history.pushState({ cv: slug }, "", "#" + slug);
     el.focus({ preventScroll: true });
+    if (panelMode() && !RM) return opts.slide ? slideIn(el, pageP, href, opts.slide) : growOpen(el, pageP, href);   // no disc: the page grows out of the box
     const g = await waiting(warm().then(async (g) => { if (g) await coverFor(a).then((c) => c && use(c)); return g; }));
     if (!cur || cur.el !== el) return;
     if (!g) {                                      // reduced motion or no WebGL: just the page
@@ -1275,7 +1365,6 @@
     pageP.then((p) => { if (p && cur && cur.el === el && !cur.page) fill(p); });
     await nextFrame();                             // let a page that is already fetched be laid out first
     if (!cur || cur.el !== el) return;
-    if (opts.slide && panelMode()) return slideIn(el, pageP, href, opts.slide);   // switching: no disc, it slides in
     G.glc.style.opacity = "0";
     await crossfade(0, 1);
     if (!cur || cur.el !== el) return;
@@ -1323,7 +1412,11 @@
     el.focus({ preventScroll: true });
     const same = cur.slug === cur.from && G && cur.A && (opts.rect || cur.shelf);
     const unInert = () => { for (const x of document.querySelectorAll("[data-cv-inert]")) { x.inert = false; delete x.dataset.cvInert; } };
-    if (G && !RM && cur.A && el.classList.contains("cv-panel")) {
+    if (cur.quick || (!cur.A && el.classList.contains("cv-panel") && !RM)) {
+      cur.closing = true; el.style.pointerEvents = "none"; unInert();
+      await shrinkClose(o);
+    }
+    else if (G && !RM && cur.A && el.classList.contains("cv-panel")) {
       cur.closing = true; el.style.pointerEvents = "none"; unInert();   // the site is yours again right away; the case flies home meanwhile
       await closePanel(!!same, o.speed || 1);
     }

@@ -1365,8 +1365,12 @@ async function makeShelf(ctx, el) {
   // the reflected copy of the cover must use the new texture as well: st.mats holds all cover materials (real + mirrored)
   const reals = cases.map((c) => c.parts[0].holder);
 
-  let sel = Math.min(n - 1, Math.max(0, parseInt(el.dataset.start ?? '', 10) || Math.floor((n - 1) / 2)));
-  cases.forEach((c) => { c.off = c.i - sel; });
+  // data-start="none": nothing picked yet, every case stands in one even row (on wide screens); a click opens it
+  const st = parseInt(el.dataset.start ?? '', 10);
+  let sel = Math.min(n - 1, Math.max(0, isFinite(st) ? st : Math.floor((n - 1) / 2)));
+  let none = el.dataset.start === 'none', wide = true, rowK = none ? 1 : 0, rowGap = 1.2, rowS = 0.8;
+  const inRow = () => none && wide;
+  cases.forEach((c) => { c.off = c.i - (inRow() ? (n - 1) / 2 : sel); });
   let hov = -1;
 
   // ----- DOM: buttons + caption -----
@@ -1379,14 +1383,16 @@ async function makeShelf(ctx, el) {
   const capT = ui.querySelector('.t'), capK = ui.querySelector('.k'), capH = ui.querySelector('.hint');
   const textOf = (a, sel) => a.querySelector(sel)?.textContent.trim() || '';
   function refreshUi() {
-    const a = links[sel];
-    capT.textContent = textOf(a, '.card-title'); capK.textContent = textOf(a, '.card-kind');
-    capH.textContent = cases[sel].flipT ? 'Click again to open' : 'Click to turn it around';
+    const r = inRow(), i = r ? hov : sel, a = links[i];
+    ui.classList.toggle('row', r);
+    capT.textContent = a ? textOf(a, '.card-title') : ''; capK.textContent = a ? textOf(a, '.card-kind') : '';
+    capH.textContent = a ? 'Click to open' : 'Pick a game';
     bPrev.setAttribute('aria-disabled', sel === 0 ? 'true' : 'false');
     bNext.setAttribute('aria-disabled', sel === n - 1 ? 'true' : 'false');
   }
   function select(i) {
     i = Math.min(n - 1, Math.max(0, i));
+    if (inRow()) { none = false; sel = i; refreshUi(); m.dirty = true; kick(); return; }   // leaving the row: this one comes to the middle
     if (i === sel) return;
     cases.forEach((c) => { c.flipT = 0; });
     if (!REDUCED) {
@@ -1401,11 +1407,10 @@ async function makeShelf(ctx, el) {
   function turn(on) { cases[sel].flipT = on ? Math.PI : 0; refreshUi(); m.dirty = true; kick(); }
   function click(i) {
     if (i < 0) return;
+    el.closest('.shelf-group')?.classList.add('touched');   // hides the "CLICK!" sticker for good
+    if (inRow()) { openCase(i); return; }   // the row: one click opens any case
     if (i !== sel) { select(i); return; }
-    const c = cases[sel];
-    el.closest('.shelf-group')?.classList.add('touched');   // hides the "CLICK TWICE!" sticker for good
-    if (!c.flipT) { turn(true); window.CaseView?.prefetch?.(links[sel]); }   // fetch the page while it turns
-    else if (c.flip > 2.3) openCase(sel);   // the back shows: second click opens the case
+    openCase(sel);
   }
   // the case's box on screen (CSS px), for caseview.js: its paper copy starts exactly where the 3D case is
   const _b = new THREE.Box3(), _p = new THREE.Vector3();
@@ -1491,6 +1496,10 @@ async function makeShelf(ctx, el) {
   const warp = { t: 0, doc: [], get pts() { const sx = scrollX, sy = scrollY; return this.doc.map((p) => ({ x: p.x - sx, y: p.y - sy, r: p.r, s: p.s })); } };
   const _v = new THREE.Vector3();
   (window.PS1warp = window.PS1warp || []).push(warp);
+  // the row: every case the same size, evenly spaced, facing you
+  const mixRow = (L, off, k) => ({ x: L.x + (off * rowGap - L.x) * k, z: L.z + (FLOW.zc - FLOW.zside - L.z) * k,
+    s: L.s + (rowS - L.s) * k, tilt: L.tilt * (1 - k), dy: -(L.s - rowS) * k * ROWDY });
+  const ROWDY = 1.1;   // a smaller case keeps its bottom on the floor (it scales about its middle)
   const lerpFlow = (off) => {
     const a = Math.abs(off), sg = Math.sign(off), c = Math.min(a, 1), far = Math.max(0, a - 1);
     return { x: sg * (c * FLOW.gap + far * step), z: FLOW.zc - c * FLOW.zside - far * FLOW.zstep,
@@ -1505,6 +1514,8 @@ async function makeShelf(ctx, el) {
       // the shelf runs across the whole window: spread the side cases so the 4th one out reaches the
       // window's edge and the rest are cut off by it (narrow screens keep the tight stack)
       step = Math.min(2.2, Math.max(FLOW.step, (Math.max(2.9, 1.95 * aspect) * 1.08 - FLOW.gap) / 3));
+      wide = aspect >= 1.4;
+      rowGap = Math.min(1.55, Math.max(2.9, 1.95 * aspect) * 2 * 0.86 / n); rowS = Math.min(0.9, rowGap / 1.55 * 0.86);
     },
     update(t, dt) {
       let moved = false;
@@ -1515,12 +1526,15 @@ async function makeShelf(ctx, el) {
       const intro_on = intro.state !== 'done';
       const rect = rectOf(m), ox = rect.left + rect.sx, oy = rect.top + rect.sy;
       warp.t = performance.now(); warp.doc.length = 0;
+      const k0 = rowK; rowK = dmp(rowK, inRow() ? 1 : 0, 9, dt); if (Math.abs(rowK - (inRow() ? 1 : 0)) < 1e-3) rowK = inRow() ? 1 : 0;
+      if (rowK !== k0) moved = true;
       for (const c of cases) {
         const o0 = c.off, f0 = c.flip, l0 = c.lift;
-        c.off = dmp(c.off, c.i - sel, 9, dt);
+        const tgt = c.i - (inRow() ? (n - 1) / 2 : sel);
+        c.off = dmp(c.off, tgt, 9, dt);
         c.flip = dmp(c.flip, c.flipT, 7, dt);
-        c.lift = dmp(c.lift, hov === c.i && c.i !== sel ? 1 : (hov === c.i ? 0.5 : 0), 14, dt);
-        if (Math.abs(c.off - (c.i - sel)) < 1e-3) c.off = c.i - sel;
+        c.lift = dmp(c.lift, hov === c.i && (inRow() || c.i !== sel) ? 1 : (hov === c.i ? 0.5 : 0), 14, dt);
+        if (Math.abs(c.off - tgt) < 1e-3) c.off = tgt;
         if (Math.abs(c.flip - c.flipT) < 1e-3) c.flip = c.flipT;
         if (c.off !== o0 || c.flip !== f0 || c.lift !== l0) moved = true;
         // intro: u <= 0 not there yet, 0..DROP popping in and falling (gravity), then landed
@@ -1533,14 +1547,14 @@ async function makeShelf(ctx, el) {
             springStep(c.hop, 26, 0.18, dt) | springStep(c.sq, 30, 0.35, dt)) moved = true;
         const flat = 1 - c.flip / Math.PI;   // a turned case (about to open) holds still
         const roll = c.roll.x * flat, pitch = c.pitch.x * flat;
-        const L = lerpFlow(c.off);
+        const L = rowK > 0 ? mixRow(lerpFlow(c.off), c.off, rowK) : lerpFlow(c.off);
         const mid = 1 - Math.min(1, Math.abs(c.off));
         const sway = REDUCED ? 0 : Math.sin(t * 0.7) * 0.05 * mid * (1 - c.flip / Math.PI);
         const bob = REDUCED ? 0 : (1 + Math.sin(t * 0.9)) * 0.0125 * mid;   // never below the floor (no fighting with the shadow / reflection)
         const q = c.sq.x * 0.6;   // squash: flatter and wider on landing (y keeps its bottom on the floor)
         // a rolled case rocks on its bottom edge: lifted about as much as its low corner would sink (the centre case
         // nearly touches the canvas top, so no more than that); the hop is |x| (a ball's bounce)
-        const y = c.lift * 0.12 + bob + Math.abs(Math.sin(roll)) * 0.55 * L.s +
+        const y = (L.dy || 0) + c.lift * 0.12 + bob + Math.abs(Math.sin(roll)) * 0.55 * L.s +
           Math.abs(c.hop.x) + q * 1.2 * L.s + (1 - fall * fall) * HIGH;
         const z = L.z + c.pz.x * 0.75;
         const spin = (1 - fall) * (1 - fall) * 0.5 * (c.i - sel >= 0 ? 1 : -1);
@@ -1600,7 +1614,7 @@ async function makeShelf(ctx, el) {
         }
         if (e.pointerType === 'touch') return;
         const i = pick(e);
-        if (i !== hov) { hov = i; mm.dirty = true; kick(); }
+        if (i !== hov) { hov = i; mm.dirty = true; kick(); if (inRow()) refreshUi(); }
         c.style.cursor = i >= 0 ? 'pointer' : 'grab';
       });
       const end = (e) => {
@@ -1610,7 +1624,7 @@ async function makeShelf(ctx, el) {
       };
       c.addEventListener('pointerup', end);
       c.addEventListener('pointercancel', end);
-      c.addEventListener('pointerleave', () => { if (hov !== -1) { hov = -1; mm.dirty = true; kick(); } if (!down) c.style.cursor = ''; });
+      c.addEventListener('pointerleave', () => { if (hov !== -1) { hov = -1; mm.dirty = true; kick(); if (inRow()) refreshUi(); } if (!down) c.style.cursor = ''; });
       c.addEventListener('wheel', (e) => {
         if (!(e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) return;
         e.preventDefault();
