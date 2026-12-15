@@ -26,7 +26,7 @@
   function frame() {
     raf = 0;
     for (const el of live) {
-      if (el.getAnimations && el.getAnimations().some((a) => a.playState === "running")) continue;   // its own entrance first
+      if (el.classList.contains("st-wait")) continue;   // its own entrance first (story.js)
       const r = el.getBoundingClientRect(), [top, h] = view(el);
       const c = (r.top + Math.min(r.height, h) / 2 - top) / h;   // 0 = top edge, 1 = bottom edge
       const lo = ease(clamp((c - 0.72) / 0.32)), hi = ease(clamp((0.2 - c) / 0.3));

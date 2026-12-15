@@ -309,7 +309,6 @@
   .ab-notes .n-music img + img { height: 60px; }
   .ab-notes .langs { transform: scale(1.8); transform-origin: center; margin: 0 1rem; }
   .ab-notes li:nth-child(3n) { background: #efe4c8; }
-  .ab-notes .n-city::after { display: none; }
 }
 
 /* About me sits on a big sheet of crumpled kraft paper (the same brown as the case file), full width */
@@ -319,3 +318,7 @@
   background: linear-gradient(180deg, rgba(16, 35, 79, .06), transparent 18%, transparent 82%, rgba(16, 35, 79, .10)),
               url(../img/craft/paper-blue.webp) center / cover; }
 #about-me .ab-top .lead, #about-me .facts > h2 em { color: #10234f; }
+
+/* the Almaty note keeps its paper (its old ::after tape is gone; the tape is the ::before like the others) */
+.ab-notes .n-city::after { content: ""; position: absolute; z-index: -1; inset: 0; right: 0; top: 0; width: auto; height: auto; transform: none; clip-path: none;
+  background: var(--paper-2) url(../img/craft/grain.webp) center / cover; background-blend-mode: multiply; filter: url(#px); }

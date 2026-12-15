@@ -1590,7 +1590,7 @@ async function makeShelf(ctx, el) {
       }
       // full frame rate only while cases slide, turn, lift, wobble or drop in; the idle sway of the middle case is
       // drawn on the loop's 12 fps ticks (nothing to draw while the cases wait for the intro)
-      busy = moved || intro.state === 'play' || intro.state === 'scrub' || (!REDUCED && rowK > 0 && intro.state === 'done');
+      busy = moved || intro.state === 'play' || intro.state === 'scrub';
       if (busy || (!REDUCED && intro.state !== 'wait')) m.dirty = true;
     },
     sig: () => 0,
@@ -1914,7 +1914,7 @@ if (!REDUCED && 'DeviceOrientationEvent' in window && matchMedia('(pointer: coar
 // slid or turned, a camera move from motion.js, a texture arriving, the pointer moving) it runs at the full
 // frame rate; left alone, its idle sway and bob tick at 60 fps (owner: no low fps), and when
 // nothing on screen is busy the loop sleeps between those ticks. Off-screen mounts and hidden tabs: nothing.
-const IDLE_MS = 1000 / 60, MOUSE_MS = 1000;
+const IDLE_MS = 1000 / 30, MOUSE_MS = 1000;   // idle sway at 30 fps (smooth, half the GPU work); full rate while anything is touched or moving
 let running = false, timer = 0;
 // a project page (caseview.js) covers the screen: only the corner iPod keeps drawing
 let held = false;

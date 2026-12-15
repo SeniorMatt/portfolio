@@ -369,18 +369,21 @@ window.AsciiRing = (host, opt = {}) => {
       }
       b.style.clipPath = `polygon(${pts.join(",")})`;
       workH.append(b);
-      const o = { trigger: workH, from: 1, to: 0.35 };
-      play(workH, [
-        { opacity: 0, scale: 3.2, rotate: "-8deg", translate: "6% 0" },
-        { opacity: 1, scale: 0.94, rotate: "1deg", translate: "0 0", offset: 0.55 },
-        { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
-      ], { ...o, win: [0, 0.62] });
-      play(b, [
-        { opacity: 0, scale: 0.2, rotate: "-30deg" },
-        { opacity: 1, scale: 1.15, rotate: "0deg", offset: 0.35 },
-        { opacity: 1, scale: 1, offset: 0.7 },
-        { opacity: 0, scale: 1.05, rotate: "6deg" },
-      ], { ...o, win: [0.3, 1], easing: "ease-out" });
+      // one go, on time (not tied to the scroll, so it never jumps while you scroll): slams in once it is in view
+      workH.style.opacity = "0"; b.style.opacity = "0";
+      new IntersectionObserver((es, obs) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        obs.disconnect(); workH.style.opacity = "";
+        workH.animate([
+          { opacity: 0, scale: 2.4, rotate: "-6deg", translate: "4% 0" },
+          { opacity: 1, scale: 0.96, rotate: "1deg", translate: "0 0", offset: 0.6 },
+          { opacity: 1, scale: 1, rotate: "0deg", translate: "0 0" },
+        ], { duration: 520, easing: "cubic-bezier(.2,.9,.3,1.2)" });
+        b.animate([
+          { opacity: 0, scale: 0.2, rotate: "-30deg" }, { opacity: 1, scale: 1.15, rotate: "0deg", offset: 0.35 },
+          { opacity: 1, scale: 1, offset: 0.7 }, { opacity: 0, scale: 1.05, rotate: "6deg" },
+        ], { duration: 900, delay: 120, easing: "ease-out", fill: "both" });
+      }, { threshold: 0.6 }).observe(workH);
     }
 
     // shelf groups: the label slides in with the scroll, then the game cases are dealt onto the shelf by ps1.js (3D):
