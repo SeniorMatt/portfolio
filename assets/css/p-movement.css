@@ -23,7 +23,7 @@ body.pp[data-page="movement"] > .proj-next { border-top: 2px solid #0d0d0d; }
 .p-movement .mv-hero { padding-top: clamp(2rem, 5vw, 4rem); padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
 .p-movement .mv-kind { padding-top: .7rem; border-top: 6px solid var(--ink); font: 400 .85rem/1 "Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
 .p-movement .mv-title {
-  margin: .08em 0 0 -.03em; font: 800 clamp(4rem, 26.5vw, 27rem)/.86 "Bricolage", sans-serif; font-variation-settings: "wdth" 75;
+  margin: .08em 0 0 -.03em; font: 800 clamp(3rem, 25cqi, 27rem)/.86 "Bricolage", sans-serif; font-variation-settings: "wdth" 75;
   letter-spacing: -.012em; text-transform: uppercase; color: var(--ink);
 }
 .p-movement .mv-pitch { margin-top: clamp(1rem, 2vw, 1.6rem); padding-left: .9rem; border-left: 6px solid var(--red); font: 600 clamp(1.3rem, 2.3vw, 1.9rem)/1.2 "Bricolage", sans-serif; max-width: 30ch; }
@@ -174,3 +174,6 @@ body.pp[data-page="movement"] > .proj-next { border-top: 2px solid #0d0d0d; }
 .p-movement .lighting .mv-dg-node rect.lit { transform: scale(1.1); stroke-width: 5; }
 .p-movement .lighting .mv-dg-node text.lit { transform: scale(1.1); }
 .p-movement .lighting .mv-dg-arrows, .p-movement .lighting .mv-dg-edge { opacity: .45; }
+
+/* the title is sized to the page, not the window (the page sits inside the case view, narrower than the window) */
+.p-movement { container-type: inline-size; }

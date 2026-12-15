@@ -288,3 +288,26 @@
   60%  { opacity: 1; }
   to   { opacity: 1; translate: 0 0; scale: 1; filter: none; }
 }
+
+/* About me notes: big scrapbook cards, one per row, zig-zagging left and right; the pixel picture large on one side */
+@media (min-width: 1000px) {   /* the guitar and the Playdate move under the photo, so the notes get the room */
+  .ab-top { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); }
+  .ab-top .guitar-wrap { grid-column: 1; grid-row: 2; margin: 1rem auto 0; max-width: 240px; }
+  .ab-top .pd-wrap { grid-column: 1; grid-row: 3; margin: 2rem auto 0; max-width: 240px; }
+  .ab-top .facts { grid-column: 2; grid-row: 1 / span 3; }
+}
+@media (min-width: 821px) {
+  .ab-notes { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; max-width: 50rem; margin-top: 2.2rem; }
+  .ab-notes li { gap: 1.6rem; padding: 1.4rem 1.8rem 1.5rem; min-height: 9rem; }
+  .ab-notes li::before { content: ""; position: absolute; left: 50%; top: -12px; width: 86px; height: 24px; margin-left: -43px; background: var(--tape);
+    clip-path: polygon(3% 0, 97% 4%, 100% 40%, 98% 100%, 2% 96%, 0 50%); rotate: -3deg; }
+  .ab-notes li:nth-child(odd) { transform: rotate(-1.2deg); margin-right: 3.5rem; }
+  .ab-notes li:nth-child(even) { transform: rotate(1.1deg); margin-left: 3.5rem; flex-direction: row-reverse; text-align: right; }
+  .ab-notes li p, .ab-notes .n-city p { font: 1.5rem/1.4 var(--body); }
+  .ab-notes li img { width: auto; height: 104px; }
+  .ab-notes .n-music img { height: 92px; }
+  .ab-notes .n-music img + img { height: 60px; }
+  .ab-notes .langs { transform: scale(1.8); transform-origin: center; margin: 0 1rem; }
+  .ab-notes li:nth-child(3n) { background: #efe4c8; }
+  .ab-notes .n-city::after { display: none; }
+}
