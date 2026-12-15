@@ -28,7 +28,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec3 uM; uniform vec3 uT[${NT}]; uniform vec4 uR[${NR}]; uniform float uRP[${NR}]; uniform vec4 uX[${NX}];
-uniform vec3 uPal[16]; uniform float uRad, uTime; uniform vec2 uRing;
+uniform vec3 uPal[16]; uniform float uRad, uTime, uDef; uniform vec2 uRing;
 float b2(vec2 a){ a = floor(a); return fract(a.x * 0.5 + a.y * a.y * 0.75); }
 float b4(vec2 a){ return b2(0.5 * a) * 0.25 + b2(a); }
 float h(vec2 c){ return fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -36,7 +36,7 @@ void main(){
   vec2 fc = gl_FragCoord.xy;
   float pal = -1.0;
   for (int i = 0; i < ${NR}; i++) { vec4 r = uR[i]; if (pal < 0.0 && fc.x >= r.x && fc.y >= r.y && fc.x < r.z && fc.y < r.w) pal = uRP[i]; }
-  if (pal < 0.0) discard;
+  if (pal < 0.0) pal = uDef;   // off the touchable things the trail still shows, in the default colours
   for (int i = 0; i < ${NX}; i++) { vec4 r = uX[i]; if (fc.x >= r.x && fc.y >= r.y && fc.x < r.z && fc.y < r.w) discard; }   // the discs stay whole
   vec2 cell = floor(fc / 4.0), cc = cell * 4.0 + 2.0, sub = fc - cell * 4.0;
   float d = length(cc - uM.xy) / uRad;
@@ -71,10 +71,11 @@ void main(){
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  for (const n of ["uM", "uT", "uR", "uRP", "uX", "uPal", "uRad", "uTime", "uRing"]) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ["uM", "uT", "uR", "uRP", "uX", "uPal", "uRad", "uTime", "uRing", "uDef"]) U[n] = gl.getUniformLocation(prog, n);
   const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
   gl.uniform3fv(U.uPal, new Float32Array(NAMES.flatMap((k) => PAL[k].flatMap(hex))));
   gl.clearColor(0, 0, 0, 0);
+  gl.uniform1f(U.uDef, NAMES.indexOf("ink"));
 
   let W = 0, H = 0;
   function fit() {
@@ -94,15 +95,13 @@ void main(){
     mx = e.clientX; my = e.clientY; lastMove = performance.now();
     const t = e.target;
     hot = t && t.closest ? t.closest("[data-px]") : null;
-    if (hot) {
-      touched.set(hot, lastMove);
-      drop();
-    }
+    if (hot) touched.set(hot, lastMove);
+    drop();
     kick();
   }
-  // a trail dot where the pointer is on the screen: it follows the cursor and fades fast, never left behind
+  // a trail dot where the pointer is ON THE PAGE: it stays where it was drawn while the page scrolls, and fades
   function drop() {
-    const x = mx, y = my;
+    const x = mx + scrollX, y = my + scrollY;
     if (Math.hypot(x - lx, y - ly) < 10) return;
     lx = x; ly = y;
     trail.push({ x, y, life: 1 });
@@ -131,7 +130,7 @@ void main(){
     if (cv.width !== innerWidth || cv.height !== innerHeight) fit();
 
     amp = hot && now - lastMove < 90 ? Math.min(1, amp + dt / 0.25) : Math.max(0, amp - dt / 0.6);
-    for (const p of trail) p.life -= dt * 2.2;   // gone in under half a second
+    for (const p of trail) p.life -= dt * 1.4;   // gone in under a second
     while (trail.length && trail[0].life <= 0) trail.shift();
     let rs = [0, 0];
     if (ring) {
@@ -154,7 +153,7 @@ void main(){
     R.fill(0); RP.fill(-1);
     rects.forEach(([r, p], i) => { R.set([r.left, H - r.bottom, r.right, H - r.top], i * 4); RP[i] = p < 0 ? 0 : p; });
     T.fill(0);
-    const sx = 0, sy = 0;
+    const sx = scrollX, sy = scrollY;
     trail.forEach((p, i) => T.set([p.x - sx, H - (p.y - sy), Math.max(0, p.life)], i * 3));
 
     gl.disable(gl.SCISSOR_TEST); gl.clear(gl.COLOR_BUFFER_BIT);

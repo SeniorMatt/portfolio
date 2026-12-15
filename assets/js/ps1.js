@@ -1598,14 +1598,14 @@ async function makeShelf(ctx, el) {
         let o = h.object; while (o && o.userData.idx === undefined) o = o.parent;
         return o ? o.userData.idx : -1;
       };
-      let down = null, acc = 0, lastWheel = 0;
+      let down = null, acc = 0, lastWheel = 0, wx = 0;
       this.debug.pick = pick;
       c.addEventListener('pointerdown', (e) => { down = { id: e.pointerId, x: e.clientX, y: e.clientY, lx: e.clientX, dragging: false, touch: e.pointerType === 'touch' }; acc = 0; });
       c.addEventListener('pointermove', (e) => {
         if (down && e.pointerId === down.id) {
           const dx = e.clientX - down.lx; down.lx = e.clientX;
           const tx = e.clientX - down.x, ty = e.clientY - down.y;
-          if (!down.dragging && Math.hypot(tx, ty) > (down.touch ? 8 : 5) && (!down.touch || Math.abs(tx) > Math.abs(ty) * 1.2)) {
+          if (!down.dragging && !inRow() && Math.hypot(tx, ty) > (down.touch ? 8 : 5) && (!down.touch || Math.abs(tx) > Math.abs(ty) * 1.2)) {
             down.dragging = true; c.style.cursor = 'grabbing'; try { c.setPointerCapture(e.pointerId); } catch (_) {}
           }
           if (down.dragging) {
@@ -1629,10 +1629,13 @@ async function makeShelf(ctx, el) {
       c.addEventListener('pointercancel', end);
       c.addEventListener('pointerleave', () => { if (hov !== -1) { hov = -1; mm.dirty = true; kick(); if (inRow()) refreshUi(); } if (!down) c.style.cursor = ''; });
       c.addEventListener('wheel', (e) => {
-        if (!(e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) return;
+        // the row shows every case, so the wheel never moves it (a touchpad's sideways drift used to throw the
+        // shelf out of the row while you scrolled the page); off the row a real sideways swipe is needed
+        if (inRow() || !(e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) * 2)) return;
         e.preventDefault();
+        wx += e.deltaX || e.deltaY; if (Math.abs(wx) < 40) return;
         const now = performance.now(); if (now - lastWheel < 140) return; lastWheel = now;
-        select(sel + ((e.deltaX || e.deltaY) > 0 ? 1 : -1));
+        select(sel + (wx > 0 ? 1 : -1)); wx = 0;
       }, { passive: false });
     },
     debug: { select, turn, get sel() { return sel; }, cases, intro },

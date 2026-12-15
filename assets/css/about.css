@@ -316,6 +316,6 @@
 #about-me { position: relative; isolation: isolate; }
 #about-me::before { content: ""; position: absolute; z-index: -1; inset: -200px calc(50% - 50vw) -2.5rem; pointer-events: none;
   clip-path: polygon(0.00% 10px, 2.08% 12px, 4.17% 13px, 6.25% 15px, 8.33% 12px, 10.42% 15px, 12.50% 0px, 14.58% 7px, 16.67% 15px, 18.75% 10px, 20.83% 14px, 22.92% 2px, 25.00% 8px, 27.08% 4px, 29.17% 9px, 31.25% 9px, 33.33% 0px, 35.42% 3px, 37.50% 4px, 39.58% 15px, 41.67% 12px, 43.75% 3px, 45.83% 13px, 47.92% 2px, 50.00% 10px, 52.08% 2px, 54.17% 0px, 56.25% 14px, 58.33% 3px, 60.42% 3px, 62.50% 16px, 64.58% 14px, 66.67% 5px, 68.75% 15px, 70.83% 9px, 72.92% 11px, 75.00% 3px, 77.08% 15px, 79.17% 11px, 81.25% 15px, 83.33% 14px, 85.42% 5px, 87.50% 6px, 89.58% 3px, 91.67% 2px, 93.75% 1px, 95.83% 5px, 97.92% 10px, 100.00% 0px, 100% 100%, 0 100%);   /* a torn top edge */
-  background: linear-gradient(180deg, rgba(40, 24, 8, .10), transparent 18%, transparent 82%, rgba(40, 24, 8, .14)),
-              url(../img/craft/kraft-wall.webp) center / cover; }
+  background: linear-gradient(180deg, rgba(16, 35, 79, .06), transparent 18%, transparent 82%, rgba(16, 35, 79, .10)),
+              url(../img/craft/paper-blue.webp) center / cover; }
 #about-me .ab-top .lead, #about-me .facts > h2 em { color: #10234f; }
