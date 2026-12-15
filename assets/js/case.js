@@ -104,4 +104,22 @@
       obs.forEach(function (el) { el.style.transform = "translate3d(0," + ((k - 0.3) * +el.dataset.d).toFixed(1) + "px,0)"; });
     }, { range: "cover", smooth: 0.12 });
   }
+  // the cut-outs beside the cards: each drifts against the scroll at its own depth (data-d), desktop only
+  var deco = document.querySelector(".case-learn .ln-deco");
+  if (deco && !matchMedia("(prefers-reduced-motion: reduce)").matches && matchMedia("(min-width: 821px)").matches) {
+    var ds = [].slice.call(deco.querySelectorAll("img")), base = [], dr = 0;
+    var measure = function () { ds.forEach(function (el, i) { el.style.transform = ""; var r = el.getBoundingClientRect(); base[i] = r.top + scrollY + r.height / 2; }); };
+    var drawD = function () {
+      dr = 0; var mid = scrollY + innerHeight / 2;
+      ds.forEach(function (el, i) {
+        var off = base[i] - mid; if (Math.abs(off) > innerHeight * 1.6) return;
+        el.style.transform = "translate3d(0," + (-off * +el.dataset.d).toFixed(1) + "px,0) rotate(" + (off * 0.004).toFixed(2) + "deg)";
+      });
+    };
+    var kickD = function () { if (!dr) dr = requestAnimationFrame(drawD); };
+    measure(); drawD();
+    addEventListener("scroll", kickD, { passive: true });
+    addEventListener("resize", function () { measure(); kickD(); });
+    addEventListener("load", function () { measure(); kickD(); });
+  }
 })();

@@ -1487,6 +1487,15 @@ async function makeShelf(ctx, el) {
       setTimeout(() => { if (!intro.ext && intro.state === 'wait') { order(); intro.state = 'play'; m.dirty = true; kick(); } }, 200);
     }, { threshold: 0.35 });
     io.observe(el);
+    // and again every time it comes back: once the shelf is fully off screen the cases are lifted off, and when a
+    // third of it is back in view they pop in and drop onto the shelf again
+    let away = false;
+    new IntersectionObserver((es) => {
+      for (const e of es) {
+        if (!e.isIntersecting && intro.state === 'done') { away = true; intro.state = 'wait'; intro.t = 0; intro.ext = false; m.dirty = true; }
+        else if (away && e.intersectionRatio >= 0.35 && intro.state === 'wait') { away = false; order(); intro.state = 'play'; m.dirty = true; kick(); }
+      }
+    }, { threshold: [0, 0.35] }).observe(el);
   }
   // reflections live on layer 1: renderMount draws them in a separate, chunkier pass
   mirror.traverse((o) => o.layers.set(1));

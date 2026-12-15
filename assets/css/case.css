@@ -159,3 +159,12 @@
 .case-learn .ln-code { margin-top: .9rem; }
 .case-learn .ln-code summary { cursor: pointer; font: 700 .8rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pink); }
 .case-learn .ln-code pre { margin: .7rem 0 0; padding: .9rem 1rem; overflow-x: auto; background: #0d1530; color: #d7e3ff; border-radius: 8px; font: 400 .82rem/1.5 var(--mono); }
+
+/* the drifting cut-outs beside the cards: behind them, in the window's side margins; desktop only */
+.case-learn .ln-in { position: relative; }
+.case-learn .ln-in > :not(.ln-deco) { position: relative; z-index: 1; }
+.case-learn .ln-deco { position: absolute; z-index: 0; inset: 0 calc(50% - 50vw); pointer-events: none; overflow: hidden; }
+.case-learn .ln-deco img { position: absolute; height: auto; width: clamp(60px, calc(var(--w) * .42px + 4vw), 230px); rotate: var(--r);
+  filter: drop-shadow(0 18px 18px rgba(11, 30, 91, .25)); will-change: transform; }
+@media (max-width: 1100px) { .case-learn .ln-deco img { opacity: .55; } }
+@media (max-width: 820px), (pointer: coarse) and (max-width: 1024px) { .case-learn .ln-deco { display: none; } }

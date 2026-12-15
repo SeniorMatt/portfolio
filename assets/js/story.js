@@ -14,6 +14,7 @@
       q = now - qt > 400 ? 0 : q + 1; qt = now;              // notes that arrive together land one after another
       e.target.style.animationDelay = (q * 110) + "ms";
       e.target.classList.add("st-in");
+      e.target.addEventListener("animationend", (ev) => { if (ev.target === e.target) e.target.classList.remove("st-in", "st-wait"); }, { once: true });   // edge.js takes over
     });
   }, { rootMargin: "0px 0px -12% 0px" });
   items.forEach((el) => io.observe(el));
