@@ -124,7 +124,7 @@
 .case-learn .ln-card p:not(.ln-date) { margin: 0; max-width: 60ch; font-size: 1.1rem; line-height: 1.55; color: #1d2740; }
 .case-learn .ln-medias { display: grid; gap: .9rem; }
 .case-learn .ln-media { margin: 0; }
-.case-learn .ln-media video { display: block; width: 100%; height: auto; background: #111; border: 8px solid transparent; border-radius: 16px; background: var(--chrome) border-box; box-shadow: 0 0 0 1px #8e99a8, 0 18px 30px -18px rgba(11, 30, 91, .6); image-rendering: pixelated; }
+.case-learn .ln-media video, .case-learn .ln-media .ln-pic { display: block; width: 100%; height: auto; background: #111; border: 8px solid transparent; border-radius: 16px; background: var(--chrome) border-box; box-shadow: 0 0 0 1px #8e99a8, 0 18px 30px -18px rgba(11, 30, 91, .6); image-rendering: pixelated; }
 .case-learn .ln-media figcaption { margin-top: .45rem; font: 400 .78rem/1.4 var(--mono); color: #5c6478; }
 .case-learn .ln-card .ln-cta { margin-top: 1.2rem; }
 .case-learn .ln-btn { display: inline-flex; gap: .8em; align-items: center; min-height: 48px; padding: 1em 1.5em; background: var(--acid); color: var(--navy); text-decoration: none; font: 700 1rem/1 var(--jost); text-transform: uppercase; letter-spacing: .1em; }
