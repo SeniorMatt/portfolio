@@ -9,9 +9,9 @@
   "karry": 0,
   "kde-settings-redesign-ci": 0,
   "kettle": 1,
-  "kinoklip": 285,
+  "kinoklip": 299,
   "kinoklip-flatpak": 0,
-  "kiri": 281,
+  "kiri": 290,
   "leftovers": 0,
   "matthew-s-dotfiles": 135,
   "Matthew-s-Neovim": 0,
@@ -40,5 +40,5 @@
   "https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/7394": "opened"
  },
  "merged": 4,
- "updated": "2026-12-14"
+ "updated": "2026-12-16"
 }
