@@ -1,6 +1,7 @@
 {
  "stars": {
   "cinnamon": 0,
+  "cinnamon-screencast": 2,
   "DaVinci-Resolve-On-LinuxMint-Guide-for-T480": 2,
   "dotfiles": 1,
   "folder-color-switcher": 0,
@@ -9,9 +10,9 @@
   "karry": 0,
   "kde-settings-redesign-ci": 0,
   "kettle": 1,
-  "kinoklip": 302,
+  "kinoklip": 305,
   "kinoklip-flatpak": 0,
-  "kiri": 298,
+  "kiri": 302,
   "leftovers": 0,
   "matthew-s-dotfiles": 135,
   "Matthew-s-Neovim": 0,
@@ -40,5 +41,5 @@
   "https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/7394": "opened"
  },
  "merged": 4,
- "updated": "2026-12-18"
+ "updated": "2026-12-19"
 }
