@@ -14,6 +14,12 @@
   const pause = (on) => dispatchEvent(new CustomEvent("cv:pause", { detail: on }));   // the 3D and particles rest while the page covers them
   const run = (el, frames, ms, easing) => el.animate(frames, { duration: still ? 1 : ms, easing: easing || "linear", fill: "both" }).finished;
 
+  // the date stamp in the corner, like an old camera prints it
+  document.querySelectorAll(".fb-wrap [data-when], .fb-over [data-when]").forEach((f) => {
+    const s = document.createElement("span"); s.className = "when"; s.textContent = f.dataset.when; s.setAttribute("aria-hidden", "true");
+    f.append(s);
+  });
+
   // ---------- the arrow ----------
   const ME = ["M4 46 L7 25 C11 14 18 16 16 43 C18 21 27 14 27 27 L26 45", "M35 34 C45 34 51 28 46 21 C40 15 33 25 34 36 C35 47 45 47 52 40"];
   const TAIL = "M62 32 C86 14 114 24 104 44 C96 60 78 50 88 36 C104 16 140 40 143 82", HEAD = "M125 68 L143 86 L154 63";

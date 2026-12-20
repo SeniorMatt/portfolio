@@ -7,7 +7,7 @@
 .fb-pic { position: absolute; display: block; margin: 0; padding: .62rem .62rem 0; border: 0; border-radius: 1px; background: #f8f5ec; color: var(--ink); cursor: pointer; text-align: center;
   rotate: var(--r); transform-origin: 50% 3%; box-shadow: 0 1px 1px rgba(40, 18, 0, .5), 0 9px 13px -3px rgba(40, 18, 0, .5); transition: scale .28s cubic-bezier(.2, 1.4, .4, 1), rotate .5s cubic-bezier(.2, 1.9, .4, 1), box-shadow .28s; }
 .fb-pic img { display: block; width: 100%; height: auto; }
-.fb-pic > span { display: block; padding: .28rem 0 .5rem; font: italic clamp(1.15rem, 2vw, 1.75rem)/1.1 var(--serif); }
+.fb-pic > span:not(.when) { display: block; padding: .28rem 0 .5rem; font: italic clamp(1.15rem, 2vw, 1.75rem)/1.1 var(--serif); }
 .fb-pic::before { content: ""; position: absolute; z-index: 3; left: 50%; top: -15px; width: 108px; height: 28px; margin-left: -54px; rotate: -3deg; background: url(../img/craft/tape-0.webp) center / 100% 100%; }
 .fb-pic:nth-child(2n)::before { rotate: 4deg; background-image: url(../img/craft/tape-2.webp); }
 .fb-pic:hover, .fb-pic:focus-visible { z-index: 4; scale: 1.05; rotate: calc(var(--r) * -.5); box-shadow: 0 2px 2px rgba(40, 18, 0, .35), 0 26px 28px -8px rgba(40, 18, 0, .6); }
@@ -85,3 +85,11 @@ html.fb-on .notch { translate: 0 -120px; visibility: hidden; transition: transla
   .fb-booth > img + img { animation: none !important; }
   .me-arrow .ln { stroke-dashoffset: 0; } .me-arrow .hd, .me-arrow .tx { opacity: 1; }
 }
+
+/* the date stamp: orange digits burnt into the corner of the photo, like an old camera prints it */
+.fb-pic, .fb-ph { display: grid; }
+.fb-pic > img, .fb-ph > img:first-of-type, .fb-ph > video, .when { grid-area: 1 / 1; }
+.when { position: relative; z-index: 2; align-self: end; justify-self: end; margin: 0 .7em .55em 0; pointer-events: none;
+  font: 700 clamp(.6rem, .95vw, .88rem)/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: #ffb04a;
+  text-shadow: 0 0 1px #ff7a00, 0 0 7px rgba(255, 110, 0, .8), 0 1px 1px rgba(0, 0, 0, .5); }
+.fb-pic .when { font-size: clamp(.5rem, .72vw, .7rem); margin: 0 .5em .4em 0; }
