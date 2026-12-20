@@ -60,3 +60,5 @@ snow/*.webp  (snow mode: the "let it snow" switch in the header; only downloaded
     https://www.flickr.com/photos/132795455@N08/18134072695   (changes: cut out, made into a sagging tile, few colours,
     three frames with different bulbs lit)
   snow/hill-cap.webp  (the snow cap on the hero hill): made from the site's own hill-hero.webp (its torn top edge).
+
+School board (About me): cork "Cork 004" and wood "Wood 067" by ambientCG (ambientcg.com), CC0.

@@ -416,7 +416,7 @@ body { position: relative; }
 @media print { .comic { display: none; } }
 
 /* ---------- Work = one swirling "table" (fx.js shader) in a torn hole in the paper; the cases stand on it ---------- */
-body { overflow-x: clip; }
+html, body { overflow-x: clip; }
 .work { isolation: isolate; color: var(--paper); margin-top: 200px; margin-bottom: 200px; }
 .work-bg { position: absolute; top: -170px; bottom: -170px; left: calc(50% - 50vw); width: 100vw; z-index: -1; background: #0b3d0b;
   /* without WebGL: a plain torn-free block; with it, fx.js burns the edges into the paper */
