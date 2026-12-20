@@ -12,7 +12,7 @@
   "kettle": 1,
   "kinoklip": 305,
   "kinoklip-flatpak": 0,
-  "kiri": 302,
+  "kiri": 305,
   "leftovers": 0,
   "matthew-s-dotfiles": 135,
   "Matthew-s-Neovim": 0,
@@ -23,7 +23,7 @@
   "nixos": 0,
   "nvim": 0,
   "portfolio": 0,
-  "qt-libadwaita": 1,
+  "qt-libadwaita": 2,
   "Using-tailscale-client-on-an-Immutable-OS": 0,
   "warpinator": 0,
   "xdg-desktop-portal-xapp": 0
@@ -41,5 +41,5 @@
   "https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/7394": "opened"
  },
  "merged": 4,
- "updated": "2026-12-19"
+ "updated": "2026-12-20"
 }
