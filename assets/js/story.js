@@ -4,7 +4,7 @@
 (() => {
   const sec = document.querySelector("#about-me");
   if (!sec || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const items = [...sec.querySelectorAll(".ab-notes > li, .guitar-wrap")];
+  const items = [...sec.querySelectorAll(".ab-notes > li, .guitar-wrap")].filter((el) => !el.dataset.anim);
   items.forEach((el) => el.classList.add("st-wait"));
   let q = 0, qt = 0;
   const io = new IntersectionObserver((es) => {

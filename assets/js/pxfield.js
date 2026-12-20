@@ -4,6 +4,7 @@
    mouse costs nothing. Off for touch, reduced motion and while the case view is open. */
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse)").matches) return;
+  const TRAIL = window.SITE ? window.SITE.trail : 1; if (!TRAIL) return;   // strength, from settings.js
 
   // which things light up, and in which colours (darkest stop first; the centre of the cloud is the last stop)
   const HOT = [
@@ -130,7 +131,7 @@ void main(){
     if (cv.width !== innerWidth || cv.height !== innerHeight) fit();
 
     amp = hot && now - lastMove < 90 ? Math.min(1, amp + dt / 0.25) : Math.max(0, amp - dt / 0.6);
-    for (const p of trail) p.life -= dt * 1.4;   // gone in under a second
+    for (const p of trail) p.life -= dt * 1.4 / TRAIL;   // gone in under a second
     while (trail.length && trail[0].life <= 0) trail.shift();
     let rs = [0, 0];
     if (ring) {

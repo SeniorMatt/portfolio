@@ -186,7 +186,7 @@ li.playing button.dsc-play { background: var(--lime); }
   font-family: "Aqua Jost", var(--mono);
 }
 .fav-music .dsc-cap i { font-family: "Aqua Jost", var(--serif); font-weight: 400; }
-.fav-music.dsc.live .dsc-hint { color: var(--aq-blue); opacity: .85; font-family: "Aqua Jost", var(--mono); font-size: .9rem; }
+.fav-music.dsc.live .dsc-hint { color: #0b3a66; opacity: 1; font-weight: 500; font-family: "Aqua Jost", var(--mono); font-size: .9rem; }
 .fav-music .dsc-stage:focus-visible { outline-color: var(--aq-blue); }
 
 /* the note: a slab of glossy blue plastic */

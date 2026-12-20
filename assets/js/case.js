@@ -113,7 +113,7 @@
       dr = 0; var mid = scrollY + innerHeight / 2;
       ds.forEach(function (el, i) {
         var off = base[i] - mid; if (Math.abs(off) > innerHeight * 1.6) return;
-        el.style.transform = "translate3d(0," + (-off * +el.dataset.d).toFixed(1) + "px,0) rotate(" + (off * 0.004).toFixed(2) + "deg)";
+        el.style.transform = "translate3d(0," + (-off * +el.dataset.d * (window.SITE ? window.SITE.drift : 1)).toFixed(1) + "px,0) rotate(" + (off * 0.004).toFixed(2) + "deg)";
       });
     };
     var kickD = function () { if (!dr) dr = requestAnimationFrame(drawD); };

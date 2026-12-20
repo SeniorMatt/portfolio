@@ -9,12 +9,13 @@
 <title>Matthew — games &amp; the tools to make them</title>
 <meta name="description" content="Portfolio of Matthew, 17, game developer from Almaty. Bit It (Steam), prototypes, game jams, Kinoklip and Kiri.">
 <link rel="preload" href="assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=2">
 <link rel="stylesheet" href="assets/css/snow.css">
 <link rel="stylesheet" href="assets/css/ps1.css">
 <link rel="stylesheet" href="assets/css/shelf.css">
 <link rel="stylesheet" href="assets/css/motion.css?v=5">
 <link rel="stylesheet" href="assets/css/caseview.css?v=5">
+<script src="assets/js/settings.js?v=1"></script>
 <script src="assets/js/scrub.js?v=4"></script>
 <script src="assets/js/motion.js?v=9"></script>
 <link rel="stylesheet" href="assets/css/pixel.css">
@@ -22,14 +23,14 @@
 <link rel="stylesheet" href="assets/css/win95.css?v=2">
 <link rel="stylesheet" href="assets/css/board.css?v=2">
 <link rel="stylesheet" href="assets/css/notch.css?v=5">
-<link rel="stylesheet" href="assets/css/case.css?v=15">
-<link rel="stylesheet" href="assets/css/loves.css?v=3">
-<link rel="stylesheet" href="assets/css/discs.css">
+<link rel="stylesheet" href="assets/css/case.css?v=16">
+<link rel="stylesheet" href="assets/css/loves.css?v=4">
+<link rel="stylesheet" href="assets/css/discs.css?v=2">
 <link rel="stylesheet" href="assets/css/tree.css">
 <link rel="stylesheet" href="assets/css/transitions.css">
 <!-- the 3D: ps1.js and its modules, and the .glb files it loads at once (fetched the way GLTFLoader fetches them) -->
 <link rel="modulepreload" href="assets/js/vendor/three.module.min.js">
-<link rel="modulepreload" href="assets/js/ps1.js?v=6">
+<link rel="modulepreload" href="assets/js/ps1.js?v=7">
 <link rel="modulepreload" href="assets/js/ipod.js">
 <link rel="modulepreload" href="assets/js/gltf.js">
 <link rel="modulepreload" href="assets/js/vendor/addons/loaders/GLTFLoader.js">
@@ -250,11 +251,8 @@
        product shots, a lineup, a blue key-features panel, round close-ups and the small print. All of it is mine. -->
   <div class="ln-sky">
     <div class="ln-ad">
-      <div class="ad-top">
-        <p class="ad-sub">Three years, one small game at a time.</p>
-      </div>
       <h2 id="ln-title" class="ad-title">How I learned</h2>
-      <p class="ad-copy"><b>One game at a time.</b>A shooter, a platformer, a dialogue box, a Bomberman game with real players, and then Godot. Three years of small games, in order below.</p>
+      <p class="ln-what">I learned game programming in Unity with C#. I started with a first-person shooter and a small platformer. By 2025 I was writing my own architecture patterns, and then I moved to Godot.</p>
       <!-- objects cut out of the 2000s ads (refs/how-i-learned), floating above the page at different depths -->
       <div class="ln-float" aria-hidden="true">
         <img class="ob ob-globe" data-d="-140" src="assets/img/learn/obj-globe.webp" alt="" width="138" height="146" loading="lazy" decoding="async">
@@ -275,7 +273,6 @@
       <img src="assets/img/learn/obj-keitai-blue.webp" alt="" width="41" height="106" loading="lazy" decoding="async" data-d="0.45" style="top:66%;right:6%;--r:10deg;--w:41">
       <img src="assets/img/learn/obj-laptop.webp" alt="" width="154" height="201" loading="lazy" decoding="async" data-d="0.18" style="top:85%;left:3%;--r:3deg;--w:154">
     </div>
-    <p class="ln-what">I learned game programming in Unity with C#. I started with a first-person shooter and a small platformer. By 2025 I was writing my own architecture patterns, and then I moved to Godot. These are the clips I made along the way, in order.</p>
     <div class="ln-path">
       <h3 id="path-h">How I got to Godot</h3>
       <ol class="lvls" aria-labelledby="path-h">
@@ -494,7 +491,7 @@ public void scipTextClick()
     <p class="ny snow-only">Happy New Year! See you in 2027.</p>
     <p class="end-mail"><a href="mailto:matthew.prakhov@gmail.com">matthew.prakhov@gmail.com</a></p>
     <p class="end-links"><a href="https://github.com/SeniorMatt">GitHub</a> · <a href="https://t.me/MatthewsWorkspace">Telegram</a> · <a href="https://www.instagram.com/matthew.prakhov/">Instagram</a> · <a href="https://discord.gg/bksdjsVEjN">Discord</a> · <a href="https://matthewo-0.itch.io">itch.io</a> · <a href="https://store.steampowered.com/app/4069270/">Steam</a> · <a href="https://www.youtube.com/@MatthewO_0s">YouTube</a></p>
-    <details class="credits" open><summary>Credits</summary><p class="small">Photos of sky and grass: public domain. 3D models from Sketchfab (CC BY 4.0): &ldquo;Lenovo ThinkPad Laptop&rdquo; by masanimations, &ldquo;iPod Classic&rdquo; by Timothy Ahene, &ldquo;XBOX 360 Controller&rdquo; by joshuagoldenburgh, &ldquo;Xbox 360 Game Box&rdquo; by PepinoCosmico, &ldquo;Xbox Game case&rdquo; by Tonino, &ldquo;PLAYDATE&rdquo; by CB3D, &ldquo;PSX-Style Cork Board, Notes, Polaroids &amp; Pins&rdquo; by Icevanilla, &ldquo;CD + Jewel Case&rdquo; by bloobloo, &ldquo;Christmas tree&rdquo; by CHL, &ldquo;PSX Style Wooden Bookshelf&rdquo; by profileFromHere. The 3D owl was made from my photo. Keyboard photo: Josh Carlson (CC BY 2.0), Wikimedia Commons. Windows 95 font and window buttons: 98.css by Jordan Scales (MIT). Sounds recorded by people on Freesound (CC0), thank you: mouse button by aphom000, scroll wheel by 14FPanskaVesecka_Karolina, paper by florian_reinke, a tap on a mouse pad by stevielematt, DVD cases by BrendanSound12 and Joao_Janz, page turn by partheeban. Game art and album covers in &ldquo;My taste&rdquo; &copy; their publishers and labels (from Steam, Wikipedia, the iTunes Store and YouTube Music); the songs play through YouTube. <a href="assets/3d/models/CREDITS.md">All credits</a>. Everything else: mine.</p></details>
+    <details class="credits"><summary>Credits</summary><p class="small">Photos of sky and grass: public domain. 3D models from Sketchfab (CC BY 4.0): &ldquo;Lenovo ThinkPad Laptop&rdquo; by masanimations, &ldquo;iPod Classic&rdquo; by Timothy Ahene, &ldquo;XBOX 360 Controller&rdquo; by joshuagoldenburgh, &ldquo;Xbox 360 Game Box&rdquo; by PepinoCosmico, &ldquo;Xbox Game case&rdquo; by Tonino, &ldquo;PLAYDATE&rdquo; by CB3D, &ldquo;PSX-Style Cork Board, Notes, Polaroids &amp; Pins&rdquo; by Icevanilla, &ldquo;CD + Jewel Case&rdquo; by bloobloo, &ldquo;Christmas tree&rdquo; by CHL, &ldquo;PSX Style Wooden Bookshelf&rdquo; by profileFromHere. The 3D owl was made from my photo. Keyboard photo: Josh Carlson (CC BY 2.0), Wikimedia Commons. Windows 95 font and window buttons: 98.css by Jordan Scales (MIT). Sounds recorded by people on Freesound (CC0), thank you: mouse button by aphom000, scroll wheel by 14FPanskaVesecka_Karolina, paper by florian_reinke, a tap on a mouse pad by stevielematt, DVD cases by BrendanSound12 and Joao_Janz, page turn by partheeban. Game art and album covers in &ldquo;My taste&rdquo; &copy; their publishers and labels (from Steam, Wikipedia, the iTunes Store and YouTube Music); the songs play through YouTube. <a href="assets/3d/models/CREDITS.md">All credits</a>. Everything else: mine.</p></details>
   </div>
 </footer>
 
@@ -514,23 +511,24 @@ public void scipTextClick()
 </aside>
 <div class="ps1 ipod3d" data-model="ipod" aria-hidden="true"></div>
 
-<script src="assets/js/main.js?v=2" defer></script>
+<script src="assets/js/main.js?v=3" defer></script>
 <script src="assets/js/fx.js" defer></script>
 <script src="assets/js/pixel.js" defer></script>
 <script src="assets/js/caseview.js?v=6" defer></script>
-<script src="assets/js/case.js?v=10" defer></script>
+<script src="assets/js/case.js?v=11" defer></script>
 <script src="assets/js/stats.js" defer></script>
 <script src="assets/js/installer.js?v=2" defer></script>
-<script src="assets/js/story.js?v=4" defer></script>
-<script src="assets/js/edge.js?v=2" defer></script>
+<script src="assets/js/story.js?v=5" defer></script>
+<script src="assets/js/edge.js?v=3" defer></script>
+<script src="assets/js/anim.js?v=1" defer></script>
 <script src="assets/js/notch.js?v=2" defer></script>
 <script src="assets/js/loves.js" defer></script>
 <script type="module" src="assets/js/discs.js"></script>
 <script type="module" src="assets/js/cartridges.js?v=4"></script>
-<script type="module" src="assets/js/ps1.js?v=6"></script>
+<script type="module" src="assets/js/ps1.js?v=7"></script>
 <script type="module" src="assets/js/board.js?v=4"></script>
 <script type="module" src="assets/js/tree.js"></script>
 <script src="assets/js/snow.js" defer></script>
-<script src="assets/js/pxfield.js?v=4" defer></script>
+<script src="assets/js/pxfield.js?v=5" defer></script>
 </body>
 </html>
