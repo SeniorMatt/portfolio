@@ -3,7 +3,7 @@
 // The full-quality file stays on disk; each image is redrawn small and shown with pixelated scaling.
 (() => {
   const PX = 3;
-  const SEL = '.hero .piece, .end .piece, .work img, .about img:not([src*="/icons/"]), .owl img';
+  const SEL = '.hero .piece, .end .piece, .work img, .about img:not([src*="/icons/"]):not([src*="/school/"]), .owl img';
   const state = new WeakMap();   // img -> { full: Image, key: "WxH", url }
 
   function draw(img) {
