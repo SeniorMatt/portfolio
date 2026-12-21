@@ -264,7 +264,7 @@
     const d = document.createElement("div"); d.className = "w-crash"; d.setAttribute("role", "alert");
     d.innerHTML = "<div><b> matthew-os </b>\n\nA fatal exception 0E has occurred at 0028:C0011E36.\nThe current page will be terminated.\n\n*  Press any key to go back.\n*  Press CTRL+ALT+DEL again to lose all unsaved games.\n\nPress any key to continue _</div>";
     document.body.append(d); window.SFX?.play("back");
-    const bye = () => { d.remove(); removeEventListener("keydown", bye, true); };
+    const bye = (e) => { if (e && e.type === "keydown") { e.preventDefault(); e.stopPropagation(); } d.remove(); removeEventListener("keydown", bye, true); };
     setTimeout(() => { addEventListener("keydown", bye, true); d.addEventListener("pointerdown", bye); }, 400);
     return null;
   };
