@@ -479,3 +479,32 @@ html.worlds:not([data-world="about-me"]) #about-me::before { display: none; }
 html.worlds #about-me .lead { color: #f3ead2 !important; text-shadow: 0 2px 8px rgba(5, 14, 34, .9); }
 html.worlds #about-me .hand, html.worlds #about-me .sc-say, html.worlds #about-me .sc-ph figcaption { color: #e9e0c8 !important; }
 @media (max-width: 1250px) { .ab-wall { padding-top: 4rem; margin-bottom: -1rem; } }
+
+/* pixels switch is gone with the pixel look */
+.px-btn { display: none; }
+/* About me: the posters never sit on text now. One loose row between the notes and the school photos, on every screen */
+.ab-wall { position: relative; inset: auto; z-index: 0; display: flex; justify-content: center; gap: clamp(.5rem, 1.6vw, 1.6rem); overflow: visible; padding: 3rem 1rem 4rem; flex-wrap: nowrap; }
+.ab-wall img, .ab-wall .p1, .ab-wall .p2, .ab-wall .p3, .ab-wall .p4, .ab-wall .p5, .ab-wall .p6, .ab-wall .p7, .ab-wall .p8 { position: static; flex: 0 1 auto; width: 11.5vw; max-width: 200px; min-width: 0; align-self: center; rotate: -4deg; }
+.ab-wall img:nth-child(2n) { rotate: 5deg; margin-top: 2.4rem; } .ab-wall img:nth-child(3n) { rotate: -7deg; margin-top: -1.5rem; }
+@media (max-width: 760px) { .ab-wall { flex-wrap: wrap; padding: 2rem .6rem 3rem; gap: .8rem; } .ab-wall img, .ab-wall [class^="p"] { width: 21vw; } }
+
+/* How I learned: colour all the way down, and things in the air on every screen */
+html.worlds[data-world="learning"], html.worlds[data-world="learning"] body { background: #cfe0f7; }
+html.worlds #learning { background: linear-gradient(#cfe0f7 0, #e6d7fb 16%, #ffd9ec 32%, #ffe3c7 48%, #fff3b8 62%, #d6f6c9 78%, #bfeaf6 100%); }
+.case-learn .ln-deco img { opacity: 1 !important; filter: drop-shadow(0 14px 16px rgba(60, 40, 110, .28)); }
+@media (max-width: 820px), (pointer: coarse) and (max-width: 1024px) { .case-learn .ln-deco { display: block; } .case-learn .ln-deco img { width: clamp(44px, calc(var(--w) * .2px + 6vw), 110px); opacity: .5 !important; } }
+
+/* home: the intro arrives in order: moon, then the words one by one, the cloud, the note */
+html.worlds:not(.w-boot) .hero .headline > span { animation: in-word .8s cubic-bezier(.2, 1.2, .3, 1) both; }
+html.worlds .hero .headline .l0 { animation-delay: .5s; } html.worlds .hero .headline .l1 { animation-delay: .75s; }
+html.worlds .hero .headline .l2 { animation-delay: 1s; } html.worlds .hero .headline .l3 { animation-delay: 1.3s; }
+@keyframes in-word { from { opacity: 0; translate: 0 1.1em; filter: blur(6px); } to { opacity: 1; translate: 0 0; filter: none; } }
+html.worlds .hero .dream { animation: in-note .7s cubic-bezier(.2, 1.4, .3, 1) 1.7s both; }
+@keyframes in-note { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { html.worlds .hero .headline > span, html.worlds .hero .dream { animation: none !important; } }
+/* home: only "hi, I'm Matthew. I make games". The way on is in the same type, no kraft labels */
+html.worlds .hero-run > .w-next, html.worlds .hero-run > .w-next:hover { background: none; filter: none; padding: 0; rotate: 0deg; left: 50%; bottom: 2.6rem; color: #fff; text-shadow: 0 3px 12px rgba(0, 20, 60, .6); gap: .5em; }
+html.worlds .hero-run > .w-next span { display: none; }
+html.worlds .hero-run > .w-next b { font: italic 500 clamp(1.8rem, 4vw, 3rem)/1 var(--serif); text-transform: none; letter-spacing: 0; }
+html.worlds .hero-run > .w-next i { font: 400 clamp(1.6rem, 3.4vw, 2.6rem)/1 var(--serif); }
+html.worlds .hero-run > .w-next:hover { scale: 1.08; }
