@@ -1,0 +1,73 @@
+/* school.css - the school part of About me (school.js). Quiet: big real photos, a small date under each, plain text.
+   No cork, no tape, no stamps. One chapter at a time, the tabs on top. */
+.sc { position: relative; z-index: 2; width: min(1040px, calc(100% - 2 * clamp(1rem, 4vw, 3rem))); margin: clamp(3rem, 9vh, 6rem) auto; color: var(--ink); }
+
+.sc-tabs {
+  position: sticky; top: .6rem; z-index: 4; display: flex; flex-wrap: wrap; gap: .2rem; width: fit-content; margin: 0 auto clamp(1.6rem, 4vh, 2.6rem);
+  padding: .3rem; border-radius: 999px; background: rgba(247, 243, 231, .92); box-shadow: 0 0 0 1px rgba(22, 33, 63, .14), 0 6px 18px -8px rgba(22, 33, 63, .35);
+}
+.sc-tabs button {
+  border: 0; border-radius: 999px; padding: .55rem 1.05rem; background: none; color: var(--ink); cursor: pointer;
+  font: 500 .95rem/1 var(--mono); transition: background-color .15s, color .15s, transform .12s cubic-bezier(.3, 1.6, .5, 1);
+}
+.sc-tabs button:hover { background: rgba(22, 33, 63, .07); }
+.sc-tabs button:active { transform: scale(.95); }
+.sc-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper-2); }
+.sc-tabs button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.sc-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* the tab already says it */
+.sc-page { display: grid; gap: clamp(1.4rem, 3.5vh, 2.4rem); transform-origin: 50% 0; }
+.sc-page[hidden] { display: none; }
+
+/* photos: no frame, just the picture, a soft shadow and the date under it */
+.sc-ph { position: relative; margin: 0; }
+.sc-ph > img, .sc-ph > video { display: block; width: 100%; height: auto; border-radius: 6px; background: #d8d2c0; box-shadow: 0 14px 34px -18px rgba(22, 33, 63, .55); }
+.sc-ph.tall > img, .sc-ph.tall > video { aspect-ratio: 3 / 4; object-fit: cover; }
+.sc-ph figcaption { margin-top: .5rem; font: 400 .78rem/1.2 var(--mono); letter-spacing: .02em; color: rgba(22, 33, 63, .55); }
+.sc-ph.big { width: 100%; }
+.sc-ph.slide > img { background: #fff; }
+.sc-duo { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 2.5vw, 1.8rem); align-items: start; }
+.sc-duo.side { grid-template-columns: 1.3fr 1fr; align-items: center; }
+
+.sc-say { max-width: 34ch; margin: 0; font: 400 clamp(1.15rem, 1.7vw, 1.45rem)/1.4 var(--body); text-wrap: pretty; }
+.sc-say.r { justify-self: end; text-align: left; }
+.sc-say em { font-style: italic; }
+.sc-go { border: 0; padding: 0; background: none; font: inherit; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.sc-next {
+  justify-self: end; margin-top: .6rem; border: 0; border-radius: 999px; padding: .7rem 1.2rem; cursor: pointer;
+  background: rgba(22, 33, 63, .07); color: var(--ink); font: 500 1rem/1 var(--mono);
+  transition: background-color .15s, transform .15s cubic-bezier(.3, 1.6, .5, 1);
+}
+.sc-next:hover { background: var(--ink); color: var(--paper-2); transform: translateX(4px); }
+.sc-next:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* four shots of one pose, played like a photo booth */
+.sc-booth { overflow: hidden; }
+.sc-booth > img + img { position: absolute; top: 0; left: 0; opacity: 0; }
+.sc-booth > img:nth-of-type(2) { animation: sc-booth 2s steps(1) infinite .5s; }
+.sc-booth > img:nth-of-type(3) { animation: sc-booth 2s steps(1) infinite 1s; }
+.sc-booth > img:nth-of-type(4) { animation: sc-booth 2s steps(1) infinite 1.5s; }
+@keyframes sc-booth { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
+
+/* the "me" arrow */
+.me-arrow { position: absolute; z-index: 2; width: clamp(62px, 23%, 150px); height: auto; overflow: visible; pointer-events: none; translate: -50% 0; }
+.me-arrow path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.me-arrow .u { stroke: #16213f; stroke-width: 12.5; }
+.me-arrow .o { stroke: #c9ef4b; stroke-width: 6; }
+.me-arrow .ln { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.me-arrow .hd, .me-arrow .tx { opacity: 0; }
+.me-arrow.go .ln { stroke-dashoffset: 0; transition: stroke-dashoffset .55s .15s cubic-bezier(.5, 0, .3, 1); }
+.me-arrow.go .hd { opacity: 1; transition: opacity .01s .62s; }
+.me-arrow.go .tx { opacity: 1; transition: opacity .01s .08s; }
+
+@media (max-width: 640px) {
+  .sc-tabs { flex-wrap: nowrap; overflow-x: auto; width: 100%; scrollbar-width: none; }
+  .sc-tabs button { flex: none; padding: .55rem .8rem; font-size: .85rem; }
+  .sc-duo, .sc-duo.side { grid-template-columns: 1fr; }
+  .sc-say.r { justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-booth > img + img { animation: none; }
+  .me-arrow .ln { stroke-dashoffset: 0; } .me-arrow .hd, .me-arrow .tx { opacity: 1; }
+}
