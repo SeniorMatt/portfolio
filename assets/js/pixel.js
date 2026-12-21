@@ -50,7 +50,7 @@
     const imgs = document.querySelectorAll(SEL);
     // lazy images: only start once they are near the screen
     const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
-      if (e.isIntersecting) { io.unobserve(e.target); setup(e.target); }
+      if (e.isIntersecting && e.boundingClientRect.width) { io.unobserve(e.target); setup(e.target); }   // a hidden page reports "intersecting" at size 0
     }), { rootMargin: "600px 0px" }) : null;
     imgs.forEach((img) => (io ? io.observe(img) : setup(img)));
   }

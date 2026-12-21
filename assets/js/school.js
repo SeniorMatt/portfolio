@@ -36,14 +36,26 @@
   const vio = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting && !still ? e.target.play().catch(() => {}) : e.target.pause())), { threshold: .3 });
   box.querySelectorAll("video").forEach((v) => { v.preload = "metadata"; vio.observe(v); });
 
+  // all the photos come in early (they are small), so a chapter never fills in piece by piece
+  const imgs = [...box.querySelectorAll("img")];
+  const warm = () => imgs.forEach((i) => { i.loading = "eager"; i.decoding = "async"; });
+  const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting && e.boundingClientRect.width)) { warm(); near.disconnect(); } }, { rootMargin: "1500px 0px" });
+  near.observe(box);
+  const ready = (pg) => Promise.race([
+    Promise.all([...pg.querySelectorAll("img")].map((i) => (i.complete ? null : i.decode().catch(() => {})))),
+    new Promise((r) => setTimeout(r, 1200)),
+  ]);
+
   // ---------- turning the page ----------
   async function show(id) {
     const next = pages.find((p) => p.dataset.page === id);
     if (!next || next === cur || busy) return;
-    busy = true; sfx("page");
+    busy = true; sfx("page"); warm();
+    const loaded = ready(next);
     const dir = pages.indexOf(next) > pages.indexOf(cur) ? 1 : -1;
     tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.page === id)));
     if (!still) await cur.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `perspective(1400px) rotateY(${-6 * dir}deg) translateX(${-24 * dir}px)` }], { duration: 180, easing: "ease-in" }).finished;
+    await loaded;
     cur.hidden = true; next.hidden = false; cur = next;
     const top = box.getBoundingClientRect().top;
     if (top < 0) scrollTo({ top: scrollY + top - 16, behavior: "instant" });
