@@ -426,3 +426,11 @@ html.worlds .w-next, html.worlds .w-next:hover { margin-bottom: 3.5rem; }
 .pcase { transform-style: flat; }
 .pshelf li { position: relative; } .pshelf li:hover { z-index: 6; }
 @media (hover: hover) { .pcase:hover::before { transform: translateX(46%) rotate(150deg); } .pcase:hover .pc-shot img { transform: none; } }
+
+/* home: a huge moon comes up from behind the hill (his "suno" board), and the page says who this is */
+.hero-moon { position: absolute; z-index: 0; left: 50%; top: 6%; width: min(58vw, 760px); height: auto; pointer-events: none;
+  filter: sepia(1) saturate(2.6) hue-rotate(-18deg) brightness(1.15) contrast(1.05) drop-shadow(0 0 50px rgba(255, 170, 80, .45)); animation: moon-rise 2.6s cubic-bezier(.2, .8, .2, 1) .5s both; }
+@keyframes moon-rise { from { transform: translateY(55%) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.headline .l0 { display: block; margin: 0 0 .35em .1em; font: italic 500 clamp(1.2rem, 2.6vw, 2rem)/1 var(--serif); letter-spacing: 0; text-transform: none; color: #fff; text-shadow: 0 2px 8px rgba(0, 30, 80, .55); }
+@media (max-width: 700px) { .hero-moon { left: 30%; top: 16%; width: 92vw; } }
+@media (prefers-reduced-motion: reduce) { .hero-moon { animation: none; } }
