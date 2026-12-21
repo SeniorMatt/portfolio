@@ -31,7 +31,6 @@
 
   // the "next" plate at the end of every world
   W.forEach((w, i) => {
-    if (w.id === "home") return;                                  // home ends in its own pinned scroll; the bar is there
     const n = W[(i + 1) % W.length];
     const a = document.createElement("a");
     a.className = "w-next"; a.href = "#" + (n.id === "home" ? "top" : n.id);
@@ -215,7 +214,7 @@
   const PROJ = { "bit-it": "bit-it", kinoklip: "kinoklip", kiri: "kiri", "full-steam": "full-steam", "blenda": "blenda-maniac",
     "blenda-maniac": "blenda-maniac", movement: "movement", platformer: "platformer", "scroll-past": "scroll-past-your-life" };
   const C = {
-    help: () => "1-6 or a name    go there\nls               what is here\ncd <place>       go there too\nopen <game>      a game's own page\nmusic            play / pause the music\nsnow             let it snow\ntheme <name>     change how everything looks\nclear            clean this screen\nexit             close (or Esc)\n\nthere are more. try things.",
+    help: () => "1-6 or a name    go there\nls               what is here\ncd <place>       go there too\nopen <game>      a game's own page\nmusic            play / pause the music\nsnow             let it snow\ntheme <name>     change how everything looks\npixels           pixel look on / off\nclear            clean this screen\nexit             close (or Esc)\n\nthere are more. try things.",
     ls: () => W.map((w) => w.path.replace("~/", "") + "/").join("  ").replace("~/", "") + "\n" + Object.keys(PROJ).filter((k) => k !== "blenda").join("  "),
     cd: (a) => { const t = (a || "").replace(/^~\/?|\/$/g, ""); if (!t || t === "..") return nav("home")(); const w = W.find((o) => o.path === "~/" + t || o.name === t || o.id === t); return w ? nav(w.id)() : `cd: ${t}: no such page`; },
     open: (a) => PROJ[a] ? open(`projects/${PROJ[a]}.html`)() : `open: which one? ${Object.keys(PROJ).filter((k) => k !== "blenda").join(", ")}`,
@@ -250,9 +249,10 @@
     const cur = document.documentElement.dataset.theme || "aero";
     if (!a) return "theme <name>\n" + Object.entries(THEMES).map(([k, v]) => (k === cur ? "* " : "  ") + k.padEnd(8) + v).join("\n");
     if (!THEMES[a] && a !== "off") return `theme: no "${a}". try: ${Object.keys(THEMES).join(", ")}`;
-    setTheme(a); return a === "aero" || a === "off" ? "back to normal" : `theme: ${a}`;
+    setTheme(a); closeMenu(); return null;                         // shut the menu so the new look is seen
   };
   C.set = C.theme;
+  C.pixels = (a) => { if (!window.PIXELS) return "no pixels here"; if (a === "on" || a === "off") window.PIXELS.set(a === "on"); else window.PIXELS.toggle(); return window.PIXELS.on ? "pixels on" : "pixels off"; };
   // ---- small jokes
   const typed = [];
   C.history = () => typed.slice(-12).map((h, i) => String(i + 1).padStart(4) + "  " + h).join("\n") || "nothing yet";

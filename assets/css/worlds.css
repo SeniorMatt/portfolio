@@ -434,3 +434,18 @@ html.worlds .w-next, html.worlds .w-next:hover { margin-bottom: 3.5rem; }
 .headline .l0 { display: block; margin: 0 0 .35em .1em; font: italic 500 clamp(1.2rem, 2.6vw, 2rem)/1 var(--serif); letter-spacing: 0; text-transform: none; color: #fff; text-shadow: 0 2px 8px rgba(0, 30, 80, .55); }
 @media (max-width: 700px) { .hero-moon { left: 30%; top: 16%; width: 92vw; } }
 @media (prefers-reduced-motion: reduce) { .hero-moon { animation: none; } }
+/* home has its own next now (there is no bar): a strip of kraft tape at the bottom of the hill */
+html.worlds .hero-run > .w-next, html.worlds .hero-run > .w-next:hover { position: absolute; z-index: 6; left: 76%; bottom: 2.2rem; margin: 0; translate: -50% 0; border-radius: 0; color: #2a1c0c; text-shadow: none;
+  background: url(../img/craft/strip-0.webp) center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 6px 8px rgba(0,0,0,.45)); padding: .9rem 2.6rem; rotate: -2deg; }
+html.worlds .hero-run > .w-next:hover { rotate: 1.5deg; scale: 1.06; }
+html.worlds .hero-run > .w-next::after { content: none; }
+html.worlds .scroll-hint { display: none; }
+html.worlds .hero-run { position: relative; }
+
+/* pixels: every picture in 3px blocks, with a switch next to "let it snow" */
+img.pxd { image-rendering: pixelated; }
+html:not(.px-off) .pj-sky, html:not(.px-off) .pcase::before { image-rendering: pixelated; }
+.px-btn { display: inline-flex; align-items: center; gap: .45em; margin-left: 1.1rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.px-btn i { width: .7em; height: .7em; background: currentColor; box-shadow: .35em .35em 0 -.12em currentColor; }
+.px-btn[aria-pressed="false"] i { background: none; outline: 1px solid currentColor; box-shadow: none; }
+.px-btn:hover span { text-decoration: underline; text-underline-offset: 3px; }
