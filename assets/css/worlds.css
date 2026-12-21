@@ -1,9 +1,27 @@
-/* worlds.css - one screen at a time (worlds.js). Frutiger Aero: a glossy pill bar, aqua buttons, a bubble menu */
+/* worlds.css - one screen at a time (worlds.js). Frutiger Aero: a glossy pill bar in the colour of the page, a bubble menu */
 html.worlds .w-off { display: none !important; }
 html.w-boot:not([data-world]) :is(#work, #about-me, #learning, #taste, #contact) { display: none !important; }   /* before worlds.js: only the first screen */
 html.worlds header.top nav a[href="#taste"], html.worlds header.top nav a[href="#contact"] { display: none; }
 html.worlds .scroll-hint { bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 3.8rem); }
 
+:root, html[data-world="home"] {          /* home: sky */
+  --bb: #bfe6ff; --bf: #0b3d66; --brim: #5aa9e0; --bh: rgba(255,255,255,.5); --bc: #1a86d6; --bcf: #fff; --bp1: #2f7d1f; --bp2: #1a6fb8;
+}
+html[data-world="work"] {                 /* work: the dark green paint, lime */
+  --bb: #0e3a12; --bf: #e6f5d0; --brim: #4c9a1e; --bh: rgba(201,239,75,.18); --bc: #6cc21e; --bcf: #08240a; --bp1: #c9ef4b; --bp2: #9fdc7a;
+}
+html[data-world="about-me"] {             /* about me: paper and ink */
+  --bb: #efe8d3; --bf: #16213f; --brim: #b9ae8c; --bh: rgba(22,33,63,.08); --bc: #16213f; --bcf: #f7f3e7; --bp1: #16213f; --bp2: #1f4fa3;
+}
+html[data-world="learning"] {             /* how I learned: silver plastic, Bondi blue */
+  --bb: #e6ecf0; --bf: #23323d; --brim: #9fb1bd; --bh: rgba(0,149,182,.12); --bc: #0095b6; --bcf: #fff; --bp1: #23323d; --bp2: #007d99;
+}
+html[data-world="taste"] {                /* my taste: the pink evening sky */
+  --bb: #f6d9ec; --bf: #4a2140; --brim: #d79bc4; --bh: rgba(200,60,150,.12); --bc: #c43c93; --bcf: #fff; --bp1: #4a2140; --bp2: #a3307a;
+}
+html[data-world="contact"] {              /* contact: the hill */
+  --bb: #3f7a24; --bf: #f3f7e8; --brim: #24521a; --bh: rgba(255,255,255,.15); --bc: #f3f7e8; --bcf: #24521a; --bp1: #f3f7e8; --bp2: #d6f0a8;
+}
 :root {
   --aq-1: #7fd3ff; --aq-2: #2f9be6; --aq-3: #1a86d6; --aq-4: #58c0ff;      /* aqua gel */
   --gr-1: #a8f07a; --gr-2: #5cc12c; --gr-3: #45a81c; --gr-4: #8ee35c;      /* green gel */
@@ -14,26 +32,27 @@ html.worlds .scroll-hint { bottom: calc(max(10px, env(safe-area-inset-bottom, 0p
 .w-bar {
   position: fixed; z-index: 120; left: 50%; bottom: max(10px, env(safe-area-inset-bottom, 0px));
   translate: -50% 0; display: flex; align-items: center; gap: 2px; max-width: calc(100vw - 2 * 120px);
-  padding: 3px; border-radius: 22px; font: 500 .82rem/1 var(--mono); color: #fff; text-shadow: 0 1px 2px rgba(0,20,40,.85), 0 0 6px rgba(0,20,40,.45);
-  background: linear-gradient(rgba(255,255,255,.38), rgba(255,255,255,.1) 50%, rgba(255,255,255,0) 51%, rgba(255,255,255,.14)), rgba(8, 38, 66, .5);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.8), inset 0 -1px 0 rgba(255,255,255,.25), 0 8px 22px -8px rgba(0,0,0,.45);
+  padding: 3px; border-radius: 22px; font: 500 .82rem/1 var(--mono); color: var(--bf); text-shadow: var(--bts, none);
+  background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.12) 50%, rgba(255,255,255,0) 51%, rgba(255,255,255,.18)), var(--bb);
+  box-shadow: 0 0 0 1px var(--brim), inset 0 1px 0 rgba(255,255,255,.7), 0 8px 22px -8px rgba(0,0,0,.5);
+  transition: background-color .4s, color .4s, box-shadow .4s;
 }
 .w-bar button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .w-bar ol { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .w-path { padding: .55rem .8rem; white-space: nowrap; border-radius: 18px; }
-.w-path b { color: #c6ff9c; font-weight: 700; }
-.w-path span { color: #bfe6ff; }
+.w-path b { color: var(--bp1); font-weight: 700; }
+.w-path span { color: var(--bp2); }
 .w-bar ol a, .w-step button, .w-open {
   position: relative; display: flex; align-items: center; gap: .4em; height: 2.15rem; padding: 0 .8rem; border-radius: 18px;
   color: inherit; text-decoration: none; white-space: nowrap;
   transition: background-color .15s, transform .12s cubic-bezier(.3, 1.6, .5, 1), box-shadow .15s;
 }
 .w-bar ol a i { font-style: normal; opacity: .7; }
-.w-bar ol a:hover, .w-step button:hover { background: rgba(255,255,255,.22); transform: translateY(-1px); }
+.w-bar ol a:hover, .w-step button:hover { background: var(--bh); transform: translateY(-1px); }
 .w-bar ol a:active, .w-step button:active, .w-open:active { transform: translateY(1px) scale(.96); }
 .w-bar ol a[aria-current] {
-  background: linear-gradient(var(--aq-1), var(--aq-2) 50%, var(--aq-3) 51%, var(--aq-4)); color: #fff; font-weight: 700;
-  text-shadow: 0 1px 1px #064a7d; box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 3px rgba(6,74,125,.55);
+  background: linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.1) 50%, rgba(0,0,0,0) 51%, rgba(255,255,255,.2)), var(--bc); color: var(--bcf); font-weight: 700;
+  text-shadow: 0 1px 1px rgba(0,0,0,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 1px 3px rgba(0,0,0,.4);
 }
 .w-bar ol a[aria-current] i { opacity: .9; }
 .w-step { display: flex; gap: 2px; }
