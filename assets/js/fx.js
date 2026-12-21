@@ -108,7 +108,7 @@ void main() {
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"));
-    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, HEAD + PAINT[mode] + TAIL[mode]));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, HEAD + PAINT[mode] + (document.documentElement.classList.contains("w-mode") ? TAIL[mode].replace(/\/ EDGE;/g, "/ EDGE + 99.;") : TAIL[mode])));
     gl.bindAttribLocation(pr, 0, "p");
     gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.remove(); return; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{if(localStorage.getItem("snow")==="1")document.documentElement.classList.add("snow")}catch(e){}</script>
-<script>document.documentElement.classList.add("w-boot");addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("w-boot")},50)})</script>
+<script>document.documentElement.classList.add("w-boot","w-mode");addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("w-boot")},50)})</script>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <title>Matthew P. · games and the tools to make them</title>
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="assets/css/about.css?v=11">
 <link rel="stylesheet" href="assets/css/win95.css?v=2">
 <link rel="stylesheet" href="assets/css/school.css?v=1">
-<link rel="stylesheet" href="assets/css/worlds.css?v=5">
+<link rel="stylesheet" href="assets/css/worlds.css?v=6">
 <link rel="stylesheet" href="assets/css/case.css?v=16">
 <link rel="stylesheet" href="assets/css/loves.css?v=4">
 <link rel="stylesheet" href="assets/css/discs.css?v=2">
@@ -94,7 +94,6 @@
   <h2>Work</h2>
   <div class="shelf-group g-games">
     <h3 class="xb">stuff I made, from the first prototypes to a game on Steam</h3>
-    <p class="click2" aria-hidden="true"><span class="burst"><b><span class="c2-m">Click</span><span class="c2-t">Tap</span></b><b>me!</b></span><span class="hit"><svg class="cur" viewBox="0 0 11 17" shape-rendering="crispEdges"><path fill="#fff" d="M1 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM1 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM1 7h1v1h-1zM2 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM5 7h1v1h-1zM6 7h1v1h-1zM1 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM6 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM1 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM5 13h1v1h-1zM6 13h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM6 15h1v1h-1zM7 15h1v1h-1z"/><path fill="#000" d="M0 0h1v1h-1zM0 1h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM4 4h1v1h-1zM0 5h1v1h-1zM5 5h1v1h-1zM0 6h1v1h-1zM6 6h1v1h-1zM0 7h1v1h-1zM7 7h1v1h-1zM0 8h1v1h-1zM8 8h1v1h-1zM0 9h1v1h-1zM9 9h1v1h-1zM0 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM0 11h1v1h-1zM3 11h1v1h-1zM6 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM7 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM4 13h1v1h-1zM7 13h1v1h-1zM0 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1z"/></svg><i></i></span></p>
     <div class="shelf ps1" data-model="shelf" data-start="none" aria-label="Games, newest first. Click a case to open it.">
     <ul class="cards">
       <li class="card" style="--r:-1.2deg">
@@ -553,7 +552,7 @@ public void scipTextClick()
 
 <script src="assets/js/main.js?v=3" defer></script>
 <script src="assets/js/worlds.js?v=3" defer></script>
-<script src="assets/js/fx.js" defer></script>
+<script src="assets/js/fx.js?v=2" defer></script>
 <script src="assets/js/pixel.js?v=3" defer></script>
 <script src="assets/js/caseview.js?v=6" defer></script>
 <script src="assets/js/case.js?v=11" defer></script>

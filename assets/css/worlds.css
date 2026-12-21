@@ -1,6 +1,6 @@
 /* worlds.css - one screen at a time (worlds.js). Frutiger Aero: a glossy pill bar, aqua buttons, a bubble menu */
 html.worlds .w-off { display: none !important; }
-html.w-boot:not(.worlds) :is(#work, #about-me, #learning, #taste, #contact) { display: none !important; }   /* before worlds.js: only the first screen */
+html.w-boot:not([data-world]) :is(#work, #about-me, #learning, #taste, #contact) { display: none !important; }   /* before worlds.js: only the first screen */
 html.worlds header.top nav a[href="#taste"], html.worlds header.top nav a[href="#contact"] { display: none; }
 html.worlds .scroll-hint { bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 3.8rem); }
 
@@ -147,3 +147,10 @@ html.w-menu-on { overflow: hidden; }
   .w-next:hover::after, .w-bar ol a:hover::after, .w-bar .w-open:hover::after { animation: none; }
 }
 @media print { .w-bar, .w-next, .w-menu, .w-wipe { display: none !important; } }
+
+/* Work as its own page: the paint fills the whole screen, no torn paper edge */
+html.worlds[data-world="work"], html.worlds[data-world="work"] body { background: #0b3d0b; }
+html.worlds .work { margin-top: 0; margin-bottom: 0; padding-top: clamp(2rem, 6vh, 4rem); }
+html.worlds .work-bg { top: -100vh; bottom: -60px; -webkit-mask-image: none; mask-image: none; }
+html.worlds[data-world="work"] header.top, html.worlds[data-world="work"] header.top a { color: var(--paper); }
+html.worlds[data-world="work"] .comic { display: none; }   /* the paper corner rays belong to the paper pages */
