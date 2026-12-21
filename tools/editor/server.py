@@ -361,6 +361,10 @@ PAGES = ["index.html", "about.html", "contributions.html", "linux.html", "projec
 
 def publish():
     with LOCK:
+        # the private redesign lives on another branch: only "main" may go to the live site
+        _, br = git("branch", "--show-current")
+        if br != "main":
+            return {"error": "This is the private preview (branch \"" + br + "\"). It is not published. Ask Claude to put it live."}
         git("add", "--", *[p for p in PAGES if os.path.exists(os.path.join(ROOT, p))])
         code, _ = git("diff", "--cached", "--quiet")
         if code:
