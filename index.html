@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{if(localStorage.getItem("snow")==="1")document.documentElement.classList.add("snow")}catch(e){}</script>
+<script>document.documentElement.classList.add("w-boot");addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("w-boot")},50)})</script>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <title>Matthew P. · games and the tools to make them</title>
@@ -22,7 +23,7 @@
 <link rel="stylesheet" href="assets/css/about.css?v=11">
 <link rel="stylesheet" href="assets/css/win95.css?v=2">
 <link rel="stylesheet" href="assets/css/school.css?v=1">
-<link rel="stylesheet" href="assets/css/worlds.css?v=4">
+<link rel="stylesheet" href="assets/css/worlds.css?v=5">
 <link rel="stylesheet" href="assets/css/case.css?v=16">
 <link rel="stylesheet" href="assets/css/loves.css?v=4">
 <link rel="stylesheet" href="assets/css/discs.css?v=2">
@@ -180,10 +181,10 @@
       <p class="lead">I’m Matthew, I’m 17. I make games in Godot with C#, and sometimes in C for my Playdate.</p>
 
       <ul class="ab-notes">
-        <li class="n-city"><img src="assets/img/icons/almaty.png" alt="" width="96" height="56"><p>I grew up in Moscow, and I’ve been living in <b>Almaty</b> since 2022.</p></li>
-        <li class="n-school"><img src="assets/img/icons/school.png" alt="" width="96" height="54"><p>I went to Wunder school here. Later I came back there to run an English club.</p></li>
-        <li class="n-music"><span class="ic2"><img src="assets/img/icons/guitar.png" alt="" width="96" height="106"><img src="assets/img/icons/piano.png" alt="" width="96" height="52"></span><p>I taught myself <b>guitar</b>, then <b>piano</b>, then <b>coding</b>. <b>Music theory</b> and <b>pixel art</b> came a bit later.</p></li>
-        <li class="n-pc" id="about-linux"><img src="assets/img/icons/thinkpad.png" alt="" width="76" height="80"><p>I use Linux on my ThinkPad every day. I make my own tools for it and send fixes back, one of them even got merged into <b>KDE Plasma</b>. <a href="linux.html">My Linux world&nbsp;&rarr;</a></p></li>
+        <li class="n-city"><img src="assets/img/icons/almaty.png" alt="" width="96" height="56" loading="lazy"><p>I grew up in Moscow, and I’ve been living in <b>Almaty</b> since 2022.</p></li>
+        <li class="n-school"><img src="assets/img/icons/school.png" alt="" width="96" height="54" loading="lazy"><p>I went to Wunder school here. Later I came back there to run an English club.</p></li>
+        <li class="n-music"><span class="ic2"><img src="assets/img/icons/guitar.png" alt="" width="96" height="106" loading="lazy"><img src="assets/img/icons/piano.png" alt="" width="96" height="52" loading="lazy"></span><p>I taught myself <b>guitar</b>, then <b>piano</b>, then <b>coding</b>. <b>Music theory</b> and <b>pixel art</b> came a bit later.</p></li>
+        <li class="n-pc" id="about-linux"><img src="assets/img/icons/thinkpad.png" alt="" width="76" height="80" loading="lazy"><p>I use Linux on my ThinkPad every day. I make my own tools for it and send fixes back, one of them even got merged into <b>KDE Plasma</b>. <a href="linux.html">My Linux world&nbsp;&rarr;</a></p></li>
         <li class="n-lang"><span class="langs" aria-hidden="true"><i>RU</i><i>EN</i><i>DE</i></span><p>I speak Russian and English, and I’m learning German right now.</p></li>
       </ul>
     </div>
@@ -238,7 +239,7 @@
       <article class="sc-page pg-club" data-page="club" hidden>
         <h3 class="sc-t">English club</h3>
         <div class="sc-duo">
-          <figure class="sc-ph tall"><video src="assets/img/school/lesson.mp4" poster="assets/img/school/lesson.webp" muted loop playsinline preload="none" aria-label="Me at the whiteboard, explaining the past simple"></video><figcaption>Sep 2025</figcaption></figure>
+          <figure class="sc-ph tall"><video src="assets/img/school/lesson.mp4" data-poster="assets/img/school/lesson.webp" muted loop playsinline preload="none" aria-label="Me at the whiteboard, explaining the past simple"></video><figcaption>Sep 2025</figcaption></figure>
           <figure class="sc-ph tall sc-booth" aria-label="Four photos of the club in a row, everyone moving"><img src="assets/img/school/club1.webp" alt="The club posing in front of the whiteboard" width="800" height="1067" loading="lazy"><img src="assets/img/school/club2.webp" alt="" width="800" height="1067" loading="lazy"><img src="assets/img/school/club3.webp" alt="" width="800" height="1067" loading="lazy"><img src="assets/img/school/club4.webp" alt="" width="800" height="1067" loading="lazy"><figcaption>Sep 2025</figcaption></figure>
         </div>
         <p class="sc-say">I finished 9th grade in May 2025. In September I came back to run a speaking club there.</p>
@@ -315,10 +316,10 @@
     <div class="ln-path">
       <h3 id="path-h">How I got to Godot</h3>
       <ol class="lvls" aria-labelledby="path-h">
-        <li><span class="ico"><img src="assets/img/icons/scratch.png" alt="" width="60" height="64"></span><span class="nm"><b>Scratch</b></span><span class="what">Where it started. Blocks, a cat, and my first little games.</span></li>
-        <li><span class="ico"><img src="assets/img/icons/minecraft.png" alt="" width="52" height="62"></span><span class="nm"><b>Minecraft mods</b></span><span class="what">My first time changing a real game.</span></li>
-        <li><span class="ico"><img src="assets/img/icons/unity.png" alt="" width="52" height="58"></span><span class="nm"><b>Unity</b></span><span class="what">My first real engine. This is where I learned C#.</span></li>
-        <li class="now"><span class="ico"><img src="assets/img/icons/godot.png" alt="" width="60" height="56"></span><span class="nm"><b>Godot + C#</b></span><span class="what">I taught myself Godot with C# (Mono). I’m still here.</span></li>
+        <li><span class="ico"><img src="assets/img/icons/scratch.png" alt="" width="60" height="64" loading="lazy"></span><span class="nm"><b>Scratch</b></span><span class="what">Where it started. Blocks, a cat, and my first little games.</span></li>
+        <li><span class="ico"><img src="assets/img/icons/minecraft.png" alt="" width="52" height="62" loading="lazy"></span><span class="nm"><b>Minecraft mods</b></span><span class="what">My first time changing a real game.</span></li>
+        <li><span class="ico"><img src="assets/img/icons/unity.png" alt="" width="52" height="58" loading="lazy"></span><span class="nm"><b>Unity</b></span><span class="what">My first real engine. This is where I learned C#.</span></li>
+        <li class="now"><span class="ico"><img src="assets/img/icons/godot.png" alt="" width="60" height="56" loading="lazy"></span><span class="nm"><b>Godot + C#</b></span><span class="what">I taught myself Godot with C# (Mono). I’m still here.</span></li>
       </ol>
     </div>
     <ol class="ln-time">
@@ -328,7 +329,7 @@
           <h3>FPS and 2D prototypes</h3>
           <p>A low-poly first-person controller with shooting, an inventory and a dialogue window. Then a 2D pixel-art platformer: a caped hero, wall jumps, aiming with raycasts and a fireball that uses up an energy bar.</p>
         </div>
-        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" poster="assets/img/learn/fireball-2022.webp" width="800" height="450" aria-label="A pixel-art hero throwing a fireball in a cave"><source src="assets/video/learn/fireball-2022.mp4" type="video/mp4"></video></figure></div>
+        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" data-poster="assets/img/learn/fireball-2022.webp" width="800" height="450" aria-label="A pixel-art hero throwing a fireball in a cave"><source src="assets/video/learn/fireball-2022.mp4" type="video/mp4"></video></figure></div>
       </li>
       <li class="ln-card">
         <div class="ln-text">
@@ -359,7 +360,7 @@ public void scipTextClick()
     }
 }</code></pre></details>
         </div>
-        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" poster="assets/img/learn/dialogue-2023.webp" width="800" height="450" aria-label="A dialogue box typing a line, with choices"><source src="assets/video/learn/dialogue-2023.mp4" type="video/mp4"></video></figure></div>
+        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" data-poster="assets/img/learn/dialogue-2023.webp" width="800" height="450" aria-label="A dialogue box typing a line, with choices"><source src="assets/video/learn/dialogue-2023.mp4" type="video/mp4"></video></figure></div>
       </li>
       <li class="ln-card">
         <div class="ln-text">
@@ -367,7 +368,7 @@ public void scipTextClick()
           <h3>The first bombs</h3>
           <p>The start of a Bomberman-style game: a character that drops bombs on a grid.</p>
         </div>
-        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" poster="assets/img/learn/bomberman-proto-2023.webp" width="800" height="450" aria-label="A small character dropping bombs on a grid"><source src="assets/video/learn/bomberman-proto-2023.mp4" type="video/mp4"></video></figure></div>
+        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" data-poster="assets/img/learn/bomberman-proto-2023.webp" width="800" height="450" aria-label="A small character dropping bombs on a grid"><source src="assets/video/learn/bomberman-proto-2023.mp4" type="video/mp4"></video></figure></div>
       </li>
       <li class="ln-card">
         <div class="ln-text">
@@ -375,7 +376,7 @@ public void scipTextClick()
           <h3>Bomberdamn</h3>
           <p>My Bomberman-style game for two players on one keyboard. I added nicknames, power-ups, sound and touch controls, and put it out on Yandex Games in October 2023. It actually made me some real money from ads!</p>
         </div>
-        <div class="ln-medias ln-pair"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" poster="assets/img/learn/bomberdamn-oct14-2023.webp" width="800" height="450" aria-label="A round of Bomberdamn"><source src="assets/video/learn/bomberdamn-oct14-2023.mp4" type="video/mp4"></video></figure><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" poster="assets/img/learn/bomberdamn-2023.webp" width="800" height="450" aria-label="A round of Bomberdamn"><source src="assets/video/learn/bomberdamn-2023.mp4" type="video/mp4"></video></figure></div>
+        <div class="ln-medias ln-pair"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" data-poster="assets/img/learn/bomberdamn-oct14-2023.webp" width="800" height="450" aria-label="A round of Bomberdamn"><source src="assets/video/learn/bomberdamn-oct14-2023.mp4" type="video/mp4"></video></figure><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" data-poster="assets/img/learn/bomberdamn-2023.webp" width="800" height="450" aria-label="A round of Bomberdamn"><source src="assets/video/learn/bomberdamn-2023.mp4" type="video/mp4"></video></figure></div>
       </li>
       <li class="ln-card">
         <div class="ln-text">
@@ -383,7 +384,7 @@ public void scipTextClick()
           <h3>A minimalist dash platformer</h3>
           <p>A small cube in the dark that dashes from one light to the next. By December it left a rainbow trail behind it.</p>
         </div>
-        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" poster="assets/img/learn/menzo-2023.webp" width="800" height="450" aria-label="A cube leaving a rainbow trail in a dark level"><source src="assets/video/learn/menzo-2023.mp4" type="video/mp4"></video></figure></div>
+        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" data-poster="assets/img/learn/menzo-2023.webp" width="800" height="450" aria-label="A cube leaving a rainbow trail in a dark level"><source src="assets/video/learn/menzo-2023.mp4" type="video/mp4"></video></figure></div>
       </li>
       <li class="ln-card">
         <div class="ln-text">
@@ -391,7 +392,7 @@ public void scipTextClick()
           <h3>Two cubes, one idea</h3>
           <p>Two cubes that have to work together: one stretches tall, the other one wide. It’s the very first version of the co-op idea that later became Bit It.</p>
         </div>
-        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" poster="assets/img/learn/cube-2024.webp" width="800" height="450" aria-label="Two cubes, one stretching up and one sideways"><source src="assets/video/learn/cube-2024.mp4" type="video/mp4"></video></figure></div>
+        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" data-poster="assets/img/learn/cube-2024.webp" width="800" height="450" aria-label="Two cubes, one stretching up and one sideways"><source src="assets/video/learn/cube-2024.mp4" type="video/mp4"></video></figure></div>
       </li>
       <li class="ln-card ln-card-flat">
         <div class="ln-text">
@@ -406,7 +407,7 @@ public void scipTextClick()
           <h3>Fruit Game</h3>
           <p>A fruit-merging game in Unity: two of the same fruit join into a bigger one. I added an endless mode, leaderboards and a second chance for watching an ad, and it got a pixel-art look. One bug made two fruits merge twice and turn into a banana for a moment. The fix was one line. It came out on Yandex Games in March 2025. Not many people played it, but the ones who did stayed for about 20 minutes.</p>
         </div>
-        <div class="ln-medias ln-pair"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" poster="assets/img/learn/fruit-2025.webp" width="800" height="450" aria-label="Fruits dropping into a box and merging, January 2025"><source src="assets/video/learn/fruit-2025.mp4" type="video/mp4"></video></figure><figure class="ln-media"><img class="ln-pic" src="assets/img/learn/fruit-pixel-2025.webp" alt="The pixel-art version on Yandex Games: a watermelon, bananas and a lemon at the bottom of a wooden frame" width="800" height="450" loading="lazy" decoding="async"></figure></div>
+        <div class="ln-medias ln-pair"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" data-poster="assets/img/learn/fruit-2025.webp" width="800" height="450" aria-label="Fruits dropping into a box and merging, January 2025"><source src="assets/video/learn/fruit-2025.mp4" type="video/mp4"></video></figure><figure class="ln-media"><img class="ln-pic" src="assets/img/learn/fruit-pixel-2025.webp" alt="The pixel-art version on Yandex Games: a watermelon, bananas and a lemon at the bottom of a wooden frame" width="800" height="450" loading="lazy" decoding="async"></figure></div>
       </li>
       <li class="ln-card">
         <div class="ln-text">
@@ -415,7 +416,7 @@ public void scipTextClick()
           <p>I moved from Unity to Godot with C# and rebuilt the co-op idea there. Here two players stack on each other. It became Bit It, my game on Steam.</p>
           <p class="ln-cta"><a class="ln-btn" href="projects/bit-it.html">See Bit It <span aria-hidden="true">→</span></a></p>
         </div>
-        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" poster="assets/img/learn/godot-stack-2025.webp" width="800" height="450" aria-label="Two players stacking on each other in Godot"><source src="assets/video/learn/godot-stack-2025.mp4" type="video/mp4"></video></figure></div>
+        <div class="ln-medias"><figure class="ln-media"><video class="ln-vid" muted loop playsinline preload="none" data-poster="assets/img/learn/godot-stack-2025.webp" width="800" height="450" aria-label="Two players stacking on each other in Godot"><source src="assets/video/learn/godot-stack-2025.mp4" type="video/mp4"></video></figure></div>
       </li>
     </ol>
     <details class="ln-notes">
@@ -551,7 +552,7 @@ public void scipTextClick()
 <div class="ps1 ipod3d" data-model="ipod" aria-hidden="true"></div>
 
 <script src="assets/js/main.js?v=3" defer></script>
-<script src="assets/js/worlds.js?v=2" defer></script>
+<script src="assets/js/worlds.js?v=3" defer></script>
 <script src="assets/js/fx.js" defer></script>
 <script src="assets/js/pixel.js?v=3" defer></script>
 <script src="assets/js/caseview.js?v=6" defer></script>
@@ -561,7 +562,7 @@ public void scipTextClick()
 <script src="assets/js/story.js?v=5" defer></script>
 <script src="assets/js/edge.js?v=3" defer></script>
 <script src="assets/js/anim.js?v=1" defer></script>
-<script src="assets/js/school.js?v=2" defer></script>
+<script src="assets/js/school.js?v=3" defer></script>
 <script src="assets/js/loves.js" defer></script>
 <script type="module" src="assets/js/discs.js"></script>
 <script type="module" src="assets/js/cartridges.js?v=4"></script>

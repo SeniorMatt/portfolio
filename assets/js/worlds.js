@@ -60,6 +60,7 @@
       (extra[o.id] || []).forEach((s) => document.querySelectorAll(s).forEach((e) => e.classList.toggle("w-off", off)));
     });
     root.dataset.world = w.id;
+    w.el.querySelectorAll("video[data-poster]").forEach((v) => { v.poster = v.dataset.poster; v.removeAttribute("data-poster"); });
     bar.querySelector(".w-path span").textContent = w.path;
     bar.querySelectorAll("ol a").forEach((a) => a.toggleAttribute("aria-current", a.dataset.w === w.id));
     document.title = w.id === "home" ? TITLE : `${w.name} · ${TITLE}`;

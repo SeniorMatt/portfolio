@@ -34,7 +34,7 @@
 
   // clips play only while you can see them
   const vio = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting && !still ? e.target.play().catch(() => {}) : e.target.pause())), { threshold: .3 });
-  box.querySelectorAll("video").forEach((v) => { v.preload = "metadata"; vio.observe(v); });
+  box.querySelectorAll("video").forEach((v) => vio.observe(v));
 
   // all the photos come in early (they are small), so a chapter never fills in piece by piece
   const imgs = [...box.querySelectorAll("img")];

@@ -1,5 +1,6 @@
 /* worlds.css - one screen at a time (worlds.js). Frutiger Aero: a glossy pill bar, aqua buttons, a bubble menu */
 html.worlds .w-off { display: none !important; }
+html.w-boot:not(.worlds) :is(#work, #about-me, #learning, #taste, #contact) { display: none !important; }   /* before worlds.js: only the first screen */
 html.worlds header.top nav a[href="#taste"], html.worlds header.top nav a[href="#contact"] { display: none; }
 html.worlds .scroll-hint { bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 3.8rem); }
 
