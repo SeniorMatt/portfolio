@@ -499,21 +499,21 @@ window.AsciiRing = (host, opt = {}) => {
       }, i * STEP)));
 
       // after the lines: the ASCII ring runs round the screen until the page (pictures, fonts) has loaded.
-      // At least one lap, at most 8 s.
+      // At least one lap, at most 12 s; waits for the 3D ThinkPad (window.PS1) too.
       let ring = null;
       const ready = new Promise((res) => {
         timers.push(setTimeout(() => {
           if (dead) return res();
           ring = window.AsciiRing(el, { label: "loading" });
           const t0 = performance.now();
-          const imgs = [...document.images];
+          const imgs = [...document.images].filter((i) => i.loading !== "lazy");
+          const has3d = !!document.querySelector(".ps1[data-model]");
           const poll = () => {
             if (dead) return res();
-            const loaded = document.readyState === "complete";
-            const p = loaded ? 1 : imgs.length ? imgs.filter((i) => i.complete).length / imgs.length * .95 : .5;
-            ring.set(p);
+            const loaded = document.readyState === "complete" && (!has3d || !!window.PS1);   // the 3D ThinkPad is up too
+            ring.set(loaded ? 1 : (imgs.filter((i) => i.complete).length / (imgs.length || 1)) * .9);
             const t = performance.now() - t0;
-            if ((loaded && t > 1100) || t > 8000) { ring.set(1); timers.push(setTimeout(res, 120)); }
+            if ((loaded && t > 1100) || t > 12000) { ring.set(1); timers.push(setTimeout(res, 120)); }
             else timers.push(setTimeout(poll, 100));
           };
           poll();
