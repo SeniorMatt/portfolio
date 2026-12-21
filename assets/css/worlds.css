@@ -449,3 +449,33 @@ html:not(.px-off) .pj-sky, html:not(.px-off) .pcase::before { image-rendering: p
 .px-btn i { width: .7em; height: .7em; background: currentColor; box-shadow: .35em .35em 0 -.12em currentColor; }
 .px-btn[aria-pressed="false"] i { background: none; outline: 1px solid currentColor; box-shadow: none; }
 .px-btn:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ===== About me, after his cat board: blue duotone sky, posters taped down both sides, red marker ===== */
+html.worlds[data-world="about-me"], html.worlds[data-world="about-me"] body { background: #10233f; }
+html.worlds #about-me { position: relative; isolation: isolate; color: #f3ead2; }
+html.worlds #about-me::before { content: ""; position: fixed; inset: 0; z-index: -2; background: linear-gradient(rgba(12, 28, 58, .55), rgba(12, 28, 58, .82)), url(../img/pins/clouds.webp) center / cover; }
+html.worlds:not([data-world="about-me"]) #about-me::before { display: none; }
+#about-me #about-h { color: #f3ead2; text-shadow: 0 4px 0 #b1412a; }
+#about-me #about-h em { color: #ffd76a; text-shadow: none; }
+#about-me .lead, #about-me .hand, #about-me .sc-say, #about-me figcaption { color: #e9e0c8; }
+#about-me .ab-notes li, #about-me .ab-notes li p { color: #1b1a17; }
+#about-me .print figcaption { color: #1b1a17; }
+#about-me .ab-notes li b, #about-me .hl { background: #b1412a; color: #faeace; }
+.ab-wall { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: clip; }
+.ab-wall img { position: absolute; width: clamp(150px, 15vw, 250px); height: auto; border: 6px solid #f3ead2; box-shadow: 0 14px 26px -8px rgba(0,0,0,.7); }
+.ab-wall .p1 { left: 1.5vw; top: 26rem; rotate: -7deg; }
+.ab-wall .p2 { right: 1.5vw; top: 7rem; rotate: 6deg; }
+.ab-wall .p3 { right: 2.5vw; top: 46rem; rotate: -5deg; }
+.ab-wall .p4 { left: 2vw; top: 66rem; rotate: 5deg; }
+.ab-wall .p5 { right: 1vw; top: 88rem; rotate: 8deg; }
+.ab-wall .p6 { left: 1vw; top: 108rem; rotate: -4deg; border: 0; }
+.ab-wall .p7 { right: 2vw; top: 128rem; rotate: 4deg; }
+.ab-wall .p8 { left: 2.5vw; top: 150rem; rotate: -6deg; }
+@media (max-width: 1250px) {   /* no room at the sides: the posters become one loose row under the intro */
+  .ab-wall { position: relative; inset: auto; z-index: 0; display: flex; gap: .6rem; overflow-x: auto; padding: 5rem .8rem 1rem; scrollbar-width: none; }
+  .ab-wall img { position: static; flex: none; width: 38vw; max-width: 200px; border-width: 4px; rotate: -3deg; align-self: center; }
+  .ab-wall img:nth-child(2n) { rotate: 3deg; margin-top: 1.2rem; }
+}
+html.worlds #about-me .lead { color: #f3ead2 !important; text-shadow: 0 2px 8px rgba(5, 14, 34, .9); }
+html.worlds #about-me .hand, html.worlds #about-me .sc-say, html.worlds #about-me .sc-ph figcaption { color: #e9e0c8 !important; }
+@media (max-width: 1250px) { .ab-wall { padding-top: 4rem; margin-bottom: -1rem; } }
