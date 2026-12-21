@@ -99,7 +99,7 @@ html[data-world="contact"] {              /* contact: the hill */
 .w-next:hover i { transform: translateX(5px); }
 .w-next:hover::after { animation: w-shine .7s ease-out; }
 .w-next:active { transform: translateY(1px) scale(.98); }
-#contact .w-next { margin: 2rem 0 0; }
+#contact .w-next { margin: 2rem auto 0; }
 
 /* ---------------------------------------------------------------- page switch: a sky-blue bubble with the cd line */
 .w-wipe {
@@ -170,6 +170,66 @@ html.w-menu-on { overflow: hidden; }
 /* Work as its own page: the paint fills the whole screen, no torn paper edge */
 html.worlds[data-world="work"], html.worlds[data-world="work"] body { background: #0b3d0b; }
 html.worlds .work { margin-top: 0; margin-bottom: 0; padding-top: clamp(2rem, 6vh, 4rem); }
-html.worlds .work-bg { top: -100vh; bottom: -60px; -webkit-mask-image: none; mask-image: none; }
+html.worlds .work-bg { top: 0; bottom: 0; -webkit-mask-image: none; mask-image: none; }
 html.worlds[data-world="work"] header.top, html.worlds[data-world="work"] header.top a { color: var(--paper); }
 html.worlds[data-world="work"] .comic { display: none; }   /* the paper corner rays belong to the paper pages */
+
+/* every world is its own full screen: no shared paper strips, corner rays or name tag */
+html.worlds .comic { display: none; }
+html.worlds header.top .name { display: none; }
+html.worlds[data-world="home"], html.worlds[data-world="home"] body { background: linear-gradient(#063784 0 50%, #1b3b05 50%) fixed; }
+html.worlds .hero .sky { width: 110%; left: -5%; top: -9%; }
+html.worlds[data-world="contact"], html.worlds[data-world="contact"] body { background: #1b3b05; }
+html.worlds .end { height: auto; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 3rem 0 6rem; box-sizing: border-box; margin: 0; -webkit-mask-image: none; mask-image: none; }
+html.worlds .end .hill { left: -4%; top: -8%; bottom: auto; width: 108%; height: 110%; object-fit: cover; object-position: 50% 20%; transform: none; }
+html.worlds .end-text { position: relative; bottom: auto; padding: 0 1rem; }
+html.worlds .end-text .end-links { font-size: max(.95rem, 15px); line-height: 2; }
+
+/* the "next" bubble wears the page's colour too, and the page ends right under it (the bar needs ~4rem) */
+html.worlds .w-next, html.worlds .w-next:hover {
+  background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.12) 50%, rgba(0,0,0,0) 51%, rgba(255,255,255,.2)), var(--bc);
+  color: var(--bcf); text-shadow: 0 1px 2px rgba(0,0,0,.3);
+}
+html.worlds .w-next { margin-bottom: 6rem; box-shadow: inset 0 2px 0 rgba(255,255,255,.6), 0 0 0 1px var(--brim), 0 10px 22px -6px rgba(0,0,0,.5); }
+html.worlds .w-next:hover { color: var(--bcf); box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 0 0 1px var(--brim), 0 16px 28px -8px rgba(0,0,0,.6); }
+html.worlds #contact .w-next { margin-bottom: 0; }
+
+/* how I learned: two cards side by side on wide screens, the right one a step lower, like a zigzag; half the scrolling */
+@media (min-width: 1100px) {
+  html.worlds .case-learn .ln-time { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; padding-bottom: 5rem; }
+  html.worlds .case-learn .ln-card, html.worlds .case-learn .ln-card:nth-child(even):not(.ln-card-flat) { grid-template-columns: minmax(0, 1fr); }
+  html.worlds .case-learn .ln-card:nth-child(even) .ln-medias { order: 0; }
+  html.worlds .case-learn .ln-card:nth-child(even) { translate: 0 5rem; }
+  html.worlds .case-learn .ln-card h3 { font-size: clamp(1.6rem, 2.2vw, 2.1rem); }
+  html.worlds .case-learn .ln-card p:not(.ln-date) { font-size: 1.1rem; }
+}
+
+/* no cream paper peeking above or below a page */
+html.worlds[data-world="about-me"], html.worlds[data-world="about-me"] body { background: #a8b8d2; }
+html.worlds[data-world="learning"], html.worlds[data-world="learning"] body { background: linear-gradient(#c0d0ea 0 50%, #e0f4fb 50%) fixed; }
+html.worlds[data-world="taste"], html.worlds[data-world="taste"] body { background: linear-gradient(#dff5ff 0 50%, #cfeaf8 50%) fixed; }
+
+/* my taste: the games label is a pink gel pill, readable on the pale sky */
+html.worlds .fav-label { padding: .45rem 1rem .5rem; border-radius: 999px; color: #fff; background: linear-gradient(rgba(255,255,255,.45), rgba(255,255,255,.1) 50%, rgba(0,0,0,0) 51%, rgba(255,255,255,.15)), #c43c93;
+  text-shadow: 0 1px 1px rgba(0,0,0,.35); box-shadow: 0 0 0 2px #fff, 0 6px 12px rgba(90,20,60,.3); }
+
+/* about me on a phone: the Playdate and the guitar side by side, not two islands in the empty */
+@media (max-width: 700px) {
+  html.worlds .ab-top { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+  html.worlds .ab-top > :not(.pd-wrap):not(.guitar-wrap) { grid-column: 1 / -1; }
+  html.worlds .ab-top .pd-wrap, html.worlds .ab-top .guitar-wrap { grid-column: auto; max-width: none; margin: 0; }
+}
+html.worlds :is(#work, #about-me, #learning, #taste) { padding-bottom: 0 !important; margin-bottom: 0 !important; }
+
+/* the little header (only the snow switch is left) floats over the page instead of pushing it down */
+html.worlds header.top { position: absolute; top: 0; left: 0; right: 0; z-index: 60; justify-content: flex-end; max-width: none; }
+html.worlds:is([data-world="home"], [data-world="contact"]) header.top, html.worlds:is([data-world="home"], [data-world="contact"]) header.top :is(a, button) { color: #fff; }
+
+/* the wipe is the colour of the page you are going to */
+.w-wipe { background: linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.12) 50%, rgba(0,0,0,0) 51%, rgba(255,255,255,.18)), var(--wc, #2a95e0); text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.w-wipe[data-to="home"] { --wc: #2a95e0; }
+.w-wipe[data-to="work"] { --wc: #1f6e14; }
+.w-wipe[data-to="about-me"] { --wc: #24335e; }
+.w-wipe[data-to="learning"] { --wc: #0095b6; }
+.w-wipe[data-to="taste"] { --wc: #c43c93; }
+.w-wipe[data-to="contact"] { --wc: #4a8a28; }

@@ -113,7 +113,7 @@
     busy = true;
     const d = W.indexOf(w) > W.indexOf(cur) ? 1 : -1;
     wipe.style.setProperty("--d", d);
-    wipe.textContent = `$ cd ${w.path}`;
+    wipe.textContent = `$ cd ${w.path}`; wipe.dataset.to = w.id;
     wipe.className = "w-wipe in";
     // behind the cover: show the page, then wait (at most 1.5 s) until the pictures on screen are in and drawn
     setTimeout(async () => {

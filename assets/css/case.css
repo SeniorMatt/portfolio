@@ -101,10 +101,10 @@
 .case-learn .lvls li.now .nm small::after { content: " · now"; color: var(--ink); }
 @media (max-width: 760px) {
   .case-learn .lvls { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
-  .case-learn .lvls li { flex-direction: row; text-align: left; gap: 1rem; }
-  .case-learn .lvls .ico { flex: none; width: 96px; height: 96px; }
-  .case-learn .lvls .ico img { height: 56px; }
-  .case-learn .lvls .nm { min-width: 7.5rem; }
+  .case-learn .lvls li { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; text-align: left; gap: .1rem .9rem; }
+  .case-learn .lvls .ico { grid-row: span 2; align-self: start; width: 72px; height: 72px; }
+  .case-learn .lvls .ico img { height: 42px; }
+  .case-learn .lvls .what { max-width: none; font-size: .95rem; }
 }
 
 /* --- the catalogue: one white page per entry, numbered like a folio --- */
