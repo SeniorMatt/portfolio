@@ -96,3 +96,6 @@ pre.ascii-ring { position: absolute; inset: 0; margin: 0; padding: 0; overflow: 
   .mo .hero .laptop-wrap, .mo .hero .dream { will-change: transform, opacity; }
 }
 html:not(.mo) .scroll-hint { display: none; }   /* phones and reduced motion: nothing hides it again, so it is not shown at all */
+
+/* black from the first paint until the boot screen is in place (motion.js), however slow the page is */
+html.mo-loading body::after { content: ""; position: fixed; inset: 0; z-index: 10001; background: #000; }

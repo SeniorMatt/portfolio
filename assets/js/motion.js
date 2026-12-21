@@ -90,16 +90,23 @@ window.AsciiRing = (host, opt = {}) => {
 (() => {
   const root = document.documentElement;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  if (matchMedia("(pointer: coarse) and (max-width: 1024px)").matches) return;   // phones: the page as it is, nothing moves with the scroll
+  const phone = matchMedia("(pointer: coarse) and (max-width: 1024px)").matches;   // phones: the page as it is, nothing moves with the scroll
   if (!("animate" in root) || !("IntersectionObserver" in window) || !window.CSS || !CSS.supports("translate", "1px")) return;
-  root.classList.add("mo");
+  if (!phone) root.classList.add("mo");
 
   const KEY = "mo-intro-seen";
   let seen = false;
   try { seen = !!sessionStorage.getItem(KEY); } catch (e) {}
-  const intro = !seen && !location.hash;
+  const intro = !phone && !seen && !location.hash;
   // hides the hero pieces until the intro takes them over (motion.css; un-hides itself after 3 s anyway)
   if (intro) root.classList.add("mo-pre");
+  // the boot screen shows on every load (the collage intro only on the first one): black until it is in place
+  const booting = !/[?&]shot\b/.test(location.search);
+  if (booting) {
+    root.classList.add("mo-loading");
+    const off = () => root.classList.remove("mo-loading");
+    addEventListener("load", () => setTimeout(off, 120), { once: true }); setTimeout(off, 25000);
+  }
 
   const ready = (fn) => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : fn());
   ready(init);
@@ -183,7 +190,102 @@ window.AsciiRing = (host, opt = {}) => {
     return { letters, restore: () => { el.textContent = text; } };
   }
 
+    // ----- boot screen: BIOS + systemd lines, then a pixel burn (same look as the Work edge) -----
+    function bootScreen() {
+      const LINES = [
+        "MATTHEW BIOS v17   (C) 2009 Almaty",
+        "CPU: 1 teenager @ 3 AM",
+        "Memory test: @MEM",
+        "",
+        "Booting Linux...",
+        "[  OK  ] Mounted /home/matthew",
+        "[  OK  ] Started godot.service (C#)",
+        "[  OK  ] Started kinoklip.service",
+        "[  OK  ] Started owl.service",
+        "[  OK  ] Reached target portfolio.",
+      ];
+      const STEP = 62, BURN = 560;
+      const at = 160;                                             // from "loaded" to the burn
+      const el = document.createElement("div"); el.className = "mo-boot"; el.setAttribute("aria-hidden", "true");
+      const pre = document.createElement("pre"); el.append(pre);
+      const cv = document.createElement("canvas"); el.append(cv);
+      document.body.append(el);
+      root.classList.remove("mo-loading");
+      const timers = []; let raf = 0, dead = false;
+      const kill = () => { if (dead) return; dead = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf); el.remove(); };
+
+      const ok = (t) => t.replace("[  OK  ]", '[  <b>OK</b>  ]');
+      LINES.forEach((t, i) => timers.push(setTimeout(() => {
+        if (t.includes("@MEM")) {                               // the memory counter runs up
+          let k = 0; const row = document.createElement("span"); pre.append(row, "\n");
+          const tick = () => { k = Math.min(16384, k + 2731); row.textContent = t.replace("@MEM", k + "K" + (k >= 16384 ? " OK" : "")); if (k < 16384 && !dead) timers.push(setTimeout(tick, 12)); };
+          tick();
+        } else { const row = document.createElement("span"); row.innerHTML = ok(t); pre.append(row, "\n"); }
+      }, i * STEP)));
+
+      // after the lines: the ASCII ring runs round the screen until the page (pictures, fonts) has loaded.
+      // At least one lap, at most 12 s; waits for the 3D ThinkPad (window.PS1) too.
+      let ring = null;
+      const ready = new Promise((res) => {
+        timers.push(setTimeout(() => {
+          if (dead) return res();
+          ring = window.AsciiRing(el, { label: "loading" });
+          const t0 = performance.now();
+          const imgs = [...document.images].filter((i) => i.loading !== "lazy");
+          const has3d = !!document.querySelector(".ps1[data-model]");
+          const poll = () => {
+            if (dead) return res();
+            const loaded = document.readyState === "complete" && (!has3d || !!window.PS1);   // the 3D ThinkPad is up too
+            ring.set(loaded ? 1 : (imgs.filter((i) => i.complete).length / (imgs.length || 1)) * .9);
+            const t = performance.now() - t0;
+            if ((loaded && t > 1100) || t > 12000) { ring.set(1); timers.push(setTimeout(res, 120)); }
+            else timers.push(setTimeout(poll, 100));
+          };
+          poll();
+        }, LINES.length * STEP + 120));
+      });
+      const killBase = kill;
+
+      ready.then(() => timers.push(setTimeout(() => {
+        if (dead) return;
+        if (ring) ring.stop();
+        pre.classList.add("glitch");                            // the text jumps once and is gone
+        const W = Math.ceil(innerWidth / 3), H = Math.ceil(innerHeight / 3);
+        cv.width = W; cv.height = H; el.classList.add("burn");
+        const g = cv.getContext("2d"), img = g.createImageData(W, H), d = img.data;
+        // chunky noise: a coarse random grid, smoothed, plus a little per-pixel crackle; burns from the middle out
+        const G = 10, gw = Math.ceil(W / G) + 2, gh = Math.ceil(H / G) + 2, grid = new Float32Array(gw * gh).map(Math.random);
+        const v = new Float32Array(W * H);
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const fx = x / G, fy = y / G, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy;
+          const a = grid[iy * gw + ix], b = grid[iy * gw + ix + 1], c = grid[(iy + 1) * gw + ix], e = grid[(iy + 1) * gw + ix + 1];
+          const n = (a + (b - a) * tx) + ((c + (e - c) * tx) - (a + (b - a) * tx)) * ty;
+          const r = Math.hypot((x / W - .5) * 1.3, y / H - .5) * 1.5;
+          v[y * W + x] = n * .55 + r * .45 + Math.random() * .08;
+        }
+        const t0 = performance.now();
+        const frame = (now) => {
+          if (dead) return;
+          const p = Math.min(1, (now - t0) / BURN), th = -.1 + p * 1.25;
+          for (let i = 0; i < W * H; i++) {
+            const f = v[i] - th, o = i * 4;
+            if (f > .07) { d[o] = d[o + 1] = d[o + 2] = 0; d[o + 3] = 255; }                       // still black
+            else if (f > .035) { d[o] = 239; d[o + 1] = 232; d[o + 2] = 211; d[o + 3] = 255; }    // paper-white rim
+            else if (f > 0) { d[o] = 201; d[o + 1] = 239; d[o + 2] = 75; d[o + 3] = 255; }        // lime rim
+            else d[o + 3] = 0;
+          }
+          g.putImageData(img, 0, 0);
+          if (p < 1) raf = requestAnimationFrame(frame); else kill();
+        };
+        raf = requestAnimationFrame(frame);
+      }, at)));
+      return { at, kill: () => { if (ring) ring.stop(); killBase(); }, ready };
+    }
+
+    let early = null;
+    if (booting) (function wait() { if (document.body) early = bootScreen(); else setTimeout(wait, 10); })();
   function init() {
+    if (phone) return;   // phones: only the boot screen, nothing moves with the scroll
     const hero = document.querySelector(".hero");
     if (!hero) { root.classList.remove("mo-pre"); return; }
     const $ = (s) => hero.querySelector(s);
@@ -459,107 +561,15 @@ window.AsciiRing = (host, opt = {}) => {
 
     // ======================= intro =======================
     // a slow start (the CSS hold runs out at 3 s): show the page as it is instead of a late intro
-    if (root.classList.contains("mo-pre") && performance.now() > 2400) root.classList.remove("mo-pre");
     if (root.classList.contains("mo-pre")) {
       try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
       runIntro();
     }
 
 
-    // ----- boot screen: BIOS + systemd lines, then a pixel burn (same look as the Work edge) -----
-    function bootScreen() {
-      const LINES = [
-        "MATTHEW BIOS v17   (C) 2009 Almaty",
-        "CPU: 1 teenager @ 3 AM",
-        "Memory test: @MEM",
-        "",
-        "Booting Linux...",
-        "[  OK  ] Mounted /home/matthew",
-        "[  OK  ] Started godot.service (C#)",
-        "[  OK  ] Started kinoklip.service",
-        "[  OK  ] Started owl.service",
-        "[  OK  ] Reached target portfolio.",
-      ];
-      const STEP = 62, BURN = 560;
-      const at = 160;                                             // from "loaded" to the burn
-      const el = document.createElement("div"); el.className = "mo-boot"; el.setAttribute("aria-hidden", "true");
-      const pre = document.createElement("pre"); el.append(pre);
-      const cv = document.createElement("canvas"); el.append(cv);
-      document.body.append(el);
-      const timers = []; let raf = 0, dead = false;
-      const kill = () => { if (dead) return; dead = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf); el.remove(); };
-
-      const ok = (t) => t.replace("[  OK  ]", '[  <b>OK</b>  ]');
-      LINES.forEach((t, i) => timers.push(setTimeout(() => {
-        if (t.includes("@MEM")) {                               // the memory counter runs up
-          let k = 0; const row = document.createElement("span"); pre.append(row, "\n");
-          const tick = () => { k = Math.min(16384, k + 2731); row.textContent = t.replace("@MEM", k + "K" + (k >= 16384 ? " OK" : "")); if (k < 16384 && !dead) timers.push(setTimeout(tick, 12)); };
-          tick();
-        } else { const row = document.createElement("span"); row.innerHTML = ok(t); pre.append(row, "\n"); }
-      }, i * STEP)));
-
-      // after the lines: the ASCII ring runs round the screen until the page (pictures, fonts) has loaded.
-      // At least one lap, at most 12 s; waits for the 3D ThinkPad (window.PS1) too.
-      let ring = null;
-      const ready = new Promise((res) => {
-        timers.push(setTimeout(() => {
-          if (dead) return res();
-          ring = window.AsciiRing(el, { label: "loading" });
-          const t0 = performance.now();
-          const imgs = [...document.images].filter((i) => i.loading !== "lazy");
-          const has3d = !!document.querySelector(".ps1[data-model]");
-          const poll = () => {
-            if (dead) return res();
-            const loaded = document.readyState === "complete" && (!has3d || !!window.PS1);   // the 3D ThinkPad is up too
-            ring.set(loaded ? 1 : (imgs.filter((i) => i.complete).length / (imgs.length || 1)) * .9);
-            const t = performance.now() - t0;
-            if ((loaded && t > 1100) || t > 12000) { ring.set(1); timers.push(setTimeout(res, 120)); }
-            else timers.push(setTimeout(poll, 100));
-          };
-          poll();
-        }, LINES.length * STEP + 120));
-      });
-      const killBase = kill;
-
-      ready.then(() => timers.push(setTimeout(() => {
-        if (dead) return;
-        if (ring) ring.stop();
-        pre.classList.add("glitch");                            // the text jumps once and is gone
-        const W = Math.ceil(innerWidth / 3), H = Math.ceil(innerHeight / 3);
-        cv.width = W; cv.height = H; el.classList.add("burn");
-        const g = cv.getContext("2d"), img = g.createImageData(W, H), d = img.data;
-        // chunky noise: a coarse random grid, smoothed, plus a little per-pixel crackle; burns from the middle out
-        const G = 10, gw = Math.ceil(W / G) + 2, gh = Math.ceil(H / G) + 2, grid = new Float32Array(gw * gh).map(Math.random);
-        const v = new Float32Array(W * H);
-        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-          const fx = x / G, fy = y / G, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy;
-          const a = grid[iy * gw + ix], b = grid[iy * gw + ix + 1], c = grid[(iy + 1) * gw + ix], e = grid[(iy + 1) * gw + ix + 1];
-          const n = (a + (b - a) * tx) + ((c + (e - c) * tx) - (a + (b - a) * tx)) * ty;
-          const r = Math.hypot((x / W - .5) * 1.3, y / H - .5) * 1.5;
-          v[y * W + x] = n * .55 + r * .45 + Math.random() * .08;
-        }
-        const t0 = performance.now();
-        const frame = (now) => {
-          if (dead) return;
-          const p = Math.min(1, (now - t0) / BURN), th = -.1 + p * 1.25;
-          for (let i = 0; i < W * H; i++) {
-            const f = v[i] - th, o = i * 4;
-            if (f > .07) { d[o] = d[o + 1] = d[o + 2] = 0; d[o + 3] = 255; }                       // still black
-            else if (f > .035) { d[o] = 239; d[o + 1] = 232; d[o + 2] = 211; d[o + 3] = 255; }    // paper-white rim
-            else if (f > 0) { d[o] = 201; d[o + 1] = 239; d[o + 2] = 75; d[o + 3] = 255; }        // lime rim
-            else d[o + 3] = 0;
-          }
-          g.putImageData(img, 0, 0);
-          if (p < 1) raf = requestAnimationFrame(frame); else kill();
-        };
-        raf = requestAnimationFrame(frame);
-      }, at)));
-      return { at, kill: () => { if (ring) ring.stop(); killBase(); }, ready };
-    }
-
     function runIntro() {
       introOn = true;
-      const boot = bootScreen();
+      const boot = early || bootScreen();
       boot.ready.then(() => introAfterBoot(boot));
     }
     function introAfterBoot(boot) {
