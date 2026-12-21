@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="assets/css/about.css?v=12">
 <link rel="stylesheet" href="assets/css/win95.css?v=2">
 <link rel="stylesheet" href="assets/css/school.css?v=1">
-<link rel="stylesheet" href="assets/css/worlds.css?v=10">
+<link rel="stylesheet" href="assets/css/worlds.css?v=11">
 <link rel="stylesheet" href="assets/css/case.css?v=17">
 <link rel="stylesheet" href="assets/css/loves.css?v=4">
 <link rel="stylesheet" href="assets/css/discs.css?v=3">
@@ -88,78 +88,63 @@
 </div>
 
 <!-- WORK: three shelves of game cases (3D in ps1.js); the plain cards stay for keyboards and as the fallback -->
-<section id="work" class="spread work">
-  <div class="work-bg" data-fx="aurora" data-colors="#03100a #107c10 #0a3510 #c9ef4b #5dc21e" aria-hidden="true"></div>
-  <h2>Work</h2>
-  <div class="shelf-group g-games">
-    <h3 class="xb">stuff I made, from the first prototypes to a game on Steam</h3>
-    <div class="shelf ps1" data-model="shelf" data-start="none" aria-label="Games, newest first. Click a case to open it.">
-    <ul class="cards">
-      <li class="card" style="--r:-1.2deg">
-        <a data-cover="assets/img/covers/bit-it.webp" href="projects/bit-it.html">
-          <img src="assets/video/bit-it-poster.jpg" alt="Bit It: two pixel heroes in a one-bit snowy level" width="1280" height="720" loading="lazy">
-          <span class="card-kind">Steam game · co-op</span>
-          <span class="card-title">Bit It</span>
-        </a>
-      </li>
-      <li class="card" style="--r:-1deg">
-        <a data-cover="assets/img/covers/movement.webp" href="projects/movement.html">
-          <img src="assets/video/proto-movement.jpg" alt="First-person view of a fast arena run" width="1280" height="720" loading="lazy">
-          <span class="card-kind">Prototype</span>
-          <span class="card-title">Movement</span>
-        </a>
-      </li>
-      <li class="card" style="--r:1.6deg">
-        <a data-cover="assets/img/covers/platformer.webp" href="projects/platformer.html">
-          <img src="assets/video/proto-platformer.jpg" alt="A small character in a bright 3D level" width="1280" height="720" loading="lazy">
-          <span class="card-kind">Prototype</span>
-          <span class="card-title">Platformer</span>
-        </a>
-      </li>
-      <li class="card" style="--r:0.8deg">
-        <a data-cover="assets/img/covers/full-steam.webp" href="projects/full-steam.html">
-          <img src="assets/img/jam-steam.webp" alt="A black steam train on green grass" width="900" height="739" loading="lazy">
-          <span class="card-kind">Game jam · 3 days</span>
-          <span class="card-title">Full Steam</span>
-        </a>
-      </li>
-      <li class="card" style="--r:-1.6deg">
-        <a data-cover="assets/img/covers/blenda-maniac.webp" href="projects/blenda-maniac.html">
-          <img src="assets/img/jam-blenda.webp" alt="Blend'a Maniac title screen with angry fruit" width="900" height="682" loading="lazy">
-          <span class="card-kind">Game jam · team of 4</span>
-          <span class="card-title">Blend’a Maniac</span>
-        </a>
-      </li>
-      <li class="card" style="--r:1deg">
-        <a data-cover="assets/img/covers/scroll-past-your-life.webp" href="projects/scroll-past-your-life.html">
-          <img src="assets/img/jam-scroll.webp" alt="A tired boy staring at his phone" width="900" height="506" loading="lazy">
-          <span class="card-kind">Game jam · GMTK 2026</span>
-          <span class="card-title">Scroll past your life</span>
-        </a>
-      </li>
+<section id="work" class="spread work proj">
+  <div class="pj-sky" aria-hidden="true"><img class="pj-saturn" src="assets/img/space/saturn.webp" alt="" width="1633" height="673" loading="lazy"><img class="pj-hill" src="assets/img/hill-torn.webp" alt="" loading="lazy"></div>
+  <h2>Projects</h2>
+  <div class="pgroup">
+    <h3 class="pg-h">finished projects</h3>
+    <ul class="pshelf">
+      <li><a class="pcase" href="projects/bit-it.html">
+        <span class="pc-shot"><img src="assets/video/bit-it-poster.jpg" alt="Bit It: two pixel heroes in a one-bit snowy level" width="1280" height="720" loading="lazy"></span>
+        <img class="pc-front" src="assets/img/covers/front/bit-it.webp" alt="Bit It" width="560" height="790" loading="lazy">
+        <span class="pc-meta"><span class="card-kind">Steam game · co-op</span><span class="card-title">Bit It</span></span>
+      </a></li>
+      <li><a class="pcase" href="projects/full-steam.html">
+        <span class="pc-shot"><img src="assets/img/jam-steam.webp" alt="A black steam train on green grass" width="900" height="739" loading="lazy"></span>
+        <img class="pc-front" src="assets/img/covers/front/full-steam.webp" alt="Full Steam" width="560" height="790" loading="lazy">
+        <span class="pc-meta"><span class="card-kind">Game jam · 3 days</span><span class="card-title">Full Steam</span></span>
+      </a></li>
+      <li><a class="pcase" href="projects/blenda-maniac.html">
+        <span class="pc-shot"><img src="assets/img/jam-blenda.webp" alt="Blend'a Maniac title screen with angry fruit" width="900" height="682" loading="lazy"></span>
+        <img class="pc-front" src="assets/img/covers/front/blenda-maniac.webp" alt="Blend’a Maniac" width="560" height="790" loading="lazy">
+        <span class="pc-meta"><span class="card-kind">Game jam · team of 4</span><span class="card-title">Blend’a Maniac</span></span>
+      </a></li>
+      <li><a class="pcase" href="projects/scroll-past-your-life.html">
+        <span class="pc-shot"><img src="assets/img/jam-scroll.webp" alt="A tired boy staring at his phone" width="900" height="506" loading="lazy"></span>
+        <img class="pc-front" src="assets/img/covers/front/scroll-past-your-life.webp" alt="Scroll past your life" width="560" height="790" loading="lazy">
+        <span class="pc-meta"><span class="card-kind">Game jam · GMTK 2026</span><span class="card-title">Scroll past your life</span></span>
+      </a></li>
     </ul>
-    </div>
   </div>
-  <div class="shelf-group g-tools">
-    <h3 class="xb">and the tools I made ’cause I needed them</h3>
-    <div class="shelf ps1" data-model="shelf" data-start="none" aria-label="Tools I made. Click a case to open it.">
-    <ul class="cards">
-      <li class="card" style="--r:1.4deg">
-        <a data-cover="assets/img/covers/kinoklip.webp" href="projects/kinoklip.html">
-          <img src="assets/img/kinoklip-edit.webp" alt="Kinoklip editing a clip on the timeline" width="900" height="506" loading="lazy">
-          <span class="card-kind" data-stars="kinoklip">Tool · ★ 285</span>
-          <span class="card-title">Kinoklip</span>
-        </a>
-      </li>
-      <li class="card" style="--r:-0.8deg">
-        <a data-cover="assets/img/covers/kiri.webp" href="projects/kiri.html">
-          <img src="assets/video/kiri.jpg" alt="Kiri: windows side by side on a scrolling strip" width="1280" height="720" loading="lazy">
-          <span class="card-kind" data-stars="kiri">Tool · ★ 281</span>
-          <span class="card-title">Kiri</span>
-        </a>
-      </li>
+  <div class="pgroup">
+    <h3 class="pg-h">prototypes</h3>
+    <ul class="pshelf">
+      <li><a class="pcase" href="projects/movement.html">
+        <span class="pc-shot"><img src="assets/video/proto-movement.jpg" alt="First-person view of a fast arena run" width="1280" height="720" loading="lazy"></span>
+        <img class="pc-front" src="assets/img/covers/front/movement.webp" alt="Movement" width="560" height="790" loading="lazy">
+        <span class="pc-meta"><span class="card-kind">Prototype</span><span class="card-title">Movement</span></span>
+      </a></li>
+      <li><a class="pcase" href="projects/platformer.html">
+        <span class="pc-shot"><img src="assets/video/proto-platformer.jpg" alt="A small character in a bright 3D level" width="1280" height="720" loading="lazy"></span>
+        <img class="pc-front" src="assets/img/covers/front/platformer.webp" alt="Platformer" width="560" height="790" loading="lazy">
+        <span class="pc-meta"><span class="card-kind">Prototype</span><span class="card-title">Platformer</span></span>
+      </a></li>
     </ul>
-    </div>
+  </div>
+  <div class="pgroup">
+    <h3 class="pg-h">tools</h3>
+    <ul class="pshelf">
+      <li><a class="pcase" href="projects/kinoklip.html">
+        <span class="pc-shot"><img src="assets/img/kinoklip-edit.webp" alt="Kinoklip editing a clip on the timeline" width="900" height="506" loading="lazy"></span>
+        <img class="pc-front" src="assets/img/covers/front/kinoklip.webp" alt="Kinoklip" width="560" height="790" loading="lazy">
+        <span class="pc-meta"><span class="card-kind" data-stars="kinoklip">Tool · ★ 285</span><span class="card-title">Kinoklip</span></span>
+      </a></li>
+      <li><a class="pcase" href="projects/kiri.html">
+        <span class="pc-shot"><img src="assets/video/kiri.jpg" alt="Kiri: windows side by side on a scrolling strip" width="1280" height="720" loading="lazy"></span>
+        <img class="pc-front" src="assets/img/covers/front/kiri.webp" alt="Kiri" width="560" height="790" loading="lazy">
+        <span class="pc-meta"><span class="card-kind" data-stars="kiri">Tool · ★ 281</span><span class="card-title">Kiri</span></span>
+      </a></li>
+    </ul>
   </div>
 </section>
 
@@ -254,9 +239,6 @@
           <figure class="sc-ph tall"><img src="assets/img/school/run.webp" alt="Running in the school yard" width="960" height="1280" loading="lazy"><figcaption>8th grade · 2023/24</figcaption></figure>
           <figure class="sc-ph tall"><img src="assets/img/school/selfie.webp" alt="A selfie with a friend under a Merry Christmas poster" width="1000" height="1333" loading="lazy"><figcaption>8th grade · 2023/24</figcaption></figure>
         </div>
-        <p class="sc-say">In 2024 four of us had to design a place to play at school. Our team was called <em>Vot takie pirogi</em>, &ldquo;that&rsquo;s the way the pies are&rdquo;.</p>
-        <figure class="sc-ph big sketch"><img src="assets/img/school/sketch.webp" alt="Our pencil sketch of the playground" width="1000" height="562" loading="lazy"><figcaption>8th grade · 2023/24</figcaption></figure>
-        <p class="sc-say r">We also ran a survey. The slide says &ldquo;we tried&rdquo;.</p>
         <div class="sc-duo">
           <figure class="sc-ph tall"><img src="assets/img/school/museum.webp" alt="A water machine in a science museum" width="960" height="1280" loading="lazy"><figcaption>8th grade · 2023/24</figcaption></figure>
           <figure class="sc-ph tall"><img src="assets/img/school/class.webp" alt="Our classroom" width="960" height="1280" loading="lazy"><figcaption>8th grade · 2023/24</figcaption></figure>
@@ -551,7 +533,7 @@ public void scipTextClick()
 <div class="ps1 ipod3d" data-model="ipod" aria-hidden="true"></div>
 
 <script src="assets/js/main.js?v=3" defer></script>
-<script src="assets/js/worlds.js?v=7" defer></script>
+<script src="assets/js/worlds.js?v=8" defer></script>
 <script src="assets/js/fx.js?v=3" defer></script>
 <script src="assets/js/caseview.js?v=6" defer></script>
 <script src="assets/js/case.js?v=11" defer></script>

@@ -66,3 +66,6 @@ School board (About me): cork "Cork 004" and wood "Wood 067" by ambientCG (ambie
 - big-cd.webp: "CD-ROM" by Black and White, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:CD-ROM.png
 - about-guitar.webp: "Fender Stratocaster" by Elias.gomez, CC BY-SA, https://www.flickr.com/photos/16031047@N00/3151948146
 - about-piano.webp: "1970s Rogers Upright Piano" by pianomap, CC BY, https://www.flickr.com/photos/33970028@N02/3170692428
+- space/saturn.webp: "Saturn during Equinox", NASA/JPL/Space Science Institute, public domain
+- space/moon.webp: "LRO WAC Nearside Mosaic", NASA/GSFC/Arizona State University, public domain
+- space/stars.webp: "Hubble Ultra Deep Field", NASA/ESA, public domain

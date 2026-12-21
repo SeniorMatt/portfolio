@@ -7,7 +7,7 @@
 (() => {
   const W = [
     { id: "home", name: "home", path: "~", sel: ".hero-run" },
-    { id: "work", name: "games", path: "~/games", sel: "#work" },
+    { id: "work", name: "projects", path: "~/projects", sel: "#work" },
     { id: "about-me", name: "about me", path: "~/me", sel: "#about-me" },
     { id: "learning", name: "how I learned", path: "~/learned", sel: "#learning" },
     { id: "taste", name: "taste", path: "~/taste", sel: "#taste" },
@@ -45,7 +45,7 @@
 
   function worldOf(hash) {
     let id = (hash || "").replace(/^#/, "");
-    id = ({ about: "about-me", games: "work", me: "about-me" })[id] || id;   // old links from the project pages
+    id = ({ about: "about-me", games: "work", projects: "work", me: "about-me" })[id] || id;   // old links from the project pages
     if (!id || id === "top") return W[0];
     const hit = W.find((w) => w.id === id);
     if (hit) return hit;
@@ -288,7 +288,7 @@
       k = e.key === K[k] || e.key.toLowerCase() === K[k] ? k + 1 : e.key === K[0] ? 1 : 0;
       if (k === K.length) { k = 0; const n = Object.keys(THEMES), i = n.indexOf(document.documentElement.dataset.theme || "aero"); setTheme(n[(i + 1) % n.length]); window.SFX?.play("select"); }
     }); }
-  C.cls = C.clear; C.quit = C.exit; C.q = C.exit; C.home = nav("home"); C.games = nav("work"); C.work = nav("work");
+  C.cls = C.clear; C.quit = C.exit; C.q = C.exit; C.home = nav("home"); C.games = nav("work"); C.projects = nav("work"); C.work = nav("work");
   C.about = nav("about-me"); C.me = nav("about-me"); C.learned = nav("learning"); C.taste = nav("taste"); C.contact = nav("contact");
   menu.querySelector(".w-cmd").addEventListener("submit", (e) => {
     e.preventDefault();
