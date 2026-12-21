@@ -409,3 +409,20 @@ html.worlds .w-next, html.worlds .w-next:hover { margin-bottom: 3.5rem; }
   .pcase:hover { transform: translateY(-14px) rotate(calc(var(--r, 0deg) * -1)) scale(1.03); }
 }
 @media (max-width: 600px) { .pc-shot { border-width: 4px; } .pc-meta { left: .6rem; right: .5rem; bottom: .6rem; font-size: .62rem; } .pc-meta .card-title { font-size: 1.1rem; } }
+
+/* project cards are quiet game cases again: thin clear plastic, a spine, and a real disc that slides out on hover. No logos, no stamps */
+.pc-shot { border: 0; border-radius: 4px 9px 9px 4px; box-shadow: 0 0 0 1px rgba(255,255,255,.28), 0 0 0 5px rgba(20, 22, 30, .55), 0 0 0 6px rgba(255,255,255,.14), 0 20px 32px -10px rgba(0,0,0,.9); z-index: 2; }
+.pc-shot::before { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(90deg, rgba(0,0,0,.55) 0, rgba(255,255,255,.22) 3.2%, rgba(0,0,0,.35) 5%, transparent 8%), linear-gradient(115deg, rgba(255,255,255,.16), transparent 28%, transparent 70%, rgba(255,255,255,.07)); }
+.pcase::before { content: ""; position: absolute; z-index: 1; top: 9%; right: 4%; width: 78%; aspect-ratio: 1; background: url(../img/big-cd.webp) center / contain no-repeat;
+  transition: transform .55s cubic-bezier(.2, .9, .3, 1.15); filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+.pc-meta { z-index: 3; }
+.pcase::after { z-index: 4; border-radius: 4px 9px 9px 4px; }
+@media (hover: hover) {
+  .pcase:hover::before { transform: translateX(34%) rotate(140deg); }
+  .pcase:hover .pc-shot { transform: perspective(900px) rotateY(-14deg); transform-origin: 0 50%; }
+}
+@media (prefers-reduced-motion: reduce) { .pcase::before { transition: none; } }
+.pcase { transform-style: flat; }
+.pshelf li { position: relative; } .pshelf li:hover { z-index: 6; }
+@media (hover: hover) { .pcase:hover::before { transform: translateX(46%) rotate(150deg); } .pcase:hover .pc-shot img { transform: none; } }
