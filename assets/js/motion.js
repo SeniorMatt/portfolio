@@ -193,15 +193,13 @@ window.AsciiRing = (host, opt = {}) => {
     // ----- boot screen: BIOS + systemd lines, then a pixel burn (same look as the Work edge) -----
     function bootScreen() {
       const LINES = [
-        "MATTHEW BIOS v17   (C) 2009 Almaty",
-        "CPU: 1 teenager @ 3 AM",
+        "BIOS v1.07",
         "Memory test: @MEM",
         "",
         "Booting Linux...",
         "[  OK  ] Mounted /home/matthew",
-        "[  OK  ] Started godot.service (C#)",
+        "[  OK  ] Started godot.service",
         "[  OK  ] Started kinoklip.service",
-        "[  OK  ] Started owl.service",
         "[  OK  ] Reached target portfolio.",
       ];
       const STEP = 62, BURN = 560;

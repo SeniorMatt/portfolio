@@ -71,6 +71,35 @@
   }
   const TITLE = document.title;
   let busy = false, queued = null;
+  // the pictures of a page that are on the first screen; wait for them so nothing pops in after the cover lifts
+  const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+  async function settle(w) {
+    const t0 = performance.now(), vh = innerHeight * 1.2;
+    const onScreen = () => [...w.el.querySelectorAll("img")].filter((i) => { const r = i.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < vh; });
+    await frame();
+    const imgs = onScreen();
+    imgs.forEach((i) => { i.loading = "eager"; });
+    await Promise.race([
+      Promise.all(imgs.map((i) => (i.complete && i.naturalWidth ? null : i.decode().catch(() => {})))),
+      new Promise((r) => setTimeout(r, 1500)),
+    ]);
+    // pixel.js swaps a photo for its pixelated copy a moment after it shows: give it that moment
+    if (performance.now() - t0 < 1500 && imgs.some((i) => i.matches(".work img, .about img") && !i.classList.contains("pxd") && !/\/(icons|school)\//.test(i.src))) {
+      for (let k = 0; k < 12 && imgs.some((i) => !i.classList.contains("pxd") && i.matches(".work img, .about img") && !/\/(icons|school)\//.test(i.src)); k++) await new Promise((r) => setTimeout(r, 50));
+    }
+    await frame();
+  }
+  // after the first page is up: fetch the other pages' pictures quietly, one page after another
+  addEventListener("load", () => setTimeout(() => {
+    const rest = W.filter((o) => o !== cur);
+    (function next() {
+      const o = rest.shift(); if (!o) return;
+      const imgs = [...o.el.querySelectorAll("img[loading=lazy]")];
+      imgs.forEach((i) => { i.fetchPriority = "low"; i.loading = "eager"; });
+      Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); })))).then(() => setTimeout(next, 200));
+    })();
+  }, 1500), { once: true });
+
   function go(w, target, push = true) {
     if (!w) return;
     if (busy) { queued = [w, target, push]; return; }              // pressed again mid-switch: do it right after
@@ -86,8 +115,13 @@
     wipe.style.setProperty("--d", d);
     wipe.textContent = `$ cd ${w.path}`;
     wipe.className = "w-wipe in";
-    setTimeout(() => { apply(w, target); wipe.className = "w-wipe out"; }, 260);
-    setTimeout(() => { wipe.className = "w-wipe"; busy = false; if (queued) { const q = queued; queued = null; go(...q); } }, 560);
+    // behind the cover: show the page, then wait (at most 1.5 s) until the pictures on screen are in and drawn
+    setTimeout(async () => {
+      apply(w, target);
+      await settle(w);
+      wipe.className = "w-wipe out";
+      setTimeout(() => { wipe.className = "w-wipe"; busy = false; if (queued) { const q = queued; queued = null; go(...q); } }, 300);
+    }, 260);
   }
   const step = (d) => go(W[(W.indexOf(cur) + d + W.length) % W.length]);
 
