@@ -3,6 +3,7 @@
   "cinnamon": 0,
   "cinnamon-screencast": 2,
   "DaVinci-Resolve-On-LinuxMint-Guide-for-T480": 2,
+  "discover-arch": 0,
   "dotfiles": 1,
   "folder-color-switcher": 0,
   "How-to-enable-fingerprint-in-Linux-Mint-for-T480": 4,
@@ -10,13 +11,14 @@
   "karry": 0,
   "kde-settings-redesign-ci": 0,
   "kettle": 1,
-  "kinoklip": 305,
+  "kinoklip": 308,
   "kinoklip-flatpak": 0,
-  "kiri": 305,
+  "kiri": 306,
   "leftovers": 0,
   "matthew-s-dotfiles": 135,
   "Matthew-s-Neovim": 0,
   "maya-times": 0,
+  "mint-themes": 0,
   "muffin": 0,
   "My-NixOS-old": 53,
   "nemo": 0,
@@ -41,5 +43,5 @@
   "https://invent.kde.org/plasma/plasma-workspace/-/merge_requests/7394": "opened"
  },
  "merged": 4,
- "updated": "2026-12-20"
+ "updated": "2026-12-21"
 }
