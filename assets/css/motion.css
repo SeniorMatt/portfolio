@@ -71,7 +71,7 @@ pre.ascii-ring { position: absolute; inset: 0; margin: 0; padding: 0; overflow: 
 }
 .scroll-hint::after {
   content: ""; position: absolute; z-index: -1; inset: 0 -22px; border: 0 solid transparent; border-width: 0 22px;
-  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch; filter: url(#px);
+  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch;
 }
 .scroll-hint .sh-arrow { width: .95rem; height: .95rem; flex: none; }
 .scroll-hint.gone { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s steps(3, jump-none), visibility 0s .25s; }
@@ -99,3 +99,10 @@ html:not(.mo) .scroll-hint { display: none; }   /* phones and reduced motion: no
 
 /* black from the first paint until the boot screen is in place (motion.js), however slow the page is */
 html.mo-loading body::after { content: ""; position: fixed; inset: 0; z-index: 10001; background: #000; }
+/* the ThinkPad splash before the boot lines */
+.mo-post { position: absolute; inset: 0; display: grid; place-items: center; background: #000; color: #fff; z-index: 2; }
+.mo-post b { font: italic 700 clamp(2.4rem, 7vw, 4.6rem)/1 Arial, Helvetica, sans-serif; letter-spacing: -.02em; position: relative; }
+.mo-post b span { position: relative; }
+.mo-post b span::after { content: ""; position: absolute; left: 50%; margin-left: -.03em; top: .1em; width: .16em; height: .16em; border-radius: 50%; background: #e2231a; box-shadow: 0 0 .25em #e2231a; animation: mo-led .5s steps(2) 1; }
+.mo-post small { position: absolute; left: 0; right: 0; bottom: 12vh; text-align: center; font: 400 .9rem/1 var(--mono); color: #bbb; }
+@keyframes mo-led { 50% { opacity: .25; } }

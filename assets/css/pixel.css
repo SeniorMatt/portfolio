@@ -2,7 +2,7 @@
    Pictures and paper go through it; text never does. Textures that sit behind text were moved
    to a ::after layer so only the layer is filtered. Images stay full quality on disk. */
 /* photos are pixelated by assets/js/pixel.js (canvas); only small decorative layers use the SVG filter */
-.tape { filter: url(#px); }
+.tape { }
 img.pxd { image-rendering: pixelated; image-rendering: crisp-edges; }
 @supports (image-rendering: pixelated) { img.pxd { image-rendering: pixelated; } }
 
@@ -11,19 +11,19 @@ img.pxd { image-rendering: pixelated; image-rendering: crisp-edges; }
 .headline .l3::after, .hero-note::after, .work .shelf-group h3::after {
   content: ""; position: absolute; z-index: -1; inset: 0 -22px;
   border: 0 solid transparent; border-width: 0 22px;
-  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch; filter: url(#px);
+  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch;
 }
 .hero-note::after { border-image-source: url(../img/craft/strip-1.webp); }
 
 /* the dream note: lined paper behind the words */
 .dream { background: none; isolation: isolate; }
-.dream::after { content: ""; position: absolute; z-index: -1; inset: 0; background: url(../img/craft/note-lined.webp) center / 100% 100% no-repeat; filter: url(#px); }
+.dream::after { content: ""; position: absolute; z-index: -1; inset: 0; background: url(../img/craft/note-lined.webp) center / 100% 100% no-repeat; }
 
 /* About / open source cards: paper colour + crumpled grain, filtered as one layer */
 .ab-notes li, .tile, .repos a { isolation: isolate; background: none !important; }
 .ab-notes li::after, .tile::after, .repos a::after {
   content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  background: var(--paper-2) url(../img/craft/grain.webp) center / cover; background-blend-mode: multiply; filter: url(#px);
+  background: var(--paper-2) url(../img/craft/grain.webp) center / cover; background-blend-mode: multiply;
 }
 .repos a { position: relative; }
 .repos .more a::after, .step:hover .tile::after, .step.now .tile::after { background-color: var(--lime); }

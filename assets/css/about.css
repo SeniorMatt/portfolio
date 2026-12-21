@@ -321,4 +321,4 @@
 
 /* the Almaty note keeps its paper (its old ::after tape is gone; the tape is the ::before like the others) */
 .ab-notes .n-city::after { content: ""; position: absolute; z-index: -1; inset: 0; right: 0; top: 0; width: auto; height: auto; transform: none; clip-path: none;
-  background: var(--paper-2) url(../img/craft/grain.webp) center / cover; background-blend-mode: multiply; filter: url(#px); }
+  background: var(--paper-2) url(../img/craft/grain.webp) center / cover; background-blend-mode: multiply; }

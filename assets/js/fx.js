@@ -68,10 +68,11 @@ void main() {
     L += g * (.95 - .18 * k) * (.75 + .25 * sin(uv.x * .9 - t * .15 + k * 2.4));
   }
   vec2 cell = floor(px);
-  float lv = clamp(floor(clamp(L, 0., 1.) * 3.6 + bayer4(cell)), 0., 4.);
-  float st = hash(cell);                                   // a few pixel stars, twinkling
-  if (lv < 1. && st > .9965) lv = sin(t * 1.3 + st * 400.) > .2 ? 3. : 1.;
-  vec3 col = lv < .5 ? c1 : lv < 1.5 ? c3 : lv < 2.5 ? c2 : lv < 3.5 ? c5 : c4;
+  float Lc = clamp(L, 0., 1.);                             // smooth light now, no pixel steps
+  vec3 col = mix(c1, c3, smoothstep(.0, .28, Lc));
+  col = mix(col, c2, smoothstep(.22, .55, Lc));
+  col = mix(col, c5, smoothstep(.5, .82, Lc));
+  col = mix(col, c4, smoothstep(.8, 1., Lc));
 `,
   };
   const TAIL = { swirl: `  // edges: the paint burns into the paper like a Balatro card dissolve (chunky noise, glowing rim)

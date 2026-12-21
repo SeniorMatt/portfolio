@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>try{if(localStorage.getItem("snow")==="1")document.documentElement.classList.add("snow")}catch(e){}</script>
+<script>try{if(localStorage.getItem("snow")==="1")document.documentElement.classList.add("snow");var th=localStorage.getItem("theme");if(th)document.documentElement.dataset.theme=th}catch(e){}</script>
 <script>document.documentElement.classList.add("w-boot","w-mode");addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("w-boot")},50)})</script>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
@@ -14,19 +14,19 @@
 <link rel="stylesheet" href="assets/css/snow.css">
 <link rel="stylesheet" href="assets/css/ps1.css">
 <link rel="stylesheet" href="assets/css/shelf.css">
-<link rel="stylesheet" href="assets/css/motion.css?v=6">
+<link rel="stylesheet" href="assets/css/motion.css?v=7">
 <link rel="stylesheet" href="assets/css/caseview.css?v=5">
 <script src="assets/js/settings.js?v=e5210f"></script>
 <script src="assets/js/scrub.js?v=4"></script>
-<script src="assets/js/motion.js?v=12"></script>
-<link rel="stylesheet" href="assets/css/pixel.css">
-<link rel="stylesheet" href="assets/css/about.css?v=11">
+<script src="assets/js/motion.js?v=13"></script>
+<link rel="stylesheet" href="assets/css/pixel.css?v=2">
+<link rel="stylesheet" href="assets/css/about.css?v=12">
 <link rel="stylesheet" href="assets/css/win95.css?v=2">
 <link rel="stylesheet" href="assets/css/school.css?v=1">
-<link rel="stylesheet" href="assets/css/worlds.css?v=9">
+<link rel="stylesheet" href="assets/css/worlds.css?v=10">
 <link rel="stylesheet" href="assets/css/case.css?v=17">
 <link rel="stylesheet" href="assets/css/loves.css?v=4">
-<link rel="stylesheet" href="assets/css/discs.css?v=2">
+<link rel="stylesheet" href="assets/css/discs.css?v=3">
 <link rel="stylesheet" href="assets/css/tree.css">
 <link rel="stylesheet" href="assets/css/transitions.css">
 <!-- the 3D: ps1.js and its modules, and the .glb files it loads at once (fetched the way GLTFLoader fetches them) -->
@@ -179,9 +179,9 @@
       <p class="lead">I’m Matthew, I’m 17. I make games in Godot with C#, and sometimes in C for my Playdate.</p>
 
       <ul class="ab-notes">
-        <li class="n-city"><img src="assets/img/icons/almaty.png" alt="" width="96" height="56" loading="lazy"><p>I grew up in Moscow, and I’ve been living in <b>Almaty</b> since 2022.</p></li>
-        <li class="n-school"><img src="assets/img/icons/school.png" alt="" width="96" height="54" loading="lazy"><p>I went to Wunder school here. Later I came back there to run an English club.</p></li>
-        <li class="n-music"><span class="ic2"><img src="assets/img/icons/guitar.png" alt="" width="96" height="106" loading="lazy"><img src="assets/img/icons/piano.png" alt="" width="96" height="52" loading="lazy"></span><p>I taught myself <b>guitar</b>, then <b>piano</b>, then <b>coding</b>. <b>Music theory</b> and <b>pixel art</b> came a bit later.</p></li>
+        <li class="n-city"><img class="snap" src="assets/img/about-almaty.webp" alt="Almaty in the morning, mountains behind the city" width="180" height="135" loading="lazy"><p>I grew up in Moscow, and I’ve been living in <b>Almaty</b> since 2022.</p></li>
+        <li class="n-school"><img class="snap" src="assets/img/school/club1.webp" alt="My English club at Wunder" width="180" height="135" loading="lazy"><p>I went to Wunder school here. Later I came back there to run an English club.</p></li>
+        <li class="n-music"><span class="ic2 snaps"><img class="snap" src="assets/img/about-guitar.webp" alt="" width="150" height="112" loading="lazy"><img class="snap" src="assets/img/about-piano.webp" alt="" width="150" height="112" loading="lazy"></span><p>I taught myself <b>guitar</b>, then <b>piano</b>, then <b>coding</b>. <b>Music theory</b> and <b>pixel art</b> came a bit later.</p></li>
         <li class="n-pc" id="about-linux"><img src="assets/img/icons/thinkpad.png" alt="" width="76" height="80" loading="lazy"><p>I use Linux on my ThinkPad every day. I make my own tools for it and send fixes back, one of them even got merged into <b>KDE Plasma</b>. <a href="linux.html">My Linux world&nbsp;&rarr;</a></p></li>
         <li class="n-lang"><span class="langs" aria-hidden="true"><i>RU</i><i>EN</i><i>DE</i></span><p>I speak Russian and English, and I’m learning German right now.</p></li>
       </ul>
@@ -430,6 +430,7 @@ public void scipTextClick()
 
 <!-- MY TASTE: my favourite games standing in a dreamy field (dreamcore; loves.css, loves.js), then my music -->
 <section id="taste" class="spread loves" aria-labelledby="loves-h">
+  <div class="big-cd" aria-hidden="true"><img src="assets/img/big-cd.webp" alt="" width="730" height="730" loading="lazy"></div>
   <div class="loves-head">
     <h2 id="loves-h">My <em>taste</em></h2>
   </div>
@@ -529,7 +530,7 @@ public void scipTextClick()
     <p class="ny snow-only">Happy New Year! See you in 2027.</p>
     <p class="end-mail"><a href="mailto:matthew.prakhov@gmail.com">matthew.prakhov@gmail.com</a></p>
     <p class="end-links"><a href="https://github.com/SeniorMatt">GitHub</a> · <a href="https://t.me/MatthewsWorkspace">Telegram</a> · <a href="https://www.instagram.com/matthew.prakhov/">Instagram</a> · <a href="https://discord.gg/bksdjsVEjN">Discord</a> · <a href="https://matthewo-0.itch.io">itch.io</a> · <a href="https://store.steampowered.com/app/4069270/">Steam</a> · <a href="https://www.youtube.com/@MatthewO_0s">YouTube</a></p>
-    <details class="credits"><summary>Credits</summary><p class="small">Photos of sky and grass: public domain. 3D models from Sketchfab (CC BY 4.0): &ldquo;Lenovo ThinkPad Laptop&rdquo; by masanimations, &ldquo;iPod Classic&rdquo; by Timothy Ahene, &ldquo;XBOX 360 Controller&rdquo; by joshuagoldenburgh, &ldquo;Xbox 360 Game Box&rdquo; by PepinoCosmico, &ldquo;Xbox Game case&rdquo; by Tonino, &ldquo;PLAYDATE&rdquo; by CB3D, &ldquo;PSX-Style Cork Board, Notes, Polaroids &amp; Pins&rdquo; by Icevanilla, &ldquo;CD + Jewel Case&rdquo; by bloobloo, &ldquo;Christmas tree&rdquo; by CHL, &ldquo;PSX Style Wooden Bookshelf&rdquo; by profileFromHere. The 3D owl was made from my photo. Keyboard photo: Josh Carlson (CC BY 2.0), Wikimedia Commons. Windows 95 font and window buttons: 98.css by Jordan Scales (MIT). Sounds recorded by people on Freesound (CC0), thank you: mouse button by aphom000, scroll wheel by 14FPanskaVesecka_Karolina, paper by florian_reinke, a tap on a mouse pad by stevielematt, DVD cases by BrendanSound12 and Joao_Janz, page turn by partheeban. Game art and album covers in &ldquo;My taste&rdquo; &copy; their publishers and labels (from Steam, Wikipedia, the iTunes Store and YouTube Music); the songs play through YouTube. <a href="assets/3d/models/CREDITS.md">All credits</a>. Everything else: mine.</p></details>
+    <details class="credits"><summary>Credits</summary><p class="small">Photos of sky and grass: public domain. 3D models from Sketchfab (CC BY 4.0): &ldquo;Lenovo ThinkPad Laptop&rdquo; by masanimations, &ldquo;iPod Classic&rdquo; by Timothy Ahene, &ldquo;XBOX 360 Controller&rdquo; by joshuagoldenburgh, &ldquo;Xbox 360 Game Box&rdquo; by PepinoCosmico, &ldquo;Xbox Game case&rdquo; by Tonino, &ldquo;PLAYDATE&rdquo; by CB3D, &ldquo;PSX-Style Cork Board, Notes, Polaroids &amp; Pins&rdquo; by Icevanilla, &ldquo;CD + Jewel Case&rdquo; by bloobloo, &ldquo;Christmas tree&rdquo; by CHL, &ldquo;PSX Style Wooden Bookshelf&rdquo; by profileFromHere. The 3D owl was made from my photo. CD photo: &ldquo;CD-ROM&rdquo; by Black and White (CC BY-SA 3.0). Almaty photo: &ldquo;Early morning in Almaty&rdquo; by Irene2005 (CC BY 2.0). Keyboard photo: Josh Carlson (CC BY 2.0), Wikimedia Commons. Windows 95 font and window buttons: 98.css by Jordan Scales (MIT). Sounds recorded by people on Freesound (CC0), thank you: mouse button by aphom000, scroll wheel by 14FPanskaVesecka_Karolina, paper by florian_reinke, a tap on a mouse pad by stevielematt, DVD cases by BrendanSound12 and Joao_Janz, page turn by partheeban. Game art and album covers in &ldquo;My taste&rdquo; &copy; their publishers and labels (from Steam, Wikipedia, the iTunes Store and YouTube Music); the songs play through YouTube. <a href="assets/3d/models/CREDITS.md">All credits</a>. Everything else: mine.</p></details>
   </div>
 </footer>
 
@@ -550,9 +551,8 @@ public void scipTextClick()
 <div class="ps1 ipod3d" data-model="ipod" aria-hidden="true"></div>
 
 <script src="assets/js/main.js?v=3" defer></script>
-<script src="assets/js/worlds.js?v=5" defer></script>
-<script src="assets/js/fx.js?v=2" defer></script>
-<script src="assets/js/pixel.js?v=3" defer></script>
+<script src="assets/js/worlds.js?v=6" defer></script>
+<script src="assets/js/fx.js?v=3" defer></script>
 <script src="assets/js/caseview.js?v=6" defer></script>
 <script src="assets/js/case.js?v=11" defer></script>
 <script src="assets/js/stats.js" defer></script>
@@ -567,6 +567,5 @@ public void scipTextClick()
 <script type="module" src="assets/js/ps1.js?v=7"></script>
 <script type="module" src="assets/js/tree.js"></script>
 <script src="assets/js/snow.js" defer></script>
-<script src="assets/js/pxfield.js?v=5" defer></script>
 </body>
 </html>

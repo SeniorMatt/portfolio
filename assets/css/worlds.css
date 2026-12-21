@@ -233,3 +233,108 @@ html.worlds:is([data-world="home"], [data-world="contact"]) header.top, html.wor
 .w-wipe[data-to="learning"] { --wc: #0095b6; }
 .w-wipe[data-to="taste"] { --wc: #c43c93; }
 .w-wipe[data-to="contact"] { --wc: #4a8a28; }
+html.worlds .work-bg .fx-canvas { image-rendering: auto; }
+.fclip img { image-rendering: auto !important; }
+
+/* every page has its own way in (worlds.js holds the cover 400 ms in, 440 ms out) */
+.w-wipe { overflow: hidden; }
+.w-wipe.in { animation-duration: .4s; }
+.w-wipe.out { animation-duration: .44s; }
+.w-wipe::before { content: none; position: absolute; pointer-events: none; }
+/* home: the sky comes down from the top */
+.w-wipe[data-to="home"].in { animation-name: wh-in; }
+.w-wipe[data-to="home"].out { animation-name: wh-out; }
+@keyframes wh-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes wh-out { from { clip-path: inset(0); } to { clip-path: inset(100% 0 0 0); } }
+/* games: a dashboard blade sweeps across */
+.w-wipe[data-to="work"] { inset: 0 -25vw; }
+.w-wipe[data-to="work"].in { animation-name: ww-in; animation-timing-function: cubic-bezier(.7, 0, .3, 1); }
+.w-wipe[data-to="work"].out { animation-name: ww-out; animation-timing-function: cubic-bezier(.7, 0, .3, 1); }
+@keyframes ww-in { from { transform: translateX(110%) skewX(-14deg); } to { transform: translateX(0) skewX(-14deg); } }
+@keyframes ww-out { from { transform: translateX(0) skewX(-14deg); } to { transform: translateX(-110%) skewX(-14deg); } }
+/* about me: a page turns */
+.w-wipe[data-to="about-me"].in { animation-name: wa-in; transform-origin: 0 50%; }
+.w-wipe[data-to="about-me"].out { animation-name: wa-out; transform-origin: 100% 50%; }
+@keyframes wa-in { from { transform: perspective(1400px) rotateY(-95deg); } to { transform: perspective(1400px) rotateY(0); } }
+@keyframes wa-out { from { transform: perspective(1400px) rotateY(0); } to { transform: perspective(1400px) rotateY(95deg); } }
+/* how I learned: the old Mac says hello */
+.w-wipe[data-to="learning"]::before { content: "hello"; position: relative; display: block; margin-bottom: 1rem; font: italic 400 clamp(5rem, 16vw, 12rem)/1 var(--serif); letter-spacing: -.02em; }
+.w-wipe[data-to="learning"] { align-content: center; }
+.w-wipe[data-to="learning"].in { animation-name: wl-in; }
+.w-wipe[data-to="learning"].out { animation-name: wl-out; }
+@keyframes wl-in { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+@keyframes wl-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.08); } }
+/* my taste: a disc spins in */
+.w-wipe[data-to="taste"]::before { content: ""; inset: -50%; background: conic-gradient(from 0deg, #ffd1ec, #b8e6ff, #d9ffc4, #fff0b8, #ffc4e4, #c9c4ff, #ffd1ec); opacity: .55; mix-blend-mode: soft-light; animation: w-spin .9s linear infinite; }
+.w-wipe[data-to="taste"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9vmin; height: 9vmin; margin: -4.5vmin; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 0 2vmin rgba(255,255,255,.25); }
+.w-wipe[data-to="taste"].in { animation-name: wt-in; }
+.w-wipe[data-to="taste"].out { animation-name: wt-out; }
+@keyframes wt-in { from { clip-path: circle(0 at 50% 50%); transform: rotate(-120deg); } to { clip-path: circle(75% at 50% 50%); transform: rotate(0); } }
+@keyframes wt-out { from { clip-path: circle(75% at 50% 50%); transform: rotate(0); } to { clip-path: circle(0 at 50% 50%); transform: rotate(120deg); } }
+@keyframes w-spin { to { transform: rotate(360deg); } }
+/* contact: the hill rises */
+.w-wipe[data-to="contact"].in { animation-name: wc-in; }
+.w-wipe[data-to="contact"].out { animation-name: wc-out; }
+@keyframes wc-in { from { clip-path: ellipse(90% 0% at 50% 100%); } to { clip-path: ellipse(160% 160% at 50% 100%); } }
+@keyframes wc-out { from { clip-path: ellipse(160% 160% at 50% 0%); } to { clip-path: ellipse(90% 0% at 50% 0%); } }
+@media (prefers-reduced-motion: reduce) { .w-wipe.in, .w-wipe.out { animation-name: none !important; } .w-wipe::before { animation: none !important; } }
+
+/* themes: "theme <name>" in the terminal. One tint layer over the whole site + the bar's own colours */
+html[data-theme]::after { content: ""; position: fixed; inset: 0; z-index: 110; pointer-events: none; }
+html[data-theme="night"]::after { background: radial-gradient(120% 90% at 50% 0%, #6d7fd6, #1b2357); mix-blend-mode: multiply; }
+html[data-theme="night"] .w-bar { --bb: #18204a; --bf: #dfe6ff; --bh: rgba(255,255,255,.12); --bc: #5d74e6; --bcf: #fff; --brim: #0a0f2a; --bp1: #9fb4ff; --bp2: #dfe6ff; }
+html[data-theme="sunset"]::after { background: linear-gradient(#ffb36b, #ff7a59 55%, #b04a7a); mix-blend-mode: soft-light; opacity: .9; }
+html[data-theme="sunset"] .w-bar { --bb: #ffcf9a; --bf: #5a2410; --bh: rgba(255,255,255,.3); --bc: #e8603a; --bcf: #fff; --brim: #b0502a; --bp1: #b0402a; --bp2: #5a2410; }
+html[data-theme="pink"]::after { background: #ff6cb8; mix-blend-mode: color; opacity: .55; }
+html[data-theme="pink"] .w-bar { --bb: #ffd0ea; --bf: #6a1446; --bh: rgba(255,255,255,.35); --bc: #e0479b; --bcf: #fff; --brim: #c43c93; --bp1: #c43c93; --bp2: #6a1446; }
+html[data-theme="mono"]::after { background: #888; mix-blend-mode: saturation; }
+html[data-theme="mono"] .w-bar { --bb: #e8e8e8; --bf: #111; --bh: rgba(0,0,0,.08); --bc: #111; --bcf: #fff; --brim: #555; --bp1: #111; --bp2: #444; }
+html[data-theme="98"] .w-bar { border-radius: 0; padding: 2px; color: #000; text-shadow: none; background: #c0c0c0;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; font-family: Tahoma, "MS Sans Serif", Arial, sans-serif; }
+html[data-theme="98"] .w-bar :is(ol a, .w-step button, .w-open, .w-path) { border-radius: 0; }
+html[data-theme="98"] .w-bar ol a[aria-current], html[data-theme="98"] .w-bar .w-open { background: #000080; color: #fff; text-shadow: none; box-shadow: none; }
+html[data-theme="98"] .w-bar .w-path b, html[data-theme="98"] .w-bar .w-path span { color: #000; }
+html[data-theme="98"] .w-next { border-radius: 0 !important; background: #c0c0c0 !important; color: #000 !important; text-shadow: none !important;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf !important; }
+html[data-theme="98"] .w-wipe { background: #008080 !important; color: #fff; }
+html.theme-flash::after { transition: opacity .5s; }
+
+/* "bsod": a crash screen, any key or click brings the site back */
+.w-crash { position: fixed; inset: 0; z-index: 9800; display: grid; place-content: center; padding: 2rem; background: #0a3fa8; color: #fff;
+  font: 400 clamp(.95rem, 1.6vw, 1.15rem)/1.6 var(--mono); white-space: pre-wrap; cursor: none; }
+.w-crash b { background: #bbb; color: #0a3fa8; padding: 0 .4em; font-weight: 400; }
+/* "error": XP error boxes that pile up */
+.w-err { position: fixed; z-index: 9700; width: min(330px, 86vw); font: 400 13px/1.4 Tahoma, Arial, sans-serif; color: #000; background: #ece9d8;
+  border: 1px solid #0831d9; border-radius: 8px 8px 0 0; box-shadow: 2px 3px 10px rgba(0,0,0,.35); animation: w-pop .14s ease-out both; }
+.w-err header { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px 8px; border-radius: 7px 7px 0 0; color: #fff; font-weight: 700;
+  background: linear-gradient(#0a5fe8, #0244d4 8%, #0458f5 40%, #0244d4 90%, #003ab5); text-shadow: 1px 1px #0f1089; }
+.w-err header button { width: 21px; height: 21px; border: 1px solid #fff; border-radius: 3px; background: linear-gradient(#e7896a, #c4401f); color: #fff; font: 700 12px/1 Tahoma, sans-serif; cursor: pointer; }
+.w-err p { display: flex; gap: 12px; align-items: center; margin: 0; padding: 14px 14px 6px; }
+.w-err p::before { content: "×"; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a7a, #d3200f 60%, #8a0d04); color: #fff; font: 700 20px/1 Arial, sans-serif; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.w-err footer { display: flex; justify-content: center; padding: 6px 0 12px; }
+.w-err footer button { min-width: 74px; padding: 3px 10px; font: inherit; border: 1px solid #003c74; border-radius: 3px; background: linear-gradient(#fff, #ecebe6 85%, #d6d0c5); cursor: pointer; }
+/* About cards: real photos as small prints instead of pixel icons */
+.ab-notes img.snap { --s: 1 !important; width: 150px !important; height: 112px !important; object-fit: cover; image-rendering: auto !important; flex: none;
+  padding: 5px 5px 14px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); rotate: -3deg; }
+.ab-notes li:nth-child(even) img.snap { rotate: 3deg; }
+@media (min-width: 900px) { .ab-notes img.snap { width: 180px !important; height: 135px !important; } }
+.ab-notes .n-school img.snap { object-position: 50% 30%; }
+/* Taste: a huge CD turns slowly behind everything */
+.big-cd { display: none; }
+html.worlds #taste { position: relative; }
+html.worlds #taste > .big-cd { display: block; position: absolute; z-index: 0; top: -14vmin; right: -32vmin; width: 95vmin; height: 95vmin; pointer-events: none; opacity: .9;
+  filter: drop-shadow(0 18px 30px rgba(60, 20, 80, .25)); }
+html.worlds #taste > .big-cd img { width: 100%; height: 100%; animation: cd-spin 48s linear infinite; }
+html.worlds #taste > :not(.big-cd) { position: relative; z-index: 1; }
+@keyframes cd-spin { to { transform: rotate(360deg); } }
+@media (max-width: 760px) { html.worlds #taste > .big-cd { top: -10vmin; right: -45vmin; width: 110vmin; height: 110vmin; } }
+@media (prefers-reduced-motion: reduce) { html.worlds #taste > .big-cd img { animation: none; } }
+.ab-notes .snaps { gap: 0; }
+.ab-notes .snaps img.snap { width: 120px !important; height: 90px !important; }
+.ab-notes .snaps img.snap + img.snap { margin-left: -18px; margin-top: 22px; }
+@media (min-width: 900px) { .ab-notes .snaps img.snap { width: 140px !important; height: 105px !important; } }
+@media (max-width: 700px) {
+  .ab-notes img.snap { width: 112px !important; height: 84px !important; padding: 4px 4px 10px; }
+  .ab-notes .snaps img.snap { width: 78px !important; height: 58px !important; }
+  .ab-notes .snaps img.snap + img.snap { margin-left: -30px; margin-top: 34px; }
+}

@@ -213,13 +213,18 @@ window.AsciiRing = (host, opt = {}) => {
       const kill = () => { if (dead) return; dead = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf); el.remove(); };
 
       const ok = (t) => t.replace("[  OK  ]", '[  <b>OK</b>  ]');
+      // first the laptop's own splash, like when the ThinkPad turns on
+      const POST = 650;
+      const post = document.createElement("div"); post.className = "mo-post";
+      post.innerHTML = "<b>Th<span>ı</span>nkPad</b><small>To interrupt normal startup, press Enter</small>";
+      el.append(post); timers.push(setTimeout(() => post.remove(), POST));
       LINES.forEach((t, i) => timers.push(setTimeout(() => {
         if (t.includes("@MEM")) {                               // the memory counter runs up
           let k = 0; const row = document.createElement("span"); pre.append(row, "\n");
           const tick = () => { k = Math.min(16384, k + 2731); row.textContent = t.replace("@MEM", k + "K" + (k >= 16384 ? " OK" : "")); if (k < 16384 && !dead) timers.push(setTimeout(tick, 12)); };
           tick();
         } else { const row = document.createElement("span"); row.innerHTML = ok(t); pre.append(row, "\n"); }
-      }, i * STEP)));
+      }, POST + i * STEP)));
 
       // after the lines: the ASCII ring runs round the screen until the page (pictures, fonts) has loaded.
       // At least one lap, at most 12 s; waits for the 3D ThinkPad (window.PS1) too.
@@ -240,7 +245,7 @@ window.AsciiRing = (host, opt = {}) => {
             else timers.push(setTimeout(poll, 100));
           };
           poll();
-        }, LINES.length * STEP + 120));
+        }, POST + LINES.length * STEP + 120));
       });
       const killBase = kill;
 

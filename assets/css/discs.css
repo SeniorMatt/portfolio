@@ -11,7 +11,7 @@
 .dsc-label::after {
   content: ""; position: absolute; z-index: -1; inset: 0 -22px;
   border: 0 solid transparent; border-width: 0 22px;
-  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch; filter: url(#px);
+  border-image: url(../img/craft/strip-0.webp) 0 60 fill / 0 22px stretch;
 }
 .dsc-label small { font: inherit; opacity: .7; }
 

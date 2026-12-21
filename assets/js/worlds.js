@@ -83,10 +83,6 @@
       Promise.all(imgs.map((i) => (i.complete && i.naturalWidth ? null : i.decode().catch(() => {})))),
       new Promise((r) => setTimeout(r, 1500)),
     ]);
-    // pixel.js swaps a photo for its pixelated copy a moment after it shows: give it that moment
-    if (performance.now() - t0 < 1500 && imgs.some((i) => i.matches(".work img, .about img") && !i.classList.contains("pxd") && !/\/(icons|school)\//.test(i.src))) {
-      for (let k = 0; k < 12 && imgs.some((i) => !i.classList.contains("pxd") && i.matches(".work img, .about img") && !/\/(icons|school)\//.test(i.src)); k++) await new Promise((r) => setTimeout(r, 50));
-    }
     await frame();
   }
   // after the first page is up: fetch the other pages' pictures quietly, one page after another
@@ -120,8 +116,8 @@
       apply(w, target);
       await settle(w);
       wipe.className = "w-wipe out";
-      setTimeout(() => { wipe.className = "w-wipe"; busy = false; if (queued) { const q = queued; queued = null; go(...q); } }, 300);
-    }, 260);
+      setTimeout(() => { wipe.className = "w-wipe"; busy = false; if (queued) { const q = queued; queued = null; go(...q); } }, 440);
+    }, 400);
   }
   const step = (d) => go(W[(W.indexOf(cur) + d + W.length) % W.length]);
 
@@ -219,7 +215,7 @@
   const PROJ = { "bit-it": "bit-it", kinoklip: "kinoklip", kiri: "kiri", "full-steam": "full-steam", "blenda": "blenda-maniac",
     "blenda-maniac": "blenda-maniac", movement: "movement", platformer: "platformer", "scroll-past": "scroll-past-your-life" };
   const C = {
-    help: () => "1-6 or a name    go there\nls               what is here\ncd <place>       go there too\nopen <game>      a game's own page\nmusic            play / pause the music\nsnow             let it snow\nclear            clean this screen\nexit             close (or Esc)\n\nthere are more. try things.",
+    help: () => "1-6 or a name    go there\nls               what is here\ncd <place>       go there too\nopen <game>      a game's own page\nmusic            play / pause the music\nsnow             let it snow\ntheme <name>     change how everything looks\nclear            clean this screen\nexit             close (or Esc)\n\nthere are more. try things.",
     ls: () => W.map((w) => w.path.replace("~/", "") + "/").join("  ").replace("~/", "") + "\n" + Object.keys(PROJ).filter((k) => k !== "blenda").join("  "),
     cd: (a) => { const t = (a || "").replace(/^~\/?|\/$/g, ""); if (!t || t === "..") return nav("home")(); const w = W.find((o) => o.path === "~/" + t || o.name === t || o.id === t); return w ? nav(w.id)() : `cd: ${t}: no such page`; },
     open: (a) => PROJ[a] ? open(`projects/${PROJ[a]}.html`)() : `open: which one? ${Object.keys(PROJ).filter((k) => k !== "blenda").join(", ")}`,
@@ -243,13 +239,63 @@
     date: () => new Date().toDateString(),
     neofetch: () => "matthew@os\n----------\nage: 17\nhome: Almaty\nengine: Godot + C#\nalso: C, Qt\nlanguages: ru, en, de (learning)\nmusic: guitar, piano",
   };
+  // ---- themes: the whole site in another light, remembered for next time
+  const THEMES = { aero: "the normal one", night: "after dark", sunset: "golden hour", pink: "everything pink", mono: "old photo", "98": "grey boxes" };
+  const setTheme = (n) => {
+    const h = document.documentElement;
+    if (!n || n === "aero" || n === "off" || n === "normal") { delete h.dataset.theme; try { localStorage.removeItem("theme"); } catch (e) {} return; }
+    h.dataset.theme = n; try { localStorage.setItem("theme", n); } catch (e) {}
+  };
+  C.theme = (a) => {
+    const cur = document.documentElement.dataset.theme || "aero";
+    if (!a) return "theme <name>\n" + Object.entries(THEMES).map(([k, v]) => (k === cur ? "* " : "  ") + k.padEnd(8) + v).join("\n");
+    if (!THEMES[a] && a !== "off") return `theme: no "${a}". try: ${Object.keys(THEMES).join(", ")}`;
+    setTheme(a); return a === "aero" || a === "off" ? "back to normal" : `theme: ${a}`;
+  };
+  C.set = C.theme;
+  // ---- small jokes
+  const typed = [];
+  C.history = () => typed.slice(-12).map((h, i) => String(i + 1).padStart(4) + "  " + h).join("\n") || "nothing yet";
+  C.echo = (a) => a || "";
+  C.ping = () => "pong";
+  C.reboot = () => { closeMenu(); setTimeout(() => location.reload(), 150); return null; };
+  C.bsod = () => {
+    closeMenu();
+    const d = document.createElement("div"); d.className = "w-crash"; d.setAttribute("role", "alert");
+    d.innerHTML = "<div><b> matthew-os </b>\n\nA fatal exception 0E has occurred at 0028:C0011E36.\nThe current page will be terminated.\n\n*  Press any key to go back.\n*  Press CTRL+ALT+DEL again to lose all unsaved games.\n\nPress any key to continue _</div>";
+    document.body.append(d); window.SFX?.play("back");
+    const bye = () => { d.remove(); removeEventListener("keydown", bye, true); };
+    setTimeout(() => { addEventListener("keydown", bye, true); d.addEventListener("pointerdown", bye); }, 400);
+    return null;
+  };
+  const ERRS = ["Not enough sleep to complete this operation.", "Game jam ends in 2 hours. Continue anyway?", "Unity was moved to the Recycle Bin.",
+    "Kinoklip is still rendering. Please wait.", "Godot is not responding. It is building C#.", "Cannot open Homework.docx: file was never created."];
+  let errs = 0;
+  const errorBox = (x, y) => {
+    if (errs >= 14) { document.querySelectorAll(".w-err").forEach((e) => e.remove()); errs = 0; return; }
+    errs++;
+    const b = document.createElement("div"); b.className = "w-err"; b.setAttribute("role", "alertdialog");
+    b.style.left = Math.max(4, Math.min(innerWidth - 334, x)) + "px"; b.style.top = Math.max(4, Math.min(innerHeight - 160, y)) + "px";
+    b.innerHTML = `<header>Error<button aria-label="Close">×</button></header><p>${ERRS[(errs - 1) % ERRS.length]}</p><footer><button>OK</button></footer>`;
+    document.body.append(b); window.SFX?.play("back");
+    b.querySelector("header button").onclick = () => { b.remove(); errs = Math.max(0, errs - 1); };
+    b.querySelector("footer button").onclick = () => { const r = b.getBoundingClientRect(); b.remove(); errorBox(r.left + 26, r.top + 26); errorBox(r.left - 40 + Math.random() * 120, r.top + 60 + Math.random() * 60); };
+  };
+  C.error = () => { closeMenu(); errorBox(innerWidth / 2 - 165, innerHeight / 2 - 90); return null; };
+  // konami code anywhere: the themes go round
+  { const K = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"]; let k = 0;
+    addEventListener("keydown", (e) => {
+      k = e.key === K[k] || e.key.toLowerCase() === K[k] ? k + 1 : e.key === K[0] ? 1 : 0;
+      if (k === K.length) { k = 0; const n = Object.keys(THEMES), i = n.indexOf(document.documentElement.dataset.theme || "aero"); setTheme(n[(i + 1) % n.length]); window.SFX?.play("select"); }
+    }); }
   C.cls = C.clear; C.quit = C.exit; C.q = C.exit; C.home = nav("home"); C.games = nav("work"); C.work = nav("work");
   C.about = nav("about-me"); C.me = nav("about-me"); C.learned = nav("learning"); C.taste = nav("taste"); C.contact = nav("contact");
   menu.querySelector(".w-cmd").addEventListener("submit", (e) => {
     e.preventDefault();
     const raw = input.value.trim(); input.value = "";
     if (!raw) return;
-    const [c, ...rest] = raw.toLowerCase().split(/\s+/), a = rest.join(" ");
+    const [c, ...rest] = raw.replace(/^\//, "").toLowerCase().split(/\s+/), a = rest.join(" ");
+    typed.push(raw);
     let r;
     if (/^[1-6]$/.test(c)) r = nav(W[+c - 1].id)();
     else if (C[c]) r = C[c](a);
