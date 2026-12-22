@@ -1,0 +1,82 @@
+/* Projects: every project is its own surreal collage poster (pictures from his Pinterest boards, baked by tools/make_posters.py),
+   with a piece of the real game laid over it. Movement: posters.js. No filters here, shadows of the torn paper are in the files. */
+html.worlds #work.proj { display: flow-root; padding-top: clamp(4.5rem, 9vh, 7rem); padding-bottom: 0 !important; }
+.pj-sky { background: #05060d url(../img/space/stars.webp) center top / 900px; }
+.pj-sky::after { content: none; }
+.pj-saturn { top: -2vh; }
+.pj-road { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; min-height: 420px; object-fit: cover; object-position: 60% 0; }
+#work.proj > h2 { position: relative; z-index: 3; margin: 0 0 -.12em; font-size: clamp(3.9rem, 17.5vw, 16.5rem); line-height: .8; font-variation-settings: "wdth" 75; color: #f0e1c6; text-shadow: none; }
+#work .pgroup { margin: 0; }
+#work .pg-h { position: relative; z-index: 4; display: block; width: max-content; margin: clamp(5rem, 16vh, 10rem) 0 1.4rem; padding: 0; rotate: none; background: none; box-shadow: none; clip-path: none; font: italic 500 clamp(3.2rem, 9vw, 7.5rem)/.9 var(--serif); color: #f2c14e; }
+#work .pgroup:first-of-type .pg-h, #work h2 + .pgroup .pg-h { margin: 0 0 clamp(1rem, 3vh, 2rem) auto; font-size: clamp(2.4rem, 6vw, 5rem); }
+html.worlds #work.proj > .pgroup .pshelf { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2.5rem, 7vh, 5rem) 0; max-width: none; margin: 0; padding: 0; list-style: none; }
+
+.po { position: relative; min-width: 0; }
+.surreal { position: relative; display: block; color: #f0e1c6; text-decoration: none; rotate: var(--r, -1.4deg); transition: scale .45s cubic-bezier(.2, .9, .3, 1.2), rotate .45s cubic-bezier(.2, .9, .3, 1.2); }
+.po-art { position: relative; display: block; }
+.po-art > img { display: block; width: 100%; height: auto; }
+.po-snap { position: absolute; z-index: 2; display: block; width: 44%; border: clamp(5px, .6vw, 9px) solid #f3ead2; box-shadow: 0 14px 26px -8px rgba(0, 0, 0, .75); background: #1b1a17; rotate: var(--s, 5deg); transition: scale .45s cubic-bezier(.2, .9, .3, 1.3), rotate .45s cubic-bezier(.2, .9, .3, 1.3); }
+.po-snap :is(img, video) { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.po-name { position: absolute; z-index: 3; display: block; pointer-events: none; }
+.po-name .card-title { display: block; font: 900 clamp(2.8rem, 7.4vw, 7rem)/.84 var(--display); font-variation-settings: "wdth" 75; letter-spacing: -.01em; text-transform: uppercase; }
+.po-line { display: block; margin-top: .5rem; font: italic 500 clamp(1.15rem, 1.7vw, 1.6rem)/1.1 var(--serif); }
+
+/* where each one hangs */
+.po-bit-it { grid-column: 1 / 8; } .po-full-steam { grid-column: 8 / 13; margin-top: 26%; --r: 2deg; }
+.po-blenda-maniac { grid-column: 1 / 7; margin-top: 12%; --r: 1.4deg; } .po-scroll-past-your-life { grid-column: 7 / 13; --r: -2deg; }
+.po-movement { grid-column: 1 / 8; --r: 1.2deg; } .po-platformer { grid-column: 8 / 13; margin-top: 45%; --r: -2.4deg; }
+.po-kinoklip { grid-column: 1 / 7; --r: -1.6deg; } .po-kiri { grid-column: 7 / 13; margin-top: 24%; --r: 1.8deg; }
+
+/* Bit It: letters cut out of magazines, the game on the record */
+.po-bit-it .po-name { left: 7%; bottom: 7%; } .po-bit-it .card-title { font-size: clamp(3.4rem, 9.4vw, 9rem); letter-spacing: 0; line-height: 1; }
+.po-bit-it .po-snap { right: -5%; bottom: 14%; --s: 4deg; width: 40%; }
+.po-disc { position: absolute; left: 32.9%; top: 27.6%; width: 27.5%; aspect-ratio: 1; margin: -13.75% 0 0 -13.75%; }
+.po-disc img { display: block; width: 100%; height: auto; }
+/* Full Steam: an old timetable */
+.po-full-steam .po-name { left: 9%; bottom: 9%; } .po-full-steam .card-title { font: 500 clamp(3rem, 7vw, 6.6rem)/.8 var(--serif); letter-spacing: -.03em; text-transform: none; color: #f0e1c6; }
+.po-full-steam .po-snap { left: -9%; top: 9%; --s: -6deg; width: 46%; }
+/* Blend'a Maniac: red shop letters over the lemon */
+.po-blenda-maniac .po-name { left: 8%; top: 8%; } .po-blenda-maniac .card-title { color: #c23a22; rotate: -3deg; } .po-blenda-maniac .po-line { color: #1b2a1a; margin-top: .7rem; }
+.po-blenda-maniac .po-snap { right: -4%; bottom: 7%; --s: 5deg; width: 48%; }
+/* Scroll past your life: a film poster */
+.po-scroll-past-your-life .po-name { left: 8%; bottom: 7%; } .po-scroll-past-your-life .card-title { max-width: 6.2em; color: #c23a22; font-size: clamp(2.8rem, 6.6vw, 6.4rem); } .po-scroll-past-your-life .po-line { color: #14264f; }
+.po-scroll-past-your-life .po-snap { right: -3%; top: 7%; --s: 6deg; width: 42%; }
+/* Movement: the moon comes up behind the name */
+.po-moon { position: absolute; left: 25.6%; top: 20%; width: 42.6%; } .po-moon img { display: block; width: 100%; height: auto; }
+.po-movement .po-name { left: 7%; top: 8%; } .po-movement .card-title { font: italic 500 clamp(3.8rem, 10.5vw, 10rem)/.8 var(--serif); letter-spacing: -.04em; text-transform: none; }
+.po-movement .po-snap { right: -7%; bottom: 9%; --s: -4deg; width: 44%; } .po-movement .po-line { padding-left: .3rem; }
+/* Platformer */
+.po-platformer .po-name { left: 5%; bottom: -5%; } .po-platformer .card-title { color: #f2c14e; font-size: clamp(2.8rem, 6.6vw, 6.2rem); } .po-platformer .po-line { margin-top: .7rem; }
+.po-platformer .po-snap { left: -12%; top: 17%; --s: 5deg; width: 48%; }
+/* Kinoklip */
+.po-kinoklip .po-name { left: 8%; bottom: 6%; } .po-kinoklip .card-title { color: #f0e1c6; } .po-kinoklip .po-snap { left: -4%; top: 45%; --s: -5deg; width: 50%; }
+/* Kiri */
+.po-kiri .po-name { left: 8%; top: 7%; } .po-kiri .card-title { font: italic 500 clamp(5rem, 13vw, 12rem)/.72 var(--serif); letter-spacing: -.05em; text-transform: none; } .po-kiri .po-line { margin-top: 1.2rem; }
+.po-kiri .po-snap { right: -4%; top: 40%; --s: 4deg; width: 50%; }
+
+@media (hover: hover) {
+  .po:hover { z-index: 6; }
+  .surreal:hover, .surreal:focus-visible { scale: 1.025; rotate: 0deg; }
+  .surreal:hover .po-snap, .surreal:focus-visible .po-snap { scale: 1.16; rotate: 0deg; }
+}
+.surreal:active { scale: .985; }
+
+html.worlds #work.proj > .w-next { position: relative; z-index: 2; margin: clamp(16rem, 34vw, 32rem) auto clamp(5rem, 13vw, 12rem); }
+
+@media (max-width: 700px) {
+  html.worlds #work.proj { padding-left: 1.1rem; padding-right: 1.1rem; }
+  html.worlds #work.proj > .pgroup .pshelf { grid-template-columns: minmax(0, 1fr); gap: 2.6rem; }
+  #work .po { grid-column: 1; margin-top: 0; } #work .po:nth-child(odd) { margin-right: 4%; } #work .po:nth-child(even) { margin-left: 4%; }
+  .po-name .card-title, .po-platformer .card-title, .po-scroll-past-your-life .card-title { font-size: 14vw; } .po-bit-it .card-title { font-size: 17vw; } .po-full-steam .card-title { font-size: 16vw; } .po-movement .card-title { font-size: 19vw; } .po-kiri .card-title { font-size: 25vw; }
+  #work .po-snap { --s: 3deg; } .po-platformer .po-snap, .po-kinoklip .po-snap, .po-full-steam .po-snap { left: -2%; } .po-bit-it .po-snap, .po-kiri .po-snap, .po-movement .po-snap, .po-blenda-maniac .po-snap, .po-scroll-past-your-life .po-snap { right: -2%; }
+}
+
+/* fine tuning */
+#work .pg-h { margin: clamp(3rem, 8vh, 5.5rem) 0 1rem; }
+#work h2 + .pgroup .pg-h { margin: 1.2rem 0 1.2rem .15em; font-size: clamp(2.6rem, 6.4vw, 5.4rem); color: #f0e1c6; }
+.po-line { text-shadow: 0 1px 7px rgba(0, 0, 0, .75); } .po-blenda-maniac .po-line, .po-scroll-past-your-life .po-line { text-shadow: none; }
+.po-bit-it .po-name { bottom: 15%; } .po-bit-it .po-snap { right: -4%; bottom: -3%; width: 42%; }
+.po-platformer .card-title { color: #d3412a; }
+.po-scroll-past-your-life .card-title { max-width: 5.2em; }
+@media (max-width: 700px) { .po-bit-it .po-name { bottom: 17%; } .po-blenda-maniac .card-title { font-size: 12.6vw; } }
+.po-line { font-size: clamp(1.3rem, 2vw, 1.95rem); }

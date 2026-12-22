@@ -15,6 +15,7 @@
 
   // "next" on About me and "meow": letters cut out of different magazines
   const ransom = (el) => { const label = letters(el, "rl"); [...el.querySelectorAll(".rl")].forEach((s, i) => s.classList.add("r" + (i * 5 + (i >> 1)) % 7)); return label; };
+  document.querySelectorAll(".po-ransom").forEach((el) => { el.setAttribute("aria-label", ransom(el)); });
   const next = document.querySelector("#about-me > .w-next");
   if (next) { const b = next.querySelector("b"); next.setAttribute("aria-label", "Next: " + ransom(b)); }
   const cat = document.querySelector(".cat");
