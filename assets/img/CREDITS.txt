@@ -70,3 +70,4 @@ School board (About me): cork "Cork 004" and wood "Wood 067" by ambientCG (ambie
 - space/moon.webp: "LRO WAC Nearside Mosaic", NASA/GSFC/Arizona State University, public domain
 - space/stars.webp: "Hubble Ultra Deep Field", NASA/ESA, public domain
 cut/*.webp (cat, birds, crown, curl, waves), pins/clouds-navy.webp: pieces cut from the same Pinterest pins as pins/*.webp, authors unknown.
+fav/sky-sheet.webp: learn/sky.webp with a torn paper edge added.

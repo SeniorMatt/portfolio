@@ -105,3 +105,20 @@ html.worlds #learning :is(.ln-btn, .ln-notes > summary):hover { background: #142
 .w-next .rl { opacity: 1; }
 html.worlds #learning .w-next i { font: 700 clamp(1.8rem, 3.6vw, 2.8rem)/1 var(--serif); }
 .cat-say { right: 12%; top: auto; bottom: 101%; }
+
+/* ===== my taste: two real places with a real edge. The hill, then a torn sheet of sky laid over its foot; the CD shelf stands in
+   the clouds and the sky goes on to the end of the page. No fades, no stripes, no bubbles ===== */
+html.worlds #taste.loves { clip-path: inset(0 -50vw 0 -50vw); }
+html.worlds #taste.loves::before { background: linear-gradient(#dff6ff 0, #ffe6f2 22rem, #ffe6f2 60%); }
+html.worlds #taste .fav-games { -webkit-mask-image: linear-gradient(transparent 0, #000 9rem); mask-image: linear-gradient(transparent 0, #000 9rem); padding-bottom: clamp(9rem, 14vw, 13rem); }
+html.worlds #taste .fav-music.dsc { margin-top: clamp(-6.5rem, -7vw, -4rem); padding: clamp(6.5rem, 10vw, 9rem) 0 11rem; background: none; box-shadow: none; overflow: visible; -webkit-mask-image: none; mask-image: none; color: #fff; }
+html.worlds #taste .fav-music.dsc::before { inset: 0; background: url(../img/fav/sky-sheet.webp) 50% 0 / cover no-repeat; }
+html.worlds[data-world="taste"], html.worlds[data-world="taste"] body { background: #dff6ff; }
+html.worlds #taste .dsc.live .dsc-hint { width: max-content; max-width: 90%; margin: .8rem auto 0; padding: .35rem .8rem .4rem; background: #14264f; color: #f0e1c6; }
+html.worlds #taste > .w-next, html.worlds #taste > .w-next:hover { position: absolute; z-index: 2; left: 50%; translate: -50% 0; bottom: 3.4rem; margin: 0; width: max-content; padding: .7rem 1.8rem .9rem; background: #f0e1c6; color: #14264f; text-shadow: none; clip-path: polygon(1% 7%, 22% 0, 48% 6%, 76% 1%, 99% 8%, 100% 90%, 74% 100%, 45% 94%, 20% 100%, 0 92%); }
+/* the two names: strips of cut paper, like the school tabs */
+html.worlds #taste :is(.fav-label, .dsc-label), html.worlds #taste .fav-music .dsc-label { padding: .5rem 1.2rem .6rem; border-radius: 0; font: italic 500 clamp(1.5rem, 2.4vw, 2.1rem)/1 var(--serif); text-shadow: none; box-shadow: none; text-transform: none; letter-spacing: 0;
+  clip-path: polygon(1% 7%, 22% 0, 48% 6%, 76% 1%, 99% 8%, 100% 90%, 74% 100%, 45% 94%, 20% 100%, 0 92%); }
+html.worlds #taste .fav-label { background: #f0e1c6; color: #14264f; rotate: -2deg; bottom: clamp(6.6rem, 9.5vw, 9.4rem); }
+html.worlds #taste .fav-music .dsc-label { background: #b1412a; color: #f7ead0; rotate: 1.5deg; }
+html.worlds #taste :is(.fav-label, .dsc-label) small { font: inherit; opacity: .75; }

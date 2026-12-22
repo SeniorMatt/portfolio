@@ -210,7 +210,7 @@ window.AsciiRing = (host, opt = {}) => {
       document.body.append(el);
       root.classList.remove("mo-loading");
       const timers = []; let raf = 0, dead = false;
-      const kill = () => { if (dead) return; dead = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf); el.remove(); };
+      const kill = () => { if (dead) return; dead = true; timers.forEach(clearTimeout); cancelAnimationFrame(raf); el.remove(); root.classList.remove("w-wait"); };   // whoever closes the screen starts the home intro
 
       const ok = (t) => t.replace("[  OK  ]", '[  <b>OK</b>  ]');
       // first the laptop's own splash, like when the ThinkPad turns on
@@ -692,6 +692,7 @@ window.AsciiRing = (host, opt = {}) => {
         queue();
       };
       const skip = () => {
+        if (document.querySelector(".mo-boot") && !(window.LOADALL && window.LOADALL.done)) return;   // no skipping before everything is in
         boot.kill(); clearTimeout(landT);
         [...paper].forEach(endMo);
         lapAnim && lapAnim.finish();

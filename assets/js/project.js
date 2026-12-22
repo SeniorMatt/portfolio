@@ -76,7 +76,7 @@
     const tgt = win ? window : sc;
     sec.classList.add("ki-on");
     let step = 0, cur = -1, want = 0, now = 0, raf = 0, tm = 0;
-    const measure = () => { if (!win) sec.style.setProperty("--vh", sc.clientHeight + "px"); const a = items[0].getBoundingClientRect(), b = items[1].getBoundingClientRect(); step = b.left - a.left; };
+    const measure = () => { if (!win) sec.style.setProperty("--vh", sc.clientHeight + "px"); step = items[1].offsetLeft - items[0].offsetLeft; };   // layout, not rects: the case view scales the page while it opens
     const focus = (i) => {
       if (i === cur) return;
       items.forEach((li, k) => li.classList.toggle("on", k === i));
@@ -99,12 +99,13 @@
       raf = 0;
       now += (want - now) * 0.22;
       if (Math.abs(want - now) < 0.0004) now = want; else raf = requestAnimationFrame(draw);
-      const f = now * (n - 1);                       // which window, as a fraction
+      const g = now * (n - 1), i0 = Math.floor(g), q = Math.min(1, Math.max(0, (g - i0 - .28) / .44));
+      const f = i0 + q * q * (3 - 2 * q);            // which window, as a fraction: each one rests in the middle, then slides on
       sec.style.setProperty("--x", (-f * step).toFixed(2) + "px");
       sec.style.setProperty("--p", now.toFixed(4));
       focus(Math.round(f));
     };
-    const kick = () => { read(); if (!raf) raf = requestAnimationFrame(draw); };
+    const kick = () => { measure(); read(); if (!raf) raf = requestAnimationFrame(draw); };
     const resize = () => { measure(); kick(); };
     measure(); read(); now = want; draw();
     tgt.addEventListener("scroll", kick, { passive: true });
