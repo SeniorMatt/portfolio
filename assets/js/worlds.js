@@ -95,6 +95,57 @@
     })();
   }, 1500), { once: true });
 
+  // what covers the screen on the way to each page: real things from that page (the movement is in worlds.css)
+  const PIC = "assets/img/", PINS = ["meow", "navy", "when", "siamese", "catspace", "blackcat", "aliencat", "paint"];
+  const COVER = {
+    home: `<i class="w-bg"></i><img class="w-ob" alt="" src="${PIC}cloud-cut.webp"><img class="w-ob o2" alt="" src="${PIC}cloud-cut.webp">`,
+    work: `<i class="w-bg"></i><img class="w-ob" alt="" src="${PIC}space/saturn-warm.webp">`,
+    "about-me": `<i class="w-bg"></i>${PINS.map((n, i) => `<img class="w-pin" alt="" src="${PIC}pins/${n}.webp" style="--i:${i};--r:${[-7, 5, -4, 8, 6, -8, 4, -5][i]}deg">`).join("")}`,
+    taste: `<i class="w-bg"></i><img class="w-ob" alt="" src="${PIC}big-cd.webp">`,
+    contact: `<i class="w-bg"></i><img class="w-ob" alt="" src="${PIC}hill-torn.webp">`,
+  };
+  addEventListener("load", () => setTimeout(() => {   // ready before the first switch
+    for (const f of ["cloud-cut", "space/saturn-warm", "space/stars", "big-cd", "hill-torn", "learn/sky", "pins/clouds", ...PINS.map((n) => "pins/" + n)]) new Image().src = PIC + f + ".webp";
+  }, 600), { once: true });
+
+  // the way into "How I learned": a Windows 95 copy window. The files fly over while the page loads behind it, then it says
+  // "Copy complete", throws confetti and opens up into the page. No button to press.
+  function copyWindow() {
+    const N = 24, FILES = ["scratch/", "minecraft-mods/", "unity/", "godot-4-mono/", "notes.txt"], ICON = "assets/img/icons/w95-folder.svg";
+    wipe.innerHTML = `<div class="win w95 w-copy"><div class="w95-title"><span>~/matthew/path</span><b class="b-min"></b><b class="b-max"></b><b class="b-x"></b></div>
+      <div class="w95-menu"><span><u>F</u>ile</span><span><u>E</u>dit</span><span><u>V</u>iew</span><span><u>H</u>elp</span></div>
+      <div class="w95-field inst"><p class="inst-big">WAIT!!!</p>
+        <div class="cp-row"><div class="cp-fold"><img alt="" src="${ICON}"><span>Downloads</span></div><div class="cp-lane">${'<i class="cp-sheet"></i>'.repeat(4)}</div><div class="cp-fold"><img alt="" src="${ICON}"><span>~/matthew/path</span></div></div>
+        <p class="inst-now">Copying…</p><p class="inst-from"></p><div class="inst-bar">${"<i></i>".repeat(N)}</div>
+        <p class="inst-meta"><span class="inst-eta"></span><span class="inst-pct"></span></p></div>
+      <div class="w95-status"><span>Copying ${FILES.length} file(s)…</span></div></div>`;
+    const $ = (s) => wipe.querySelector(s), blocks = [...$(".inst-bar").children], sheets = [...$(".cp-lane").children];
+    let k = 0, p = 0, loaded = false;
+    const paint = () => {
+      const lane = Math.max(0, $(".cp-lane").clientWidth - 26);
+      sheets.forEach((e, i) => { const f = ((k + i * 3) % 12) / 11;
+        e.style.transform = `translate(${Math.round(f * lane / 2) * 2}px, ${-Math.round(Math.sin(Math.PI * f) * 25) * 2}px) rotate(${Math.round((f - .5) * 4) * 15}deg)`; e.style.opacity = f < .05 || f > .96 ? 0 : 1; });
+      blocks.forEach((b, i) => b.classList.toggle("on", i < Math.floor(p * N)));
+      $(".inst-from").textContent = FILES[Math.min(FILES.length - 1, Math.floor(p * FILES.length))];
+      $(".inst-pct").textContent = Math.round(p * 100) + "%";
+      $(".inst-eta").textContent = "Estimated time left: " + (p >= 1 ? "0 seconds" : k % 12 < 9 ? Math.ceil((1 - p) * 9) + " seconds" : "2 minutes 10 seconds");
+    };
+    paint();
+    const id = setInterval(() => { k++; p = Math.min(loaded ? 1 : .92, p + .085); paint(); }, 1000 / 12);   // on twos, like the real one
+    return {
+      run: () => new Promise((r) => setTimeout(r, 650)),
+      done: async () => {
+        loaded = true; clearInterval(id); p = 1; k = 5; paint();
+        $(".inst-now").textContent = "Copy complete."; window.SFX?.play("setup");
+        const box = $(".inst"), W0 = box.clientWidth, H0 = box.clientHeight;
+        ["#000080", "#008080", "#ffff00", "#ff0000", "#c0c0c0"].forEach((c, j) => { for (let i = 0; i < 5; i++) {
+          const b = document.createElement("i"), a = (i * 5 + j) / 25 * Math.PI * 2 + Math.random() * .3, d = .35 + Math.random() * .6; b.className = "inst-bit"; b.style.background = c; box.append(b);
+          b.animate([{ translate: "0 0" }, { translate: `${Math.round(Math.cos(a) * d * W0 / 2)}px ${Math.round(Math.sin(a) * d * H0 / 2)}px` }], { duration: 420, easing: "steps(7, jump-end)", fill: "forwards" }); } });
+        await new Promise((r) => setTimeout(r, 520));
+      },
+    };
+  }
+
   function go(w, target, push = true) {
     if (!w) return;
     if (busy) { queued = [w, target, push]; return; }              // pressed again mid-switch: do it right after
@@ -108,15 +159,18 @@
     busy = true;
     const d = W.indexOf(w) > W.indexOf(cur) ? 1 : -1;
     wipe.style.setProperty("--d", d);
-    wipe.textContent = `$ cd ${w.path}`; wipe.dataset.to = w.id;
+    wipe.dataset.to = w.id;
+    const copy = w.id === "learning" ? copyWindow() : null;
+    if (!copy) wipe.innerHTML = COVER[w.id] || "";
     wipe.className = "w-wipe in";
     // behind the cover: show the page, then wait (at most 1.5 s) until the pictures on screen are in and drawn
     setTimeout(async () => {
       apply(w, target);
-      await settle(w);
+      await Promise.all([settle(w), copy && copy.run()]);
+      if (copy) await copy.done();
       wipe.className = "w-wipe out";
-      setTimeout(() => { wipe.className = "w-wipe"; busy = false; if (queued) { const q = queued; queued = null; go(...q); } }, 440);
-    }, 400);
+      setTimeout(() => { wipe.className = "w-wipe"; wipe.textContent = ""; busy = false; if (queued) { const q = queued; queued = null; go(...q); } }, w.id === "learning" ? 440 : 620);
+    }, w.id === "learning" ? 400 : 560);
   }
   const step = (d) => go(W[(W.indexOf(cur) + d + W.length) % W.length]);
 

@@ -95,7 +95,6 @@
 
 /* ---------- ~/matthew/path: a file listing; the first visit plays a Win95 file-copy dialog as a modal (installer.js) ---------- */
 .ab-path { position: relative; }
-.ab-path.inst-wait { visibility: hidden; }
 .ab-path.inst-on .w95-field.files { display: none; }
 .ab-path.inst-on .w95-status span:last-child { visibility: hidden; }
 .w95-field.files, .w95-field.inst { min-height: 300px; }
@@ -140,9 +139,6 @@
 .inst-meta span:last-child { flex: none; color: var(--shade); }
 .inst-bit { position: absolute; width: 10px; height: 10px; left: 50%; top: 50%; pointer-events: none; }
 
-/* the modal: dark page behind, the window in the middle, nothing scrolls */
-.inst-ovl { position: fixed; inset: 0; z-index: 2000; background: rgba(0, 0, 0, .68); }
-.ab-path.inst-modal { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(640px, calc(100% - 24px)); max-width: none; z-index: 2001; transform: none; }
 .ab-path-slot { display: block; }
 .ab-path-slot.is-min { position: relative; }
 .path-task {
@@ -186,5 +182,4 @@
   text-shadow: 3px 3px 0 #000; animation: inst-flash .9s steps(1) infinite;
 }
 @keyframes inst-flash { 50% { color: #ffe600; } 75% { color: #e3001b; opacity: .15; } }
-.ab-path.inst-modal .w95-title { cursor: move; }
 @media (prefers-reduced-motion: reduce) { .inst-big { animation: none; } }

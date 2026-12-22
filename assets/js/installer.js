@@ -1,8 +1,6 @@
-// ~/matthew/path: first visit = a modal Win95 file-copy dialog (folders, paper sheets flying in an arc at 12 fps,
-// block bar, "Estimated time left") over a dimmed page that does not scroll; it ends only with the "All done!" OK,
-// then the window settles back into the page showing a small Linux-style file listing. Once per visit.
-// The title-bar buttons are real buttons with little jokes: X = error + reinstall (in place), _ = collapse into a task
-// button, box = "not enough memory". Reduced motion / ?shot / no JS: no modal, the listing straight away (jokes still work, instantly).
+// ~/matthew/path on About me: a small Linux-style file listing in a Windows 95 window. The title-bar buttons are real buttons
+// with little jokes: X = error + reinstall (a file-copy replays in place), _ = collapse into a task button, box = "not enough
+// memory" (the way to the iPod). The big copy window as a page transition lives in worlds.js.
 (function () {
   "use strict";
   const win = document.querySelector(".ab-path");
@@ -10,10 +8,6 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const still = reduce || /[?&]shot\b/.test(location.search);
   const canAnim = !still && "animate" in win;
-  const KEY = "pathInstalled";
-  let played = false;
-  try { played = sessionStorage.getItem(KEY) === "1"; } catch (e) {}
-  const auto = canAnim && !played && "IntersectionObserver" in window;
 
   const $ = (s, el = win) => el.querySelector(s);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -29,7 +23,7 @@
   const POPD = { duration: 420, easing: "steps(5, jump-end)" };
   const statusL = $(".w95-status span");
   const FINAL_STATUS = statusL ? statusL.textContent : "";
-  let busy = false, minned = false, panel = null, P = {}, slot = null, ovl = null, cur = null;
+  let busy = false, minned = false, panel = null, P = {}, slot = null, cur = null;
 
   // ---------- the copy dialog (replaces the listing while it plays)
   const files = [
@@ -97,7 +91,7 @@
   }
   function showListing() {
     if (panel) panel.remove();
-    win.classList.remove("inst-on", "inst-wait");
+    win.classList.remove("inst-on");
     if (statusL) statusL.textContent = FINAL_STATUS;
   }
 
@@ -128,34 +122,14 @@
   }
   const BOX = { title: "~/matthew/path", icon: IMG("w95-error.svg") };
 
-  // ---------- the modal: dark page, no scrolling at all, exact restore
-  const lk = { on: false, y: 0, ov: "", pr: "" };
-  const stopEv = (e) => { if (e.cancelable) e.preventDefault(); };
-  function lockScroll() {
-    const de = document.documentElement, sb = innerWidth - de.clientWidth;
-    lk.y = scrollY; lk.ov = de.style.overflow; lk.pr = de.style.paddingRight; lk.on = true;
-    de.style.overflow = "hidden"; if (sb > 0) de.style.paddingRight = sb + "px";
-    addEventListener("wheel", stopEv, { passive: false }); addEventListener("touchmove", stopEv, { passive: false });
-  }
-  function unlockScroll() {
-    if (!lk.on) return;
-    const de = document.documentElement;
-    lk.on = false; de.style.overflow = lk.ov; de.style.paddingRight = lk.pr;
-    removeEventListener("wheel", stopEv); removeEventListener("touchmove", stopEv);
-    if (Math.abs(scrollY - lk.y) > 0.5) scrollTo({ top: lk.y, behavior: "instant" });
-  }
-  const KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "End", "Home"]);
   addEventListener("keydown", (e) => {
-    if (e.key === "Tab" && (cur || lk.on)) {   // focus stays inside the dialog
+    if (!cur) return;
+    if (e.key === "Tab") {   // focus stays inside the dialog
       e.preventDefault();
-      const bs = cur ? [...cur.d.querySelectorAll("button")] : [];
-      if (!bs.length) { win.focus({ preventScroll: true }); return; }
+      const bs = [...cur.d.querySelectorAll("button")]; if (!bs.length) return;
       const i = bs.indexOf(document.activeElement);
       bs[(i + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus({ preventScroll: true });
-      return;
-    }
-    if (e.key === "Escape" && (cur || lk.on)) { e.preventDefault(); if (cur && cur.esc !== null) cur.close(cur.esc); return; }
-    if (lk.on && KEYS.has(e.key) && !(e.key === " " && e.target && e.target.tagName === "BUTTON")) stopEv(e);
+    } else if (e.key === "Escape") { e.preventDefault(); if (cur.esc !== null) cur.close(cur.esc); }
   }, true);
 
   function makeSlot(r, cls) {
@@ -164,53 +138,16 @@
     s.style.cssText = "height:" + r.height + "px;margin:" + cs.marginTop + " auto 0;max-width:" + r.width + "px;";
     return s;
   }
-  async function enterModal() {
-    const r = win.getBoundingClientRect();
-    slot = makeSlot(r); win.before(slot);
-    // parallax/drag put `translate` on ancestors, which would pin a fixed window to them instead of the screen:
-    // lift the window into <body> for the modal and put it back in its slot after
-    win.style.translate = ""; document.body.append(win);
-    ovl = document.createElement("div"); ovl.className = "inst-ovl"; document.body.append(ovl);
-    lockScroll();
-    win.classList.add("inst-modal"); win.classList.remove("inst-wait");
-    win.setAttribute("role", "dialog"); win.setAttribute("aria-modal", "true"); win.setAttribute("aria-label", "Setup");
-    win.tabIndex = -1; win.style.outline = "0";
-    $(".w95-title", win).querySelectorAll("button").forEach((b) => (b.inert = true));   // the bar still drags the window
-    win.focus({ preventScroll: true });
-    pop(ovl, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "steps(4, jump-end)" });
-    await pop(win, POP, POPD);
-  }
-  async function leaveModal() {
-    const from = win.getBoundingClientRect();
-    win.classList.remove("inst-modal");
-    ["role", "aria-modal", "aria-label", "tabindex"].forEach((a) => win.removeAttribute(a));
-    win.style.outline = ""; $(".w95-title", win).querySelectorAll("button").forEach((b) => (b.inert = false));
-    if (slot) { slot.before(win); slot.remove(); } slot = null;
-    $(".w95-title", win).dispatchEvent(new MouseEvent("dblclick"));   // dragged during the copy: back to its own place
-    unlockScroll();
-    const to = win.getBoundingClientRect(), o = ovl; ovl = null;
-    if (canAnim) {   // settle back into place, in held frames
-      win.style.transformOrigin = "0 0";
-      if (o) pop(o, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, easing: "steps(5, jump-end)" }).then(() => o.remove());
-      await pop(win, [{ translate: (from.left - to.left) + "px " + (from.top - to.top) + "px", scale: (from.width / to.width) + " " + (from.height / to.height) },
-        { translate: "0 0", scale: "1 1" }], { duration: 420, easing: "steps(5, jump-end)" });
-      win.style.transformOrigin = "";
-    }
-    if (o) o.remove();
-  }
   function abort() {   // something went wrong: leave the page in its normal final state
     try { cur = null; win.querySelectorAll(".inst-dlg").forEach((d) => d.remove()); [...win.children].forEach((c) => { c.inert = false; }); } catch (e) {}
-    win.classList.remove("inst-modal"); ["role", "aria-modal", "aria-label", "tabindex"].forEach((a) => win.removeAttribute(a));
-    if (slot) { if (win.parentElement === document.body) slot.before(win); slot.remove(); } slot = null; if (ovl) ovl.remove(); ovl = null;
-    unlockScroll(); showListing(); busy = false;
+    showListing(); busy = false;
   }
 
-  // ---------- the install itself (modal = first visit; otherwise the same thing replays in place)
-  async function install(modal, back) {
+  // ---------- the install itself (after "Reinstall?")
+  async function install(back) {
     busy = true;
-    const prev = document.activeElement;
     showPanel();
-    if (modal) await enterModal(); else { win.classList.remove("inst-wait"); await pop(win, POP, POPD); }
+    await pop(win, POP, POPD);
     const stopSheets = sheets();
     if (canAnim) {
       let p = 0, t = 0;
@@ -239,10 +176,8 @@
       }
       await wait(350);
     }
-    await msg({ title: "Setup", icon: IMG("godot.png"), text: "<b>All done!</b><br>Godot 4 .NET and C# are installed.", buttons: [["OK", "ok"]], esc: modal ? null : "ok", back: modal ? null : back });
-    if (modal) await leaveModal();
+    await msg({ title: "Setup", icon: IMG("godot.png"), text: "<b>All done!</b><br>Godot 4 .NET and C# are installed.", buttons: [["OK", "ok"]], esc: "ok", back });
     showListing();
-    if (modal && prev && prev !== document.body && prev.isConnected) prev.focus({ preventScroll: true });
     if (canAnim) {
       const lis = [...win.querySelectorAll(".ls > li")];
       lis.forEach((l, i) => pop(l, [{ opacity: 0, scale: "1.15 .8", offset: 0 }, { opacity: 1, scale: ".95 1.06", offset: 0.5 }, { opacity: 1, scale: "1 1", offset: 1 }], { duration: 300, delay: i * 120, easing: "steps(3, jump-end)" }));
@@ -257,7 +192,7 @@
     if (!free()) return;
     sfx("error");
     const v = await msg({ ...BOX, text: "~/matthew/path is still in use by Godot.<br>Reinstall?", buttons: [["Yes", "y"], ["No", "n"]], esc: "n", back: bX });
-    if (v === "y") { try { await install(false, bX); } catch (e) { abort(); } }
+    if (v === "y") { try { await install(bX); } catch (e) { abort(); } }
   });
   // the secret: this error is how you get the iPod (ps1.js listens for 'ipod:unlock')
   bMax.addEventListener("click", async () => {
@@ -291,25 +226,6 @@
       bMin.focus({ preventScroll: true });
     });
   });
-
-  // ---------- first visit: start when the window comes into view; if it is already far above (a link to a later section), skip it quietly
-  if (!auto) return;
-  buildPanel(); showPanel(); win.classList.add("inst-wait");
-  let started = false;
-  const io = new IntersectionObserver((es) => {
-    for (const e of es) {
-      if (started) return;
-      const rc = e.boundingClientRect;
-      if (!e.isIntersecting && rc.bottom < 0) { started = true; io.disconnect(); showListing(); return; }
-      if (e.isIntersecting && (e.intersectionRatio >= 0.4 || rc.top < innerHeight * 0.6)) {
-        started = true; io.disconnect();
-        try { sessionStorage.setItem(KEY, "1"); } catch (er) {}
-        install(true).catch(abort);
-        return;
-      }
-    }
-  }, { threshold: [0, 0.2, 0.4] });
-  io.observe(win);
 })();
 
 // drag the path window by its title bar (uses the `translate` property so it never fights the pop-up animations)

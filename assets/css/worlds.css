@@ -225,58 +225,70 @@ html.worlds :is(#work, #about-me, #learning, #taste) { padding-bottom: 0 !import
 html.worlds header.top { position: absolute; top: 0; left: 0; right: 0; z-index: 60; justify-content: flex-end; max-width: none; }
 html.worlds:is([data-world="home"], [data-world="contact"]) header.top, html.worlds:is([data-world="home"], [data-world="contact"]) header.top :is(a, button) { color: #fff; }
 
-/* the wipe is the colour of the page you are going to */
-.w-wipe { background: linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.12) 50%, rgba(0,0,0,0) 51%, rgba(255,255,255,.18)), var(--wc, #2a95e0); text-shadow: 0 1px 2px rgba(0,0,0,.45); }
-.w-wipe[data-to="home"] { --wc: #2a95e0; }
-.w-wipe[data-to="work"] { --wc: #1f6e14; }
-.w-wipe[data-to="about-me"] { --wc: #24335e; }
-.w-wipe[data-to="learning"] { --wc: #0095b6; }
-.w-wipe[data-to="taste"] { --wc: #c43c93; }
-.w-wipe[data-to="contact"] { --wc: #4a8a28; }
 html.worlds .work-bg .fx-canvas { image-rendering: auto; }
 .fclip img { image-rendering: auto !important; }
 
-/* every page has its own way in (worlds.js holds the cover 400 ms in, 440 ms out) */
-.w-wipe { overflow: hidden; }
-.w-wipe.in { animation-duration: .4s; }
-.w-wipe.out { animation-duration: .44s; }
-.w-wipe::before { content: none; position: absolute; pointer-events: none; }
-/* home: the sky comes down from the top */
-.w-wipe[data-to="home"].in { animation-name: wh-in; }
-.w-wipe[data-to="home"].out { animation-name: wh-out; }
-@keyframes wh-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-@keyframes wh-out { from { clip-path: inset(0); } to { clip-path: inset(100% 0 0 0); } }
-/* games: a dashboard blade sweeps across */
-.w-wipe[data-to="work"] { inset: 0 -25vw; }
-.w-wipe[data-to="work"].in { animation-name: ww-in; animation-timing-function: cubic-bezier(.7, 0, .3, 1); }
-.w-wipe[data-to="work"].out { animation-name: ww-out; animation-timing-function: cubic-bezier(.7, 0, .3, 1); }
-@keyframes ww-in { from { transform: translateX(110%) skewX(-14deg); } to { transform: translateX(0) skewX(-14deg); } }
-@keyframes ww-out { from { transform: translateX(0) skewX(-14deg); } to { transform: translateX(-110%) skewX(-14deg); } }
-/* about me: a page turns */
-.w-wipe[data-to="about-me"].in { animation-name: wa-in; transform-origin: 0 50%; }
-.w-wipe[data-to="about-me"].out { animation-name: wa-out; transform-origin: 100% 50%; }
-@keyframes wa-in { from { transform: perspective(1400px) rotateY(-95deg); } to { transform: perspective(1400px) rotateY(0); } }
-@keyframes wa-out { from { transform: perspective(1400px) rotateY(0); } to { transform: perspective(1400px) rotateY(95deg); } }
-/* how I learned: the old Mac says hello */
-.w-wipe[data-to="learning"]::before { content: "hello"; position: relative; display: block; margin-bottom: 1rem; font: italic 400 clamp(5rem, 16vw, 12rem)/1 var(--serif); letter-spacing: -.02em; }
-.w-wipe[data-to="learning"] { align-content: center; }
-.w-wipe[data-to="learning"].in { animation-name: wl-in; }
-.w-wipe[data-to="learning"].out { animation-name: wl-out; }
-@keyframes wl-in { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
-@keyframes wl-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(1.08); } }
-/* my taste: a disc spins in */
-.w-wipe[data-to="taste"]::before { content: ""; inset: -50%; background: conic-gradient(from 0deg, #ffd1ec, #b8e6ff, #d9ffc4, #fff0b8, #ffc4e4, #c9c4ff, #ffd1ec); opacity: .55; mix-blend-mode: soft-light; animation: w-spin .9s linear infinite; }
-.w-wipe[data-to="taste"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9vmin; height: 9vmin; margin: -4.5vmin; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 0 2vmin rgba(255,255,255,.25); }
-.w-wipe[data-to="taste"].in { animation-name: wt-in; }
-.w-wipe[data-to="taste"].out { animation-name: wt-out; }
-@keyframes wt-in { from { clip-path: circle(0 at 50% 50%); transform: rotate(-120deg); } to { clip-path: circle(75% at 50% 50%); transform: rotate(0); } }
-@keyframes wt-out { from { clip-path: circle(75% at 50% 50%); transform: rotate(0); } to { clip-path: circle(0 at 50% 50%); transform: rotate(120deg); } }
-@keyframes w-spin { to { transform: rotate(360deg); } }
-/* contact: the hill rises */
-.w-wipe[data-to="contact"].in { animation-name: wc-in; }
-.w-wipe[data-to="contact"].out { animation-name: wc-out; }
-@keyframes wc-in { from { clip-path: ellipse(90% 0% at 50% 100%); } to { clip-path: ellipse(160% 160% at 50% 100%); } }
-@keyframes wc-out { from { clip-path: ellipse(160% 160% at 50% 0%); } to { clip-path: ellipse(90% 0% at 50% 0%); } }
+/* ===== every page has its own way in, made of real things (markup in worlds.js: 560 ms in, 620 ms out). Only transforms move ===== */
+.w-wipe { overflow: hidden; background: none; text-shadow: none; animation: none !important; }
+.w-wipe > * { position: absolute; max-width: none; will-change: transform; animation-duration: .56s; animation-fill-mode: both; animation-timing-function: cubic-bezier(.65, 0, .2, 1); }
+.w-wipe.out > * { animation-duration: .6s; animation-timing-function: cubic-bezier(.6, 0, .2, 1); }
+.w-bg { inset: -1px; }
+.w-wipe.in > .w-bg { animation-name: wb-in; } .w-wipe.out > .w-bg { animation-name: wb-out; }
+.w-wipe.in > .w-ob { animation-name: wo-in; } .w-wipe.out > .w-ob { animation-name: wo-out; }
+@keyframes wb-in { from { transform: translate(var(--fx, 0), var(--fy, 0)); } to { transform: none; } }
+@keyframes wb-out { from { transform: none; } to { transform: translate(var(--tx, 0), var(--ty, 0)); } }
+/* home: the sky comes down, two clouds arrive a little later and lead it away */
+.w-wipe[data-to="home"] { --fy: -101%; --ty: -101%; }
+.w-wipe[data-to="home"] .w-bg { background: #0c3f92 url(../img/learn/sky.webp) 50% 100% / cover; }
+.w-wipe[data-to="home"] .w-ob { width: 62vmax; left: 6vw; top: 34vh; }
+.w-wipe[data-to="home"] .o2 { width: 40vmax; left: auto; right: -6vw; top: 8vh; animation-delay: .04s; }
+.w-wipe[data-to="home"].in .w-ob { animation-name: wh-c; } .w-wipe[data-to="home"].out .w-ob { animation-name: wh-d; }
+@keyframes wh-c { from { transform: translate(-90vw, -40vh) rotate(-8deg); } to { transform: none; } }
+@keyframes wh-d { from { transform: none; } to { transform: translate(40vw, -150vh) rotate(6deg); } }
+/* projects: space slides in and Saturn flies through it, faster than the stars */
+.w-wipe[data-to="work"] { --fx: 101%; --tx: -101%; }
+.w-wipe[data-to="work"] .w-bg { background: #05060d url(../img/space/stars.webp) center / 900px; }
+.w-wipe[data-to="work"] .w-ob { width: 105vmax; left: calc(50% - 52vmax); top: calc(50% - 22vmax); }
+@keyframes wo-in { from { transform: translateX(150vmax) rotate(18deg) scale(.7); } to { transform: rotate(-14deg); } }
+@keyframes wo-out { from { transform: rotate(-14deg); } to { transform: translateX(-190vmax) rotate(-34deg) scale(1.3); } }
+/* about me: the cat posters get slapped on the screen one after another, then blown off */
+.w-wipe[data-to="about-me"] { --fy: 101%; --ty: 101%; }
+.w-wipe[data-to="about-me"] .w-bg { background: linear-gradient(rgba(20, 40, 92, .55), rgba(20, 40, 92, .55)), #24335e url(../img/pins/clouds.webp) center / cover; }
+.w-pin { width: 31vw; height: 62vh; object-fit: cover; object-position: 50% 30%; left: calc(mod(var(--i), 4) * 25vw - 3vw); top: calc(round(down, var(--i) / 4, 1) * 50vh - 6vh); box-shadow: 0 0 0 6px #f3ead2, 0 10px 24px rgba(0, 0, 0, .45); }
+.w-wipe.in > .w-pin { animation: wp-in .3s cubic-bezier(.2, .9, .3, 1.15) calc(var(--i) * 32ms) both; }
+.w-wipe.out > .w-pin { animation: wp-out .4s cubic-bezier(.6, 0, .9, .5) calc((7 - var(--i)) * 26ms) both; }
+@keyframes wp-in { from { opacity: 0; transform: translateY(18vh) rotate(calc(var(--r) * -3)) scale(1.7); } 30% { opacity: 1; } to { opacity: 1; transform: rotate(var(--r)); } }
+@keyframes wp-out { from { transform: rotate(var(--r)); } to { transform: translateY(125vh) rotate(calc(var(--r) * 5)); } }
+@media (orientation: portrait) { .w-pin { width: 60vw; height: 32vh; left: calc(mod(var(--i), 2) * 50vw - 5vw); top: calc(round(down, var(--i) / 2, 1) * 25vh - 3vh); } }
+/* my taste: the disc spins up until it fills the screen, then you fly through its hole */
+.w-wipe[data-to="taste"] .w-bg { inset: auto; width: 62vmax; height: 62vmax; left: calc(50% - 31vmax); top: calc(50% - 31vmax); border-radius: 50%; background: #f7e6f4; }
+.w-wipe[data-to="taste"] .w-ob { width: 80vmax; height: 80vmax; left: calc(50% - 40vmax); top: calc(50% - 40vmax); }
+.w-wipe[data-to="taste"].in .w-bg { animation: wt-b .56s cubic-bezier(.65, 0, .2, 1) both; } .w-wipe[data-to="taste"].out .w-bg { animation: wt-h .14s linear both; }
+.w-wipe[data-to="taste"].in .w-ob { animation-name: wt-in; } .w-wipe[data-to="taste"].out .w-ob { animation-name: wt-out; animation-timing-function: cubic-bezier(.7, 0, .6, 1); }
+@keyframes wt-b { from { transform: scale(0); } to { transform: none; } }
+@keyframes wt-h { to { opacity: 0; } }
+@keyframes wt-in { from { transform: scale(0) rotate(-260deg); } to { transform: scale(2.1) rotate(0); } }
+@keyframes wt-out { from { transform: scale(2.1) rotate(0); } to { transform: scale(17) rotate(120deg); } }
+/* contact: the hill rises over the screen and sinks again */
+.w-wipe[data-to="contact"] .w-bg { display: none; }
+.w-wipe[data-to="contact"] .w-ob { width: 116vw; height: 122vh; left: -8vw; top: -10vh; object-fit: cover; object-position: 50% 0; }
+.w-wipe[data-to="contact"].in .w-ob { animation-name: wc-in; } .w-wipe[data-to="contact"].out .w-ob { animation-name: wc-out; }
+@keyframes wc-in { from { transform: translateY(112%) rotate(5deg); } to { transform: none; } }
+@keyframes wc-out { from { transform: none; } to { transform: translateY(112%) rotate(-4deg); } }
+/* how I learned: a Windows 95 desktop with the copy window (built in worlds.js) */
+.w-wipe[data-to="learning"] { padding: 12px; background: #008080; }
+.w-wipe[data-to="learning"].in { animation: wl-in .2s steps(3, jump-end) both !important; }
+.w-wipe[data-to="learning"].out { animation: wl-out .44s steps(6, jump-end) both !important; }
+.w-wipe > .w-copy { position: relative; width: min(640px, 100%); text-align: left; letter-spacing: 0; }
+.w-wipe.in > .w-copy { animation: wl-pop .36s steps(5, jump-end) .06s both; }
+.w-wipe.out > .w-copy { animation: wl-max .44s steps(6, jump-end) both; }
+.w-copy .inst-big { animation-duration: .5s; }
+.w-copy .w95-status span:last-child { flex: 1; }
+@media (max-width: 700px) { .w-copy .cp-fold { width: 6.6rem; font-size: 18px; } }
+@keyframes wl-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wl-out { 0%, 35% { opacity: 1; } to { opacity: 0; } }
+@keyframes wl-pop { from { opacity: 0; scale: .55 .2; } 60% { opacity: 1; scale: 1.04 .9; } to { opacity: 1; scale: 1; } }
+@keyframes wl-max { to { scale: 2.6 2; } }
 @media (prefers-reduced-motion: reduce) { .w-wipe.in, .w-wipe.out { animation-name: none !important; } .w-wipe::before { animation: none !important; } }
 
 /* themes: "theme <name>" in the terminal. One tint layer over the whole site + the bar's own colours */
@@ -296,7 +308,6 @@ html[data-theme="98"] .w-bar ol a[aria-current], html[data-theme="98"] .w-bar .w
 html[data-theme="98"] .w-bar .w-path b, html[data-theme="98"] .w-bar .w-path span { color: #000; }
 html[data-theme="98"] .w-next { border-radius: 0 !important; background: #c0c0c0 !important; color: #000 !important; text-shadow: none !important;
   box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf !important; }
-html[data-theme="98"] .w-wipe { background: #008080 !important; color: #fff; }
 html.theme-flash::after { transition: opacity .5s; }
 
 /* "bsod": a crash screen, any key or click brings the site back */
@@ -376,7 +387,6 @@ html.worlds #work.proj { position: relative; isolation: isolate; min-height: 100
 @media (prefers-reduced-motion: reduce) { .pj-saturn { animation: none; } .pcase, .pc-front, .pc-shot { transition: none; } }
 /* the bar on this page: night */
 html[data-world="work"] .w-bar { --bb: #141a33; --bf: #f3ead2; --bh: rgba(255,255,255,.12); --bc: #e0a04a; --bcf: #1b1408; --brim: #05060d; --bp1: #e0a04a; --bp2: #f3ead2; }
-.w-wipe[data-to="work"] { --wc: #0b0f24; }
 html.worlds #work.proj { max-width: none; width: auto; margin-left: 0; margin-right: 0; padding-left: max(clamp(1rem, 5vw, 4rem), calc((100vw - 1280px) / 2)); padding-right: max(clamp(1rem, 5vw, 4rem), calc((100vw - 1280px) / 2)); }
 @media (min-width: 1000px) {
   #work.proj { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; }
@@ -480,9 +490,14 @@ html.worlds #about-me .hand, html.worlds #about-me .sc-say, html.worlds #about-m
 .ab-wall img:nth-child(2n) { rotate: 5deg; margin-top: 2.4rem; } .ab-wall img:nth-child(3n) { rotate: -7deg; margin-top: -1.5rem; }
 @media (max-width: 760px) { .ab-wall { flex-wrap: wrap; padding: 2rem .6rem 3rem; gap: .8rem; } .ab-wall img, .ab-wall [class^="p"] { width: 21vw; } }
 
-/* How I learned: colour all the way down, and things in the air on every screen */
-html.worlds[data-world="learning"], html.worlds[data-world="learning"] body { background: #cfe0f7; }
-html.worlds #learning { background: linear-gradient(#cfe0f7 0, #e6d7fb 16%, #ffd9ec 32%, #ffe3c7 48%, #fff3b8 62%, #d6f6c9 78%, #bfeaf6 100%); }
+/* How I learned: one real sky behind the whole page (his note: no gradient). Cards are plain white */
+html.worlds[data-world="learning"], html.worlds[data-world="learning"] body { background: #1d4a94; }
+html.worlds #learning { position: relative; isolation: isolate; background: none; }
+html.worlds #learning::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(rgba(16, 48, 112, .42), rgba(16, 48, 112, .42)), #1d4a94 url(../img/learn/sky.webp) 50% 100% / cover; }
+html.worlds .case-learn .ln-sky { background: none; color: #fff; }
+html.worlds .case-learn .ln-sky::after { display: none; }
+html.worlds .case-learn .ln-sky :is(p, small) { color: #fff; text-shadow: 0 1px 8px rgba(5, 25, 70, .55); }
+html.worlds .case-learn .ln-card.ln-card { background: #fff; }
 .case-learn .ln-deco img { opacity: 1 !important; filter: none; }
 @media (max-width: 820px), (pointer: coarse) and (max-width: 1024px) { .case-learn .ln-deco { display: block; } .case-learn .ln-deco img { width: clamp(44px, calc(var(--w) * .2px + 6vw), 110px); opacity: .5 !important; } }
 
@@ -515,3 +530,7 @@ html.worlds .case-learn :is(.ln-vid, .ln-pic) { box-shadow: 0 0 0 1px #8e99a8; }
 #about-me .ab-top .hand { text-wrap: balance; }
 @media (max-width: 700px) { html.worlds .hero-run > .w-next, html.worlds .hero-run > .w-next:hover { left: 66%; bottom: 6.4rem; } }
 @media (min-width: 701px) { html.worlds .hero .sky { width: 124%; left: -12%; } html.worlds .hero .hill { width: 112%; left: -6%; right: auto; } }   /* the torn sides stay off the screen */
+html.worlds .case-learn .ad-title { background-image: linear-gradient(180deg, #fff 0%, #e8f1ff 34%, #9fc0f2 50%, #fff 56%, #dbe9ff 100%); -webkit-text-stroke: 0; filter: drop-shadow(0 3px 0 rgba(5, 25, 70, .55)); }
+html.worlds .case-learn .ln-what { font-size: 1.2rem; line-height: 1.55; text-shadow: 0 1px 3px rgba(5, 25, 70, .8), 0 0 14px rgba(5, 25, 70, .6); }
+.mo-burst { display: none; }
+html.worlds:is([data-world="learning"], [data-world="about-me"], [data-world="work"]) header.top :is(a, button) { color: #fff; }
