@@ -7,7 +7,7 @@
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window) || !Element.prototype.animate) return;
   const FLOAT = ".ob, .ln-deco img, .ab-wall img, .big-cd, .pd-wrap .ps1, .guitar-wrap .ps1, .owl";
-  const ARRIVE = ".pshelf li, .ln-card, .pg-h, .lvls li, .fav-label, .loves-head h2";
+  const ARRIVE = ".pshelf li, .ln-card, .pg-h, .lvls li, .fav-label, .loves-head h2, .sc-ph, .sc-t";
   const SCRUB = "ViewTimeline" in window;
 
   const bobs = new Map();

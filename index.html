@@ -22,9 +22,9 @@
 <link rel="stylesheet" href="assets/css/pixel.css?v=2">
 <link rel="stylesheet" href="assets/css/about.css?v=13">
 <link rel="stylesheet" href="assets/css/win95.css?v=3">
-<link rel="stylesheet" href="assets/css/school.css?v=1">
+<link rel="stylesheet" href="assets/css/school.css?v=2">
 <link rel="stylesheet" href="assets/css/worlds.css?v=22">
-<link rel="stylesheet" href="assets/css/collage.css?v=2">
+<link rel="stylesheet" href="assets/css/collage.css?v=3">
 <link rel="stylesheet" href="assets/css/case.css?v=17">
 <link rel="stylesheet" href="assets/css/loves.css?v=4">
 <link rel="stylesheet" href="assets/css/discs.css?v=3">
@@ -191,7 +191,7 @@
   </div>
 
   </div>
-  <!-- SCHOOL (school.css, school.js): four chapters of real photos, one at a time. The tabs, the link at the end or a swipe turn the page.
+  <!-- SCHOOL (school.css, school.js): five chapters of real photos, one after another. The tabs show where you are; the way to the next page opens after all of them.
        data-me="x y side" on a photo = where the "me" arrow points (percent of the photo) and the side it comes from (l or r) -->
   <div class="ab-wall" aria-hidden="true">
     <img class="p1" src="assets/img/pins/meow.webp" alt="" width="460" height="588" loading="lazy">
@@ -204,27 +204,63 @@
     <img class="p8" src="assets/img/pins/when.webp" alt="" width="420" height="560" loading="lazy">
   </div>
   <div class="sc" id="school">
-    <div class="sc-tabs" role="tablist" aria-label="School"><button type="button" role="tab" data-page="stage" aria-selected="true">On stage</button><button type="button" role="tab" data-page="slc" aria-selected="false">Student-Led Conference</button><button type="button" role="tab" data-page="club" aria-selected="false">English club</button><button type="button" role="tab" data-page="days" aria-selected="false">School days</button></div>
+    <div class="sc-tabs" role="navigation" aria-label="School"><button type="button" data-page="stage" aria-current="true">On stage</button><button type="button" data-page="naga">Nagasaki</button><button type="button" data-page="slc">Student-Led Conference</button><button type="button" data-page="club">English club</button><button type="button" data-page="days">School days</button></div>
     <div class="sc-pages">
       <article class="sc-page pg-stage" data-page="stage">
-        <h3 class="sc-t">On stage</h3>
-        <figure class="sc-ph big"><img src="assets/img/school/grad2.webp" alt="Classmates crossing the stage in front of a projector light" width="1280" height="960" loading="lazy"><figcaption>9th grade · May 2025</figcaption></figure>
-        <p class="sc-say">Our graduation concert at the end of 9th grade.</p>
-        <div class="sc-duo">
-          <figure class="sc-ph"><img src="assets/img/school/grad1.webp" alt="The graduation concert seen from the side" width="1280" height="960" loading="lazy"><figcaption>9th grade · May 2025</figcaption></figure>
-          <figure class="sc-ph"><img src="assets/img/school/grad3.webp" alt="The stage lit only by small lamps" width="1280" height="960" loading="lazy"><figcaption>9th grade · May 2025</figcaption></figure>
+        <h3 class="sc-t">On <em>stage</em></h3>
+        <p class="sc-say">In March 2024 we played Gogol&rsquo;s <em>The Government Inspector</em> at school. I had long hair back then.</p>
+        <figure class="sc-ph big" data-me="22 26 l"><img src="assets/img/school/rev1.webp" alt="The actors of The Government Inspector walking out for the bow, me first on the left" width="1280" height="960" loading="lazy"><figcaption>8th grade · Mar 2024</figcaption></figure>
+        <div class="sc-duo keep tri">
+          <figure class="sc-ph"><img src="assets/img/school/rev3.webp" alt="Six of us sitting in a row on stage, arguing" width="1280" height="720" loading="lazy"><figcaption>8th grade · Mar 2024</figcaption></figure>
+          <figure class="sc-ph"><video src="assets/img/school/rev.mp4" data-poster="assets/img/school/rev.webp" muted loop playsinline preload="none" aria-label="A short clip from the play"></video><figcaption>8th grade · Mar 2024</figcaption></figure>
+          <figure class="sc-ph"><img src="assets/img/school/rev2.webp" alt="Everyone on stage with their hands up after the play" width="1280" height="960" loading="lazy"><figcaption>8th grade · Mar 2024</figcaption></figure>
         </div>
-        <p class="sc-say r">In December 2024 we played Gogol&rsquo;s <em>The Night Before Christmas</em> in a small theatre. I was Chub.</p>
-        <p class="sc-say">A month later the school theatre played again. This time I was a woman in a headscarf.</p>
-        <div class="sc-duo">
+        <figure class="sc-ph big"><img src="assets/img/school/band.webp" alt="A school band: keyboard, drum box and two singers" width="1280" height="720" loading="lazy"><figcaption>8th grade · 2023/24</figcaption></figure>
+        <p class="sc-say r">Then a concert in the school yard in October. I&rsquo;m in the red hat, with the acoustic.</p>
+        <figure class="sc-ph big" data-me="88 46 l"><img src="assets/img/school/yard1.webp" alt="Five of us playing in the yard: bass, two singers, a drum box and me with an acoustic guitar" width="1280" height="960" loading="lazy"><figcaption>9th grade · Oct 2024</figcaption></figure>
+        <div class="sc-duo side">
+          <figure class="sc-ph"><img src="assets/img/school/yard2.webp" alt="The band from the side" width="1280" height="960" loading="lazy"><figcaption>9th grade · Oct 2024</figcaption></figure>
+          <figure class="sc-ph tall"><video src="assets/img/school/yard.mp4" data-poster="assets/img/school/yard.webp" muted loop playsinline preload="none" aria-label="A short clip of the concert, seen from behind the kids"></video><figcaption>9th grade · Oct 2024</figcaption></figure>
+        </div>
+        <p class="sc-say">In January 2025 it was <em>The Night Before Christmas</em>, also Gogol, but this time in a real small theatre. I was Chub.</p>
+        <figure class="sc-ph big" data-me="76 45 r"><img src="assets/img/school/play1.webp" alt="Five actors in front of a grey curtain, me on the right in a jacket" width="1280" height="960" loading="lazy"><figcaption>9th grade · Jan 2025</figcaption></figure>
+        <div class="sc-duo keep tri">
+          <figure class="sc-ph" data-me="63 43 r"><img src="assets/img/school/play2.webp" alt="Two of us talking on stage in blue light" width="1280" height="960" loading="lazy"><figcaption>9th grade · Jan 2025</figcaption></figure>
+          <figure class="sc-ph"><img src="assets/img/school/play3.webp" alt="Two actresses on a bench" width="1280" height="960" loading="lazy"><figcaption>9th grade · Jan 2025</figcaption></figure>
+          <figure class="sc-ph"><img src="assets/img/school/play4.webp" alt="The same scene a moment later" width="1280" height="960" loading="lazy"><figcaption>9th grade · Jan 2025</figcaption></figure>
+        </div>
+        <p class="sc-say r">Two weeks later there was a sketch at school, and there I was a woman in a headscarf.</p>
+        <div class="sc-duo keep">
           <figure class="sc-ph tall"><img src="assets/img/school/theatre1.webp" alt="Me on stage in a green jacket and a white headscarf, arms wide" width="960" height="1280" loading="lazy"><figcaption>9th grade · Jan 2025</figcaption></figure>
           <figure class="sc-ph tall"><img src="assets/img/school/theatre2.webp" alt="Me sitting on a bench on stage in the same costume" width="960" height="1280" loading="lazy"><figcaption>9th grade · Jan 2025</figcaption></figure>
         </div>
-        <figure class="sc-ph big"><img src="assets/img/school/band.webp" alt="A school band: keyboard, drum box and two singers" width="1280" height="720" loading="lazy"><figcaption>8th grade · 2023/24</figcaption></figure>
-        <button type="button" class="sc-next" data-page="slc">Student-Led Conference &rarr;</button>
+        <p class="sc-say">And our graduation concert at the end of 9th grade.</p>
+        <figure class="sc-ph big"><img src="assets/img/school/grad2.webp" alt="Classmates crossing the stage in front of a projector light" width="1280" height="960" loading="lazy"><figcaption>9th grade · May 2025</figcaption></figure>
+        <div class="sc-duo keep tri">
+          <figure class="sc-ph"><img src="assets/img/school/grad1.webp" alt="The graduation concert seen from the side" width="1280" height="960" loading="lazy"><figcaption>9th grade · May 2025</figcaption></figure>
+          <figure class="sc-ph"><img src="assets/img/school/grad3.webp" alt="The stage lit only by small lamps" width="1280" height="960" loading="lazy"><figcaption>9th grade · May 2025</figcaption></figure>
+          <figure class="sc-ph"><video src="assets/img/school/dance.mp4" data-poster="assets/img/school/dance.webp" muted loop playsinline preload="none" aria-label="A dance at the graduation concert"></video><figcaption>9th grade · May 2025</figcaption></figure>
+        </div>
       </article>
-      <article class="sc-page pg-slc" data-page="slc" hidden>
-        <h3 class="sc-t">Student-Led Conference</h3>
+      <article class="sc-page pg-naga" data-page="naga">
+        <h3 class="sc-t">A call to <em>Nagasaki</em></h3>
+        <p class="sc-say">In September 2024 we went to a university in Almaty to talk to a man who survived the atomic bomb. He was on a video call from Japan, a translator helped, and we could ask him anything.</p>
+        <div class="sc-duo keep">
+          <figure class="sc-ph tall"><img src="assets/img/school/naga1.webp" alt="An old man speaking on a big screen, behind him the name of the Nagasaki peace memorial hall" width="960" height="1280" loading="lazy"><figcaption>9th grade · Sep 2024</figcaption></figure>
+          <figure class="sc-ph tall"><img src="assets/img/school/naga2.webp" alt="A slide with his school building before the explosion" width="960" height="1280" loading="lazy"><figcaption>9th grade · Sep 2024</figcaption></figure>
+        </div>
+        <p class="sc-say r">This is a slide with the school, before the explosion.</p>
+        <p class="sc-say">After the call we folded paper cranes.</p>
+        <div class="sc-duo keep quad">
+          <figure class="sc-ph tall"><img src="assets/img/school/naga3.webp" alt="A long table full of people folding paper cranes" width="960" height="1280" loading="lazy"><figcaption>9th grade · Sep 2024</figcaption></figure>
+          <figure class="sc-ph tall"><img src="assets/img/school/naga4.webp" alt="A yellow paper crane next to a stand about the two cities" width="960" height="1280" loading="lazy"><figcaption>9th grade · Sep 2024</figcaption></figure>
+          <figure class="sc-ph tall"><img src="assets/img/school/naga5.webp" alt="A green paper crane" width="960" height="1280" loading="lazy"><figcaption>9th grade · Sep 2024</figcaption></figure>
+          <figure class="sc-ph tall"><img src="assets/img/school/naga6.webp" alt="All of us after the meeting" width="960" height="1280" loading="lazy"><figcaption>9th grade · Sep 2024</figcaption></figure>
+        </div>
+        <p class="sc-say r">Then we had to tell the rest of the school about it, and I made the main presentation.</p>
+      </article>
+      <article class="sc-page pg-slc" data-page="slc">
+        <h3 class="sc-t">Student-Led <em>Conference</em></h3>
         <p class="sc-say">At my school your parents heard about your year from you, not from the teachers. You made your own slides and stood up in front of them.</p>
         <figure class="sc-ph big slide"><img src="assets/img/school/slide03.webp" alt="My slide: PlayerMovement.cs, about 300 lines" width="1200" height="676" loading="lazy"><figcaption>8th grade · Jan 2024</figcaption></figure>
         <p class="sc-say r">Mine was in January 2024, about &ldquo;Who do I want to be?&rdquo;. So I showed them my PlayerMovement.cs</p>
@@ -235,10 +271,9 @@
         <figure class="sc-ph big slide"><img src="assets/img/school/slide11.webp" alt="My slide with three goals about English" width="1200" height="676" loading="lazy"><figcaption>8th grade · Jan 2024</figcaption></figure>
         <p class="sc-say">All my goals that year were basically English. I wanted to talk to people online without a translator and to say what I actually think.</p>
         <p class="sc-say r">A year and a half later I was running the <button type="button" class="sc-go" data-page="club">English club</button>.</p>
-        <button type="button" class="sc-next" data-page="club">English club &rarr;</button>
       </article>
-      <article class="sc-page pg-club" data-page="club" hidden>
-        <h3 class="sc-t">English club</h3>
+      <article class="sc-page pg-club" data-page="club">
+        <h3 class="sc-t">English <em>club</em></h3>
         <div class="sc-duo">
           <figure class="sc-ph tall"><video src="assets/img/school/lesson.mp4" data-poster="assets/img/school/lesson.webp" muted loop playsinline preload="none" aria-label="Me at the whiteboard, explaining the past simple"></video><figcaption>Sep 2025</figcaption></figure>
           <figure class="sc-ph tall sc-booth" aria-label="Four photos of the club in a row, everyone moving"><img src="assets/img/school/club1.webp" alt="The club posing in front of the whiteboard" width="800" height="1067" loading="lazy"><img src="assets/img/school/club2.webp" alt="" width="800" height="1067" loading="lazy"><img src="assets/img/school/club3.webp" alt="" width="800" height="1067" loading="lazy"><img src="assets/img/school/club4.webp" alt="" width="800" height="1067" loading="lazy"><figcaption>Sep 2025</figcaption></figure>
@@ -249,19 +284,26 @@
           <figure class="sc-ph" data-me="25 24 l"><img src="assets/img/school/cards.webp" alt="Me on the carpet with a hand of Bunker cards" width="960" height="1280" loading="lazy"><figcaption>Nov 2025</figcaption></figure>
           <p class="sc-say">One time exactly one girl showed up. By November there were about nine of them, and we were playing Bunker on the floor.</p>
         </div>
-        <button type="button" class="sc-next" data-page="days">School days &rarr;</button>
       </article>
-      <article class="sc-page pg-days" data-page="days" hidden>
-        <h3 class="sc-t">School days</h3>
-        <div class="sc-duo">
+      <article class="sc-page pg-days" data-page="days">
+        <h3 class="sc-t">School <em>days</em></h3>
+        <p class="sc-say">In December 2024 I was Ded Moroz. That&rsquo;s our Santa, but in blue.</p>
+        <div class="sc-duo keep quad">
+          <figure class="sc-ph tall"><img src="assets/img/school/moroz1.webp" alt="Me in a Ded Moroz hat and a huge white beard" width="960" height="1280" loading="lazy"><figcaption>9th grade · Dec 2024</figcaption></figure>
+          <figure class="sc-ph tall"><img src="assets/img/school/moroz2.webp" alt="The beard from below" width="960" height="1280" loading="lazy"><figcaption>9th grade · Dec 2024</figcaption></figure>
+          <figure class="sc-ph tall"><img src="assets/img/school/moroz3.webp" alt="Five of us dressed up before the New Year party" width="960" height="1280" loading="lazy"><figcaption>9th grade · Dec 2024</figcaption></figure>
+          <figure class="sc-ph tall"><img src="assets/img/school/moroz4.webp" alt="Ded Moroz and Snegurochka on a balcony" width="720" height="1280" loading="lazy"><figcaption>9th grade · Dec 2024</figcaption></figure>
+        </div>
+        <div class="sc-duo keep ">
+          <figure class="sc-ph"><img src="assets/img/school/me2.webp" alt="A selfie in a car, friends laughing in the back" width="1280" height="960" loading="lazy"><figcaption>9th grade · Sep 2024</figcaption></figure>
+          <figure class="sc-ph"><img src="assets/img/school/me1.webp" alt="A selfie in class" width="1280" height="720" loading="lazy"><figcaption>8th grade · Feb 2024</figcaption></figure>
+        </div>
+        <div class="sc-duo keep quad">
           <figure class="sc-ph tall"><img src="assets/img/school/run.webp" alt="Running in the school yard" width="960" height="1280" loading="lazy"><figcaption>8th grade · 2023/24</figcaption></figure>
           <figure class="sc-ph tall"><img src="assets/img/school/selfie.webp" alt="A selfie with a friend under a Merry Christmas poster" width="1000" height="1333" loading="lazy"><figcaption>8th grade · 2023/24</figcaption></figure>
-        </div>
-        <div class="sc-duo">
           <figure class="sc-ph tall"><img src="assets/img/school/museum.webp" alt="A water machine in a science museum" width="960" height="1280" loading="lazy"><figcaption>8th grade · 2023/24</figcaption></figure>
           <figure class="sc-ph tall"><img src="assets/img/school/class.webp" alt="Our classroom" width="960" height="1280" loading="lazy"><figcaption>8th grade · 2023/24</figcaption></figure>
         </div>
-        <button type="button" class="sc-next" data-page="stage">On stage &rarr;</button>
       </article>
     </div>
   </div>
@@ -567,7 +609,7 @@ public void scipTextClick()
 <script src="assets/js/main.js?v=3" defer></script>
 <script src="assets/js/worlds.js?v=13" defer></script>
 <script src="assets/js/fx.js?v=3" defer></script>
-<script src="assets/js/floaty.js?v=5" defer></script>
+<script src="assets/js/floaty.js?v=6" defer></script>
 <script src="assets/js/collage.js?v=1" defer></script>
 <script src="assets/js/caseview.js?v=8" defer></script>
 <script src="assets/js/case.js?v=11" defer></script>
@@ -576,7 +618,7 @@ public void scipTextClick()
 <script src="assets/js/story.js?v=5" defer></script>
 <script src="assets/js/edge.js?v=4" defer></script>
 <script src="assets/js/anim.js?v=1" defer></script>
-<script src="assets/js/school.js?v=3" defer></script>
+<script src="assets/js/school.js?v=4" defer></script>
 <script src="assets/js/loves.js" defer></script>
 <script type="module" src="assets/js/discs.js"></script>
 <script type="module" src="assets/js/cartridges.js?v=4"></script>

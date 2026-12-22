@@ -1,12 +1,11 @@
-// school.js - the school part of About me: four chapters of photos, one at a time.
-// The tabs, the link at the end of a chapter or a sideways swipe turn the page (a small turn, nothing more).
+// school.js - the school part of About me: five chapters of photos in a row, with tabs that follow the scroll.
 // Also draws the "me" arrow on every photo that has data-me="x y side" (see index.html).
 (() => {
   const box = document.querySelector(".sc");
   if (!box) return;
   const tabs = [...box.querySelectorAll(".sc-tabs [data-page]")], pages = [...box.querySelectorAll(".sc-page")];
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let cur = pages.find((p) => !p.hidden), busy = false;
+  let cur = pages[0];
   const sfx = (k) => { try { if (window.SFX && window.SFX.on) window.SFX.play(k); } catch (e) { /* silent */ } };
 
   // ---------- the arrow ----------
@@ -41,40 +40,47 @@
   const warm = () => imgs.forEach((i) => { i.loading = "eager"; i.decoding = "async"; });
   const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting && e.boundingClientRect.width)) { warm(); near.disconnect(); } }, { rootMargin: "1500px 0px" });
   near.observe(box);
-  const ready = (pg) => Promise.race([
-    Promise.all([...pg.querySelectorAll("img")].map((i) => (i.complete ? null : i.decode().catch(() => {})))),
-    new Promise((r) => setTimeout(r, 1200)),
-  ]);
 
-  // ---------- turning the page ----------
-  async function show(id) {
-    const next = pages.find((p) => p.dataset.page === id);
-    if (!next || next === cur || busy) return;
-    busy = true; sfx("page"); warm();
-    const loaded = ready(next);
-    const dir = pages.indexOf(next) > pages.indexOf(cur) ? 1 : -1;
-    tabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.page === id)));
-    if (!still) await cur.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `perspective(1400px) rotateY(${-6 * dir}deg) translateX(${-24 * dir}px)` }], { duration: 180, easing: "ease-in" }).finished;
-    await loaded;
-    cur.hidden = true; next.hidden = false; cur = next;
-    const top = box.getBoundingClientRect().top;
-    if (top < 0) scrollTo({ top: scrollY + top - 16, behavior: "instant" });
-    if (!still) await next.animate([{ opacity: 0, transform: `perspective(1400px) rotateY(${6 * dir}deg) translateX(${24 * dir}px)` }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.7,.3,1)" }).finished;
-    busy = false;
-    dispatchEvent(new Event("resize"));                             // the arrows and anything lazy measure again
+  // ---------- the chapters: one after another, the page scrolls as always ----------
+  // The tab of the chapter on screen is lit, a read one gets a tick. A tab jumps to its chapter.
+  // The way to the next page opens only when every chapter has been scrolled through.
+  const KEY = "sc-seen", seen = new Set((() => { try { return JSON.parse(sessionStorage.getItem(KEY)) || []; } catch (e) { return []; } })());
+  const bar = box.querySelector(".sc-tabs"), about = box.closest("#about-me");
+  const tick = () => tabs.forEach((t) => t.classList.toggle("seen", seen.has(t.dataset.page)));
+  const mark = (p) => { if (seen.has(p.dataset.page)) return; seen.add(p.dataset.page); tick(); try { sessionStorage.setItem(KEY, JSON.stringify([...seen])); } catch (e) { /* private window */ } };
+  let lastY = scrollY, raf = 0;
+  function read() {
+    raf = 0;
+    const y = scrollY, step = y - lastY; lastY = y;
+    if (!box.offsetWidth) return;                                    // another page is open
+    const H = innerHeight, line = H * .5; let now = null;
+    for (const p of pages) {
+      const r = p.getBoundingClientRect();
+      if (r.top <= line) now = p;
+      if (step > 0 && step < H * 2 && r.bottom <= H && r.bottom + step > 0) mark(p);   // its end came by while scrolling, not in a jump
+    }
+    now = now || pages[0];
+    if (now === cur) return;
+    cur = now;
+    tabs.forEach((t) => { const on = t.dataset.page === cur.dataset.page; if (on) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current"); if (on && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: t.offsetLeft - (bar.clientWidth - t.offsetWidth) / 2, behavior: still ? "auto" : "smooth" }); });
   }
-  box.addEventListener("click", (e) => { const b = e.target.closest(".sc-tabs [data-page], .sc-next, .sc-go"); if (b) show(b.dataset.page); });
-  box.querySelector(".sc-tabs").addEventListener("keydown", (e) => {
-    const i = tabs.indexOf(document.activeElement); if (i < 0 || !/^Arrow(Left|Right)$/.test(e.key)) return;
-    const t = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; t.focus(); show(t.dataset.page); e.preventDefault();
-  });
-  // a clear sideways swipe on a phone turns the page too
-  let sx = 0, sy = 0;
-  box.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-  box.addEventListener("touchend", (e) => {
-    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-    const i = pages.indexOf(cur) + (dx < 0 ? 1 : -1);
-    if (i >= 0 && i < pages.length) show(pages[i].dataset.page);
-  }, { passive: true });
+  const queue = () => { if (!raf) raf = requestAnimationFrame(read); };
+  addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue, { passive: true }); addEventListener("worlds:show", () => { lastY = scrollY; queue(); });
+  function jump(id) {
+    const p = pages.find((q) => q.dataset.page === id); if (!p) return;
+    sfx("page"); warm();
+    const y = scrollY + p.getBoundingClientRect().top - bar.offsetHeight - 24;
+    scrollTo({ top: y, behavior: "instant" }); lastY = scrollY; queue();
+    if (!still) p.animate([{ opacity: 0, translate: "0 40px" }, { opacity: 1, translate: "0 0" }], { duration: 380, easing: "cubic-bezier(.2,.7,.3,1)" });
+  }
+  box.addEventListener("click", (e) => { const b = e.target.closest(".sc-tabs [data-page], .sc-go"); if (b) jump(b.dataset.page); });
+  // the link to the next page: with a chapter still unread it takes you there first
+  addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("#about-me > .w-next"); if (!a || !about.contains(a)) return;
+    const left = pages.find((p) => !seen.has(p.dataset.page)); if (!left) return;
+    e.preventDefault(); e.stopImmediatePropagation(); jump(left.dataset.page);
+    const t = tabs.find((q) => q.dataset.page === left.dataset.page);
+    if (!still) t.animate([{ translate: "0 0" }, { translate: "0 -9px" }, { translate: "0 0" }, { translate: "0 -5px" }, { translate: "0 0" }], { duration: 620, delay: 250, easing: "ease-out" });
+  }, true);
+  tick(); queue();
 })();
