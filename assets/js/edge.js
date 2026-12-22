@@ -6,7 +6,7 @@
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse) and (max-width: 1024px)").matches) return;
   const K = window.SITE ? window.SITE.edge : 1; if (!K) return;   // strength, from settings.js
-  const SEL = ".ln-card, .ab-notes > li, #learning .lvls li, .projpage figure, .projpage pre, .projpage details, .projpage video";
+  const SEL = ".projpage figure, .projpage pre, .projpage details, .projpage video";
   const seen = new WeakSet(), live = new Set();
   const io = new IntersectionObserver((es) => {
     for (const e of es) { if (e.isIntersecting) live.add(e.target); else { live.delete(e.target); e.target.style.translate = ""; e.target.style.scale = ""; } }

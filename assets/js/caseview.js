@@ -86,7 +86,7 @@
   // every case page and its pictures load in the background soon after the site opens: nothing waits later
   const keep = [];
   async function preloadAll() {
-    const links = [...document.querySelectorAll(".shelf .cards a")].filter((a) => slugOf(a.getAttribute("href") || ""));
+    const links = [...document.querySelectorAll(".shelf .cards a, .pshelf a")].filter((a) => slugOf(a.getAttribute("href") || ""));
     for (const a of links) {
       const page = await getPage(a.getAttribute("href"));
       if (!page || !page.main) continue;
@@ -1075,7 +1075,7 @@
   }
 
   // pull the window sideways: it follows, and past a point the next (or the one before) opens
-  const order = () => [...document.querySelectorAll(".shelf .cards a")].filter((a) => slugOf(a.getAttribute("href") || ""));
+  const order = () => [...document.querySelectorAll(".shelf .cards a, .pshelf a")].filter((a) => slugOf(a.getAttribute("href") || ""));
   function neighbour(dir) {
     const list = order(), i = list.findIndex((a) => slugOf(a.getAttribute("href")) === cur.slug);
     return list.length > 1 ? list[(i < 0 ? 0 : i + dir + list.length) % list.length] : null;
@@ -1494,7 +1494,7 @@
 
   // B Back / Esc go through history, so the browser's back button does the same thing
   const back = () => { if (history.state && history.state.cv) history.back(); else close(); };
-  const cardFor = (slug) => document.querySelector(`.shelf .cards a[href$="projects/${CSS.escape(slug)}.html"]`);
+  const cardFor = (slug) => document.querySelector(`:is(.shelf .cards, .pshelf) a[href$="projects/${CSS.escape(slug)}.html"]`);
   addEventListener("popstate", () => {
     const s = history.state && history.state.cv;
     if (cur && !s) close();
@@ -1552,13 +1552,13 @@
     const raw = l.getAttribute("href"), s = slugOf(raw || "");
     if (!s || new URL(l.href).origin !== location.origin) return;
     e.preventDefault();
-    open(l.closest(".shelf .cards") ? l : cardFor(s) || l);
+    open(l.closest(".shelf .cards, .pshelf") ? l : cardFor(s) || l);
   });
 
   // load the 3D early: when the Work shelves come near
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); warm(); } }, { rootMargin: "1200px 0px" });
-    document.querySelectorAll(".shelf").forEach((s) => io.observe(s));
+    document.querySelectorAll(".shelf, .pshelf").forEach((s) => io.observe(s));
   }
 
   // a link to #bit-it opens that case straight away
