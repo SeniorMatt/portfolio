@@ -1752,7 +1752,8 @@ async function createMount(el) {
   const resize = () => {
     const r = el.getBoundingClientRect();
     m.rc = rectRec(r, performance.now());
-    m.w = Math.max(1, r.width); m.h = Math.max(1, r.height);
+    // the laptop is scaled by the scroll and wants its size on screen; the others float and tilt, so they take the layout size (a turn must not resize them)
+    m.w = Math.max(1, type === 'laptop' ? r.width : el.offsetWidth); m.h = Math.max(1, type === 'laptop' ? r.height : el.offsetHeight);
     m.lw = Math.max(16, Math.round(m.w * m.scale)); m.lh = Math.max(16, Math.round(m.h * m.scale));
     if (m.canvas.width !== m.lw) m.canvas.width = m.lw;   // same size: keep the frame (no blank flash)
     if (m.canvas.height !== m.lh) m.canvas.height = m.lh;
@@ -2040,7 +2041,7 @@ function renderMount(m) {
 // scrolls down to them; board.js waits for 'ps1:warmed' and then does the same with the cork board. The other
 // models (guitar, Playdate, gamepad) load when they come within 1.5 screens. Until a model is in, its mount
 // shows its fallback content.
-const EAGER = ['laptop', 'owl', 'ipod'], WARM = ['shelf'];
+const EAGER = ['laptop', 'owl', 'ipod'], WARM = ['shelf', 'guitar', 'playdate', 'glb'];   // built behind the loading screen, so the photo never swaps for the model in front of you
 // fn runs when the browser is idle after the pictures on the first screen are in (or the page's load event,
 // whichever comes first: on a slow line that event also waits for pictures far down the page)
 const whenIdle = (fn) => {

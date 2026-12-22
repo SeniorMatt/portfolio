@@ -100,7 +100,8 @@
       })));
     }
   }
-  addEventListener("load", () => setTimeout(() => (window.requestIdleCallback || setTimeout)(() => preloadAll().catch(() => {})), 1200), { once: true });
+  let casesJob = null;
+  window.CASES = () => (casesJob ||= Promise.all([preloadAll(), warm()]).catch(() => {}));   // loadall.js asks for it while the loading screen is up
   async function fetchPage(url) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(res.status);

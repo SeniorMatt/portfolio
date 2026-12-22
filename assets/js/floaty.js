@@ -20,21 +20,20 @@
   });
 
   const come = (el, i) => {
-    const r = el.getBoundingClientRect(), side = r.left + r.width / 2 < innerWidth / 2 ? -1 : 1;
+    const kids = el.parentElement.children, side = [...kids].indexOf(el) < kids.length / 2 && !el.matches(".ln-card:nth-child(even)") ? -1 : 1;
     return [{ translate: `${side * (i % 3 === 1 ? 30 : 90)}px 70px`, rotate: `${side * (i % 3 === 2 ? -9 : 6)}deg` }, { translate: "0px 0px", rotate: "0deg" }];
   };
-  const seen = new IntersectionObserver((es) => {
-    for (const e of es) {
-      if (!e.isIntersecting) continue;
-      const el = e.target, i = +el.dataset.fi; seen.unobserve(el);
-      if (SCRUB) {
-        const o = { timeline: new ViewTimeline({ subject: el, axis: "block" }), rangeStart: "entry 0%", rangeEnd: "entry 90%", fill: "both", easing: "ease-out" };
-        el.animate(come(el, i), { ...o, composite: "add" }); el.animate([{ scale: .8, opacity: .2 }, { scale: 1, opacity: 1 }], o);
-      } else {
-        const o = { duration: 750, delay: (i % 4) * 60, fill: "backwards", easing: "cubic-bezier(.2, 1.1, .3, 1)" };
-        el.animate(come(el, i), { ...o, composite: "add" }); el.animate([{ scale: .8, opacity: 0 }, { scale: 1, opacity: 1 }], o);
-      }
+  // the start pose is set right away, off the screen, and only played when the thing comes in: no flash of it in place first
+  const waiting = new Map();
+  const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); waiting.get(e.target).forEach((a) => a.play()); waiting.delete(e.target); } });
+  document.querySelectorAll(ARRIVE).forEach((el, i) => {
+    if (SCRUB) {
+      const o = { timeline: new ViewTimeline({ subject: el, axis: "block" }), rangeStart: "entry 0%", rangeEnd: "entry 90%", fill: "both", easing: "ease-out" };
+      el.animate(come(el, i), { ...o, composite: "add" }); el.animate([{ scale: .8, opacity: .2 }, { scale: 1, opacity: 1 }], o);
+      return;
     }
+    const o = { duration: 750, delay: (i % 4) * 60, fill: "backwards", easing: "cubic-bezier(.2, 1.1, .3, 1)" };
+    const as = [el.animate(come(el, i), { ...o, composite: "add" }), el.animate([{ scale: .8, opacity: 0 }, { scale: 1, opacity: 1 }], o)];
+    as.forEach((a) => a.pause()); waiting.set(el, as); seen.observe(el);
   });
-  document.querySelectorAll(ARRIVE).forEach((el, i) => { el.dataset.fi = i; seen.observe(el); });
 })();

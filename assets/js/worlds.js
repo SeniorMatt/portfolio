@@ -70,30 +70,21 @@
   }
   const TITLE = document.title;
   let busy = false, queued = null;
-  // the pictures of a page that are on the first screen; wait for them so nothing pops in after the cover lifts
+  // the files are here already (loadall.js), but the browser unpacks pictures only when they are shown: do it for the whole
+  // page behind the cover, the ones in the CSS too, so nothing appears late
   const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+  const held = new Map();
   async function settle(w) {
-    const t0 = performance.now(), vh = innerHeight * 1.2;
-    const onScreen = () => [...w.el.querySelectorAll("img")].filter((i) => { const r = i.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < vh; });
     await frame();
-    const imgs = onScreen();
-    imgs.forEach((i) => { i.loading = "eager"; });
-    await Promise.race([
-      Promise.all(imgs.map((i) => (i.complete && i.naturalWidth ? null : i.decode().catch(() => {})))),
-      new Promise((r) => setTimeout(r, 1500)),
-    ]);
-    await frame();
+    const jobs = [...w.el.querySelectorAll("img")].filter((i) => i.offsetWidth).map((i) => i.decode().catch(() => {})), urls = new Set();
+    for (const el of [w.el, ...w.el.querySelectorAll("*")]) for (const ps of [null, "::before", "::after"]) {
+      const bg = getComputedStyle(el, ps).backgroundImage;
+      if (bg.includes("url(")) for (const m of bg.matchAll(/url\("([^"]+)"\)/g)) if (!m[1].startsWith("data:")) urls.add(m[1]);
+    }
+    for (const u of urls) { let i = held.get(u); if (!i) { i = new Image(); i.src = u; held.set(u, i); } jobs.push(i.decode().catch(() => {})); }
+    await Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 10000))]);
+    await frame(); await frame();
   }
-  // after the first page is up: fetch the other pages' pictures quietly, one page after another
-  addEventListener("load", () => setTimeout(() => {
-    const rest = W.filter((o) => o !== cur);
-    (function next() {
-      const o = rest.shift(); if (!o) return;
-      const imgs = [...o.el.querySelectorAll("img[loading=lazy]")];
-      imgs.forEach((i) => { i.fetchPriority = "low"; i.loading = "eager"; });
-      Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); })))).then(() => setTimeout(next, 200));
-    })();
-  }, 1500), { once: true });
 
   // what covers the screen on the way to each page: real things from that page (the movement is in worlds.css)
   const PIC = "assets/img/", PINS = ["meow", "navy", "when", "siamese", "catspace", "blackcat", "aliencat", "paint"];
@@ -104,9 +95,7 @@
     taste: `<i class="w-bg"></i><img class="w-ob" alt="" src="${PIC}big-cd.webp">`,
     contact: `<i class="w-bg"></i><img class="w-ob" alt="" src="${PIC}hill-torn.webp">`,
   };
-  addEventListener("load", () => setTimeout(() => {   // ready before the first switch
-    for (const f of ["cloud-cut", "space/saturn-warm", "space/stars", "big-cd", "hill-torn", "learn/sky", "pins/clouds", ...PINS.map((n) => "pins/" + n)]) new Image().src = PIC + f + ".webp";
-  }, 600), { once: true });
+  const COVERS = ["cloud-cut", "space/saturn-warm", "space/stars", "big-cd", "hill-torn", "learn/sky", "pins/clouds", ...PINS.map((n) => "pins/" + n)].map((f) => PIC + f + ".webp");
 
   // the way into "How I learned": a Windows 95 copy window. The files fly over while the page loads behind it, then it says
   // "Copy complete", throws confetti and opens up into the page. No button to press.
@@ -366,5 +355,5 @@
     requestAnimationFrame(to);
     if (document.readyState !== "complete") addEventListener("load", () => setTimeout(to, 60), { once: true });
   }
-  window.WORLDS = { go: (id) => go(W.find((w) => w.id === id)), step, open: openMenu, close: closeMenu, get cur() { return cur && cur.id; } };
+  window.WORLDS = { covers: COVERS, go: (id) => go(W.find((w) => w.id === id)), step, open: openMenu, close: closeMenu, get cur() { return cur && cur.id; } };
 })();

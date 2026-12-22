@@ -227,21 +227,19 @@ window.AsciiRing = (host, opt = {}) => {
       }, POST + i * STEP)));
 
       // after the lines: the ASCII ring runs round the screen until the page (pictures, fonts) has loaded.
-      // At least one lap, at most 12 s; waits for the 3D ThinkPad (window.PS1) too.
+      // At least one lap. It waits for everything (loadall.js), so nothing pops in later.
       let ring = null;
       const ready = new Promise((res) => {
         timers.push(setTimeout(() => {
           if (dead) return res();
           ring = window.AsciiRing(el, { label: "loading" });
           const t0 = performance.now();
-          const imgs = [...document.images].filter((i) => i.loading !== "lazy");
-          const has3d = !!document.querySelector(".ps1[data-model]");
           const poll = () => {
             if (dead) return res();
-            const loaded = document.readyState === "complete" && (!has3d || !!window.PS1);   // the 3D ThinkPad is up too
-            ring.set(loaded ? 1 : (imgs.filter((i) => i.complete).length / (imgs.length || 1)) * .9);
+            const all = window.LOADALL, loaded = !!all && all.done;   // every picture, page and model of the whole site (loadall.js)
+            ring.set(loaded ? 1 : Math.min(.99, all ? all.p : 0));
             const t = performance.now() - t0;
-            if ((loaded && t > 1100) || t > 12000) { ring.set(1); timers.push(setTimeout(res, 120)); }
+            if ((loaded && t > 1100) || t > 125000) { ring.set(1); timers.push(setTimeout(res, 120)); }
             else timers.push(setTimeout(poll, 100));
           };
           poll();
@@ -252,6 +250,7 @@ window.AsciiRing = (host, opt = {}) => {
       ready.then(() => timers.push(setTimeout(() => {
         if (dead) return;
         if (ring) ring.stop();
+        root.classList.remove("w-wait");                        // the home intro starts now (worlds.css)
         pre.classList.add("glitch");                            // the text jumps once and is gone
         const W = Math.ceil(innerWidth / 3), H = Math.ceil(innerHeight / 3);
         cv.width = W; cv.height = H; el.classList.add("burn");

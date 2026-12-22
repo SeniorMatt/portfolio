@@ -457,7 +457,7 @@ html.worlds .hero-run { position: relative; }
 /* ===== About me, after his cat board: blue duotone sky, posters taped down both sides, red marker ===== */
 html.worlds[data-world="about-me"], html.worlds[data-world="about-me"] body { background: #10233f; }
 html.worlds #about-me { position: relative; isolation: isolate; color: #f3ead2; }
-html.worlds #about-me::before { content: ""; position: fixed; inset: 0; z-index: -2; background: linear-gradient(rgba(12, 28, 58, .55), rgba(12, 28, 58, .82)), url(../img/pins/clouds.webp) center / cover; }
+html.worlds #about-me::before { content: ""; position: fixed; inset: 0; z-index: -2; background: #1b2f5c url(../img/pins/clouds-navy.webp) center / cover; }
 html.worlds:not([data-world="about-me"]) #about-me::before { display: none; }
 #about-me #about-h { color: #f3ead2; text-shadow: 0 4px 0 #b1412a; }
 #about-me #about-h em { color: #ffd76a; text-shadow: none; }
@@ -534,3 +534,5 @@ html.worlds .case-learn .ad-title { background-image: linear-gradient(180deg, #f
 html.worlds .case-learn .ln-what { font-size: 1.2rem; line-height: 1.55; text-shadow: 0 1px 3px rgba(5, 25, 70, .8), 0 0 14px rgba(5, 25, 70, .6); }
 .mo-burst { display: none; }
 html.worlds:is([data-world="learning"], [data-world="about-me"], [data-world="work"]) header.top :is(a, button) { color: #fff; }
+/* the home intro waits under the loading screen until everything is in (loadall.js, motion.js) */
+html.w-wait .hero-moon, html.w-wait .hero .headline > span { animation-play-state: paused !important; }

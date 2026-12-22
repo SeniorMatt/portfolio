@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>try{if(localStorage.getItem("snow")==="1")document.documentElement.classList.add("snow");var th=localStorage.getItem("theme");if(th)document.documentElement.dataset.theme=th}catch(e){}</script>
-<script>document.documentElement.classList.add("w-boot","w-mode");addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("w-boot")},50)})</script>
+<script>document.documentElement.classList.add("w-boot","w-mode","w-wait");addEventListener("load",function(){setTimeout(function(){document.documentElement.classList.remove("w-boot")},50)})</script>
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/img/favicon.png" type="image/png">
 <title>Matthew P. · games and the tools to make them</title>
@@ -18,12 +18,13 @@
 <link rel="stylesheet" href="assets/css/caseview.css?v=5">
 <script src="assets/js/settings.js?v=e5210f"></script>
 <script src="assets/js/scrub.js?v=4"></script>
-<script src="assets/js/motion.js?v=13"></script>
+<script src="assets/js/motion.js?v=14"></script>
 <link rel="stylesheet" href="assets/css/pixel.css?v=2">
 <link rel="stylesheet" href="assets/css/about.css?v=13">
 <link rel="stylesheet" href="assets/css/win95.css?v=3">
 <link rel="stylesheet" href="assets/css/school.css?v=1">
-<link rel="stylesheet" href="assets/css/worlds.css?v=21">
+<link rel="stylesheet" href="assets/css/worlds.css?v=22">
+<link rel="stylesheet" href="assets/css/collage.css?v=1">
 <link rel="stylesheet" href="assets/css/case.css?v=17">
 <link rel="stylesheet" href="assets/css/loves.css?v=4">
 <link rel="stylesheet" href="assets/css/discs.css?v=3">
@@ -31,7 +32,7 @@
 <link rel="stylesheet" href="assets/css/transitions.css">
 <!-- the 3D: ps1.js and its modules, and the .glb files it loads at once (fetched the way GLTFLoader fetches them) -->
 <link rel="modulepreload" href="assets/js/vendor/three.module.min.js">
-<link rel="modulepreload" href="assets/js/ps1.js?v=7">
+<link rel="modulepreload" href="assets/js/ps1.js?v=8">
 <link rel="modulepreload" href="assets/js/ipod.js">
 <link rel="modulepreload" href="assets/js/gltf.js">
 <link rel="modulepreload" href="assets/js/vendor/addons/loaders/GLTFLoader.js">
@@ -151,6 +152,7 @@
 
 
 <section id="about-me" class="spread about" aria-labelledby="about-h">
+  <div class="flock" aria-hidden="true"><i style="--k:0"><img src="assets/img/cut/bird1.webp" alt=""></i><i style="--k:1"><img src="assets/img/cut/bird2.webp" alt=""></i><i style="--k:2"><img src="assets/img/cut/bird5.webp" alt=""></i><i style="--k:3"><img src="assets/img/cut/bird3.webp" alt=""></i><i style="--k:4"><img src="assets/img/cut/bird0.webp" alt=""></i></div>
   <div class="ab-run">
   <div class="ab-top">
     <figure class="print polaroid foil">
@@ -161,6 +163,7 @@
 
     <div class="facts">
       <h2 id="about-h">About <em>me</em></h2>
+      <img class="cut-crown" src="assets/img/cut/crown.webp" alt="" width="308" height="64"><img class="cut-curl" src="assets/img/cut/curl.webp" alt="" width="106" height="73">
       <p class="lead">I’m Matthew, I’m 17. I make games in Godot with C#, and sometimes in Lua for my Playdate.</p>
 
       <ul class="ab-notes">
@@ -278,6 +281,7 @@
     </div>
     <div class="w95-status" aria-hidden="true"><span>5 object(s)</span><span>0 bugs (probably)</span></div>
   </div>
+  <button type="button" class="cat" aria-label="A yawning cat. Press it"><img src="assets/img/cut/cat.webp" alt="" width="722" height="762"><span class="cat-say" aria-hidden="true">meow</span></button>
 </section>
 
 <!-- HOW I LEARNED: a clean 2000s Japanese magazine ad (refs/how-i-learned jp-01, jp-02, jp-09): sky, one product shot, a tagline, small print (case.css, case.js) -->
@@ -438,6 +442,7 @@ public void scipTextClick()
 
 <!-- MY TASTE: my favourite games standing in a dreamy field (dreamcore; loves.css, loves.js), then my music -->
 <section id="taste" class="spread loves" aria-labelledby="loves-h">
+  <div class="fly-cds" aria-hidden="true"><i style="--k:0"><img src="assets/img/big-cd.webp" alt=""></i><i style="--k:1"><img src="assets/img/big-cd.webp" alt=""></i><i style="--k:2"><img src="assets/img/big-cd.webp" alt=""></i><i style="--k:3"><img src="assets/img/big-cd.webp" alt=""></i></div>
   <div class="big-cd" aria-hidden="true"><img src="assets/img/big-cd.webp" alt="" width="730" height="730" loading="lazy"></div>
   <div class="loves-head">
     <h2 id="loves-h">My <em>taste</em></h2>
@@ -558,11 +563,13 @@ public void scipTextClick()
 </aside>
 <div class="ps1 ipod3d" data-model="ipod" aria-hidden="true"></div>
 
+<script src="assets/js/loadall.js?v=1" defer></script>
 <script src="assets/js/main.js?v=3" defer></script>
-<script src="assets/js/worlds.js?v=12" defer></script>
+<script src="assets/js/worlds.js?v=13" defer></script>
 <script src="assets/js/fx.js?v=3" defer></script>
-<script src="assets/js/floaty.js?v=4" defer></script>
-<script src="assets/js/caseview.js?v=7" defer></script>
+<script src="assets/js/floaty.js?v=5" defer></script>
+<script src="assets/js/collage.js?v=1" defer></script>
+<script src="assets/js/caseview.js?v=8" defer></script>
 <script src="assets/js/case.js?v=11" defer></script>
 <script src="assets/js/stats.js" defer></script>
 <script src="assets/js/installer.js?v=3" defer></script>
@@ -573,7 +580,7 @@ public void scipTextClick()
 <script src="assets/js/loves.js" defer></script>
 <script type="module" src="assets/js/discs.js"></script>
 <script type="module" src="assets/js/cartridges.js?v=4"></script>
-<script type="module" src="assets/js/ps1.js?v=7"></script>
+<script type="module" src="assets/js/ps1.js?v=8"></script>
 <script type="module" src="assets/js/tree.js"></script>
 <script src="assets/js/snow.js" defer></script>
 </body>
