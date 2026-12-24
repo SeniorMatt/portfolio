@@ -1,7 +1,7 @@
 {
  "stars": {
   "cinnamon": 0,
-  "cinnamon-screencast": 4,
+  "cinnamon-screencast": 7,
   "DaVinci-Resolve-On-LinuxMint-Guide-for-T480": 2,
   "discover-arch": 0,
   "dotfiles": 1,
@@ -13,7 +13,7 @@
   "kettle": 1,
   "kinoklip": 316,
   "kinoklip-flatpak": 0,
-  "kiri": 314,
+  "kiri": 318,
   "leftovers": 0,
   "matthew-s-dotfiles": 135,
   "Matthew-s-Neovim": 0,
@@ -42,5 +42,5 @@
   "https://github.com/linuxmint/muffin/pull/897": "open"
  },
  "merged": 3,
- "updated": "2026-12-23"
+ "updated": "2026-12-24"
 }
